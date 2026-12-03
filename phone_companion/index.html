@@ -71,13 +71,13 @@
         <button id="backButton" class="remote-back" type="button" data-command="back"><span aria-hidden="true">←</span> Back</button>
 
         <div class="remote-group">
-          <h3>Navigate</h3>
+          <h3>Remote</h3>
           <div class="dpad" aria-label="Navigation controls">
             <span aria-hidden="true"></span>
             <button class="remote-key dpad-up" type="button" data-command="up" aria-label="Up">↑</button>
             <span aria-hidden="true"></span>
             <button class="remote-key dpad-left" type="button" data-command="left" aria-label="Left">←</button>
-            <button class="remote-key dpad-select" type="button" data-command="select" aria-label="Select">Select</button>
+            <button class="remote-key dpad-select" type="button" data-command="select" aria-label="OK / Select">OK</button>
             <button class="remote-key dpad-right" type="button" data-command="right" aria-label="Right">→</button>
             <span aria-hidden="true"></span>
             <button class="remote-key dpad-down" type="button" data-command="down" aria-label="Down">↓</button>
@@ -85,9 +85,9 @@
           </div>
         </div>
 
-        <div class="remote-group">
-          <h3>Text</h3>
-          <label for="remoteText">Text</label>
+        <div class="remote-group" id="remoteTextGroup" hidden>
+          <h3>Type on TV</h3>
+          <label for="remoteText">Enter text for the focused TV field</label>
           <input id="remoteText" name="remoteText" type="text" maxlength="256" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type something…">
           <div class="button-grid two">
             <button class="remote-action" type="button" data-command="sendText">Send</button>

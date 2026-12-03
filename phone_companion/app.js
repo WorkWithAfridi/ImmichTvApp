@@ -47,6 +47,7 @@ import {
   const remoteStatusDot = $('remoteStatusDot');
   const remoteFeedback = $('remoteFeedback');
   const remoteText = $('remoteText');
+  const remoteTextGroup = $('remoteTextGroup');
   const remoteButtons = [...remotePanel.querySelectorAll('button')];
 
   function setStatus(title, message, icon = '↔') {
@@ -179,6 +180,11 @@ import {
     remoteText.disabled = !enabled;
   }
 
+  function setRemoteTextEntryActive(active) {
+    remoteTextGroup.hidden = !active;
+    if (!active) remoteText.value = '';
+  }
+
   function enterRemoteMode() {
     state.remoteActive = true;
     remotePanel.hidden = false;
@@ -199,7 +205,7 @@ import {
 
   function startStatusPolling() {
     stopStatusPolling();
-    state.statusTimer = setInterval(pollRemoteStatus, 1500);
+    state.statusTimer = setInterval(pollRemoteStatus, 500);
   }
 
   async function pollRemoteStatus() {
@@ -214,11 +220,17 @@ import {
         );
         return;
       }
+      setRemoteTextEntryActive(
+        result.phase === 'active' && result.textEntryActive === true,
+      );
       if (result.phase === 'active') setRemoteConnection('Connected', 'connected');
       else setRemoteConnection('Disconnected', 'error');
     } catch (_) {
       // A transient network failure must not look like a successful connection.
-      if (state.remoteActive) setRemoteConnection('Network error', 'error');
+      if (state.remoteActive) {
+        setRemoteConnection('Network error', 'error');
+        setRemoteTextEntryActive(false);
+      }
     } finally {
       state.polling = false;
     }
@@ -229,6 +241,7 @@ import {
     state.remoteActive = false;
     state.sessionToken = null;
     remotePanel.hidden = true;
+    setRemoteTextEntryActive(false);
     remoteText.value = '';
     setRemoteControlsEnabled(false);
     const details = {

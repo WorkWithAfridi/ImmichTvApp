@@ -62,6 +62,7 @@ footer p { margin: 0 0 6px; }
 .feedback.is-error { color: #ffd0c8; }
 .remote-back { min-height: 56px; margin: 8px 0 18px; border: 1px solid var(--border); background: var(--surface-raised); color: var(--accent); font-size: 17px; font-weight: 800; }
 .remote-group { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); }
+.remote-group[hidden] { display: none !important; }
 .remote-group h3 { margin: 0 0 12px; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .remote-group label { margin: 0 0 8px; }
 .remote-card input[type="text"] { width: 100%; min-height: 52px; padding: 13px 14px; border: 1px solid #565268; border-radius: 12px; outline: none; background: #14131e; color: #fff; font: inherit; font-size: 16px; }
