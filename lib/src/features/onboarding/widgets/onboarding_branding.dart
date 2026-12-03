@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/models/immich_auth_method.dart';
-import '../../../shared/presentation/app_breakpoints.dart';
 import '../../../shared/presentation/app_colors.dart';
 import '../../../shared/presentation/app_scale.dart';
 import '../cubit/onboarding_state.dart';
@@ -20,7 +19,7 @@ class OnboardingBranding extends StatelessWidget {
   Widget build(BuildContext context) {
     final viewportSize = MediaQuery.sizeOf(context);
     final scale = AppScale.of(context);
-    final isTvLayout = viewportSize.width >= AppBreakpoints.tv;
+    final isTvLayout = scale.isTvLayout;
     final description = switch (state.step) {
       OnboardingStep.server =>
         'Enter your Immich Server URL to connect this TV and continue to sign in.',

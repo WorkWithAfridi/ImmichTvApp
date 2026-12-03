@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'app_breakpoints.dart';
@@ -24,7 +25,15 @@ class AppScale {
       ((widthRatio * 0.4) + (heightRatio * 0.6)).clamp(0.9, 1.06).toDouble();
 
   bool get isCompactWidth => size.width < AppBreakpoints.tablet;
-  bool get isTvLayout => size.width >= AppBreakpoints.tv;
+  bool get isTvLayout {
+    if (size.width >= AppBreakpoints.tv) return true;
+
+    // Some Android TVs expose a density-scaled 960x540 logical viewport for a
+    // 1920x1080 display. Keep those wide, short layouts on the TV experience.
+    return defaultTargetPlatform == TargetPlatform.android &&
+        size.width >= AppBreakpoints.tablet &&
+        size.height <= 600;
+  }
 
   double space(double value, {double? min, double? max}) {
     return _clamp(value * componentScale, min: min, max: max);

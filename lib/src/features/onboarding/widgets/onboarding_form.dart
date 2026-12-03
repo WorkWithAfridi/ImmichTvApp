@@ -55,7 +55,7 @@ class OnboardingForm extends StatelessWidget {
     required this.apiKeyKeyboardFocusNode,
     required this.pinKeyboardFocusNode,
     required this.confirmPinKeyboardFocusNode,
-    required this.phoneSetupFocusNode,
+    required this.backToInputSelectorFocusNode,
     required this.isConfirmingPin,
     required this.activeKeyboardField,
     required this.inputMethod,
@@ -63,7 +63,7 @@ class OnboardingForm extends StatelessWidget {
     required this.onEmailNext,
     required this.onPrimaryAction,
     required this.onSkipPin,
-    required this.onPhoneSetup,
+    required this.onBackToInputSelector,
   });
 
   final ThemeData theme;
@@ -95,7 +95,7 @@ class OnboardingForm extends StatelessWidget {
   final FocusNode apiKeyKeyboardFocusNode;
   final FocusNode pinKeyboardFocusNode;
   final FocusNode confirmPinKeyboardFocusNode;
-  final FocusNode phoneSetupFocusNode;
+  final FocusNode backToInputSelectorFocusNode;
   final bool isConfirmingPin;
   final OnboardingKeyboardField? activeKeyboardField;
   final OnboardingInputMethod inputMethod;
@@ -103,7 +103,7 @@ class OnboardingForm extends StatelessWidget {
   final VoidCallback onEmailNext;
   final VoidCallback onPrimaryAction;
   final VoidCallback onSkipPin;
-  final VoidCallback onPhoneSetup;
+  final VoidCallback onBackToInputSelector;
 
   @override
   Widget build(BuildContext context) {
@@ -193,20 +193,29 @@ class OnboardingForm extends StatelessWidget {
               ),
               SizedBox(height: fieldSpacing),
             ],
-            if (isServerStep) ...[
-              _PhoneSetupButton(
-                focusNode: phoneSetupFocusNode,
-                enabled: !isSubmitting,
-                onPressed: onPhoneSetup,
-                nextFocusNode: serverFieldFocusNode,
+            if (isServerStep || isCredentialsStep) ...[
+              _ScaledFieldWidth(
+                widthFactor: fieldWidthFactor,
+                child: _BackToInputSelectorButton(
+                  focusNode: backToInputSelectorFocusNode,
+                  enabled: !isSubmitting,
+                  nextFocusNode: isServerStep
+                      ? serverFieldFocusNode
+                      : isPasswordMode
+                      ? emailFieldFocusNode
+                      : apiKeyFieldFocusNode,
+                  onPressed: onBackToInputSelector,
+                ),
               ),
               SizedBox(height: fieldSpacing),
+            ],
+            if (isServerStep) ...[
               _ScaledFieldWidth(
                 widthFactor: fieldWidthFactor,
                 child: _OnboardingTextField(
                   controller: serverController,
                   focusNode: serverFieldFocusNode,
-                  previousFocusNode: phoneSetupFocusNode,
+                  previousFocusNode: backToInputSelectorFocusNode,
                   enabled: !isSubmitting,
                   textInputAction: TextInputAction.done,
                   keyboardType: TextInputType.url,
@@ -267,22 +276,13 @@ class OnboardingForm extends StatelessWidget {
                 ),
               ),
             ] else if (isCredentialsStep) ...[
-              _PhoneSetupButton(
-                focusNode: phoneSetupFocusNode,
-                enabled: !isSubmitting,
-                onPressed: onPhoneSetup,
-                nextFocusNode: isPasswordMode
-                    ? emailFieldFocusNode
-                    : apiKeyFieldFocusNode,
-              ),
-              SizedBox(height: fieldSpacing),
               if (isPasswordMode) ...[
                 _ScaledFieldWidth(
                   widthFactor: fieldWidthFactor,
                   child: _OnboardingTextField(
                     controller: emailController,
                     focusNode: emailFieldFocusNode,
-                    previousFocusNode: phoneSetupFocusNode,
+                    previousFocusNode: backToInputSelectorFocusNode,
                     nextFocusNode: passwordFieldFocusNode,
                     enabled: !isSubmitting,
                     textInputAction: TextInputAction.next,
@@ -360,7 +360,7 @@ class OnboardingForm extends StatelessWidget {
                         child: _OnboardingTextField(
                           controller: apiKeyController,
                           focusNode: apiKeyFieldFocusNode,
-                          previousFocusNode: phoneSetupFocusNode,
+                          previousFocusNode: backToInputSelectorFocusNode,
                           nextFocusNode: apiKeyPasteFocusNode,
                           enabled: !isSubmitting,
                           textInputAction: TextInputAction.done,
@@ -494,18 +494,18 @@ class OnboardingForm extends StatelessWidget {
   }
 }
 
-class _PhoneSetupButton extends StatelessWidget {
-  const _PhoneSetupButton({
+class _BackToInputSelectorButton extends StatelessWidget {
+  const _BackToInputSelectorButton({
     required this.focusNode,
     required this.enabled,
-    required this.onPressed,
     required this.nextFocusNode,
+    required this.onPressed,
   });
 
   final FocusNode focusNode;
   final bool enabled;
-  final VoidCallback onPressed;
   final FocusNode nextFocusNode;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -525,43 +525,41 @@ class _PhoneSetupButton extends StatelessWidget {
         focusNode: focusNode,
         enabled: enabled,
         onPressed: enabled ? onPressed : null,
-        builder: (_, state) {
-          return AnimatedContainer(
-            duration: AppDurations.normal,
-            padding: EdgeInsets.symmetric(
-              horizontal: scale.space(16, min: 12, max: 20),
-              vertical: scale.space(10, min: 8, max: 14),
+        builder: (_, state) => AnimatedContainer(
+          duration: AppDurations.normal,
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(
+            horizontal: scale.space(18, min: 16, max: 22),
+            vertical: scale.space(14, min: 12, max: 18),
+          ),
+          decoration: AppFocusDecoration.surface(
+            isFocused: state.isFocused,
+            isActive: state.isActive,
+            backgroundColor: AppColors.backgroundElevated,
+            activeBackgroundColor: AppColors.surfaceMuted,
+            borderRadius: BorderRadius.circular(
+              scale.radius(AppRadii.md, min: 12, max: 18),
             ),
-            decoration: AppFocusDecoration.surface(
-              isFocused: state.isFocused,
-              isActive: state.isActive,
-              backgroundColor: AppColors.backgroundElevated,
-              activeBackgroundColor: AppColors.surfaceMuted,
-              borderRadius: BorderRadius.circular(
-                scale.radius(AppRadii.md, min: 12, max: 18),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.arrow_back_rounded,
+                color: AppColors.textPrimary,
+                size: scale.sizeOf(20, min: 18, max: 22),
               ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.qr_code_2_rounded,
+              SizedBox(width: scale.space(10, min: 8, max: 12)),
+              Text(
+                'Back to input method',
+                style: theme.textTheme.bodyLarge?.copyWith(
                   color: AppColors.textPrimary,
-                  size: scale.sizeOf(20, min: 18, max: 22),
+                  fontWeight: FontWeight.w700,
+                  fontSize: scale.text(16, min: 14, max: 18),
                 ),
-                SizedBox(width: scale.space(8, min: 6, max: 10)),
-                Text(
-                  'Set up with your phone',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                    fontSize: scale.text(15, min: 13, max: 17),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

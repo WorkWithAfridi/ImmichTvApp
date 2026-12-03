@@ -14,6 +14,7 @@ class OnboardingInputSelector extends StatelessWidget {
     super.key,
     required this.theme,
     required this.selectedMethod,
+    required this.isTvLayout,
     required this.tvFocusNode,
     required this.nativeFocusNode,
     required this.phoneFocusNode,
@@ -23,6 +24,7 @@ class OnboardingInputSelector extends StatelessWidget {
 
   final ThemeData theme;
   final OnboardingInputMethod selectedMethod;
+  final bool isTvLayout;
   final FocusNode tvFocusNode;
   final FocusNode nativeFocusNode;
   final FocusNode phoneFocusNode;
@@ -62,16 +64,20 @@ class OnboardingInputSelector extends StatelessWidget {
                     phoneFocusNode.requestFocus();
                   }
                 case TraversalDirection.down:
-                  if (tvFocusNode.hasFocus) {
-                    nativeFocusNode.requestFocus();
-                  } else if (nativeFocusNode.hasFocus) {
-                    phoneFocusNode.requestFocus();
+                  if (!isTvLayout) {
+                    if (tvFocusNode.hasFocus) {
+                      nativeFocusNode.requestFocus();
+                    } else if (nativeFocusNode.hasFocus) {
+                      phoneFocusNode.requestFocus();
+                    }
                   }
                 case TraversalDirection.up:
-                  if (phoneFocusNode.hasFocus) {
-                    nativeFocusNode.requestFocus();
-                  } else if (nativeFocusNode.hasFocus) {
-                    tvFocusNode.requestFocus();
+                  if (!isTvLayout) {
+                    if (phoneFocusNode.hasFocus) {
+                      nativeFocusNode.requestFocus();
+                    } else if (nativeFocusNode.hasFocus) {
+                      tvFocusNode.requestFocus();
+                    }
                   }
               }
               return null;
@@ -81,19 +87,41 @@ class OnboardingInputSelector extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            Text(
+              'Select input method',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w800,
+                fontSize: scale.text(26, min: 22, max: 30),
+              ),
+            ),
+            SizedBox(height: scale.space(8, min: 6, max: 10)),
+            Text(
+              'Choose how you want to enter your server details.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppColors.textSecondary,
+                fontSize: scale.text(14, min: 12, max: 16),
+              ),
+            ),
+            SizedBox(height: scale.space(24, min: 16, max: 30)),
             LayoutBuilder(
               builder: (context, constraints) {
-                final isStacked = constraints.maxWidth < 880;
-                final cardWidth = isStacked
+                final spacing = scale.space(12, min: 10, max: 16);
+                final isStacked = !isTvLayout && constraints.maxWidth < 880;
+                final cardWidth = isTvLayout
+                    ? ((constraints.maxWidth - spacing * 2) / 3)
+                    : isStacked
                     ? constraints.maxWidth
-                    : ((constraints.maxWidth -
-                                  scale.space(12, min: 10, max: 16)) /
-                              2)
-                          .clamp(180.0, 280.0);
+                    : ((constraints.maxWidth - spacing) / 2).clamp(
+                        180.0,
+                        360.0,
+                      );
 
                 return Wrap(
-                  spacing: scale.space(12, min: 10, max: 16),
-                  runSpacing: scale.space(12, min: 10, max: 16),
+                  spacing: spacing,
+                  runSpacing: spacing,
                   alignment: WrapAlignment.center,
                   children: [
                     SizedBox(
@@ -101,18 +129,19 @@ class OnboardingInputSelector extends StatelessWidget {
                       child: _InputMethodCard(
                         focusNode: tvFocusNode,
                         title: 'Screen keyboard',
-                        description:
-                            'Use the keyboard that appears on screen. Best when you only have the remote and want to finish setup without another device.',
+                        description: 'Type with your remote',
                         icon: Icons.keyboard_rounded,
                         selected:
                             selectedMethod == OnboardingInputMethod.tvKeyboard,
                         onPressed: () =>
                             onMethodSelected(OnboardingInputMethod.tvKeyboard),
-                        onMoveRight: isStacked
+                        onMoveRight: isStacked && !isTvLayout
                             ? null
                             : () => nativeFocusNode.requestFocus(),
                         onMoveUp: null,
-                        onMoveDown: () => nativeFocusNode.requestFocus(),
+                        onMoveDown: isTvLayout
+                            ? null
+                            : () => nativeFocusNode.requestFocus(),
                       ),
                     ),
                     SizedBox(
@@ -120,8 +149,7 @@ class OnboardingInputSelector extends StatelessWidget {
                       child: _InputMethodCard(
                         focusNode: nativeFocusNode,
                         title: 'Device keyboard',
-                        description:
-                            'Use a physical keyboard or the system keyboard on this device. Best when you are running the app on a desktop, laptop, or touch device.',
+                        description: 'Use a connected keyboard',
                         icon: Icons.keyboard_alt_rounded,
                         selected:
                             selectedMethod ==
@@ -129,14 +157,14 @@ class OnboardingInputSelector extends StatelessWidget {
                         onPressed: () => onMethodSelected(
                           OnboardingInputMethod.nativeKeyboard,
                         ),
-                        onMoveLeft: isStacked
+                        onMoveLeft: () => tvFocusNode.requestFocus(),
+                        onMoveRight: () => phoneFocusNode.requestFocus(),
+                        onMoveUp: isTvLayout
                             ? null
                             : () => tvFocusNode.requestFocus(),
-                        onMoveRight: isStacked
+                        onMoveDown: isTvLayout
                             ? null
                             : () => phoneFocusNode.requestFocus(),
-                        onMoveUp: () => tvFocusNode.requestFocus(),
-                        onMoveDown: () => phoneFocusNode.requestFocus(),
                       ),
                     ),
                     SizedBox(
@@ -144,16 +172,17 @@ class OnboardingInputSelector extends StatelessWidget {
                       child: _InputMethodCard(
                         focusNode: phoneFocusNode,
                         title: 'Use phone',
-                        description:
-                            'Enter your server URL and sign-in details on your phone instead of typing them on the TV.',
+                        description: 'Scan to type on your phone',
                         icon: Icons.qr_code_2_rounded,
                         selected: false,
                         onPressed: onPhoneSetup,
-                        onMoveLeft: isStacked
+                        onMoveLeft: isStacked && !isTvLayout
                             ? null
                             : () => nativeFocusNode.requestFocus(),
                         onMoveRight: null,
-                        onMoveUp: () => nativeFocusNode.requestFocus(),
+                        onMoveUp: isTvLayout
+                            ? null
+                            : () => nativeFocusNode.requestFocus(),
                         onMoveDown: null,
                       ),
                     ),
@@ -253,34 +282,44 @@ class _InputMethodCard extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Icon(
-                          icon,
-                          color: AppColors.textPrimary,
-                          size: scale.sizeOf(20, min: 17, max: 22),
-                        ),
-                        SizedBox(width: scale.space(8, min: 6, max: 10)),
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.w800,
-                              fontSize: scale.text(16, min: 14, max: 17),
-                            ),
+                    AnimatedScale(
+                      duration: AppDurations.normal,
+                      scale: focusState.isFocused ? 1.08 : 1,
+                      child: AnimatedContainer(
+                        duration: AppDurations.normal,
+                        width: scale.sizeOf(48, min: 42, max: 54),
+                        height: scale.sizeOf(48, min: 42, max: 54),
+                        decoration: BoxDecoration(
+                          color: focusState.isFocused || selected
+                              ? AppColors.focus.withValues(alpha: 0.2)
+                              : AppColors.surfaceMuted,
+                          borderRadius: BorderRadius.circular(
+                            scale.radius(AppRadii.md, min: 12, max: 16),
                           ),
                         ),
-                      ],
+                        child: Icon(
+                          icon,
+                          color: AppColors.textPrimary,
+                          size: scale.sizeOf(27, min: 23, max: 31),
+                        ),
+                      ),
                     ),
-                    SizedBox(height: scale.space(6, min: 4, max: 8)),
+                    SizedBox(height: scale.space(12, min: 8, max: 14)),
+                    Text(
+                      title,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w800,
+                        fontSize: scale.text(16, min: 14, max: 17),
+                      ),
+                    ),
+                    SizedBox(height: scale.space(5, min: 3, max: 7)),
                     Text(
                       description,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: AppColors.textSecondary,
-                        height: 1.35,
-                        fontSize: scale.text(10.5, min: 10, max: 12),
+                        height: 1.25,
+                        fontSize: scale.text(11.5, min: 10, max: 12),
                       ),
                     ),
                   ],

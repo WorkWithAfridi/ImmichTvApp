@@ -9,7 +9,7 @@ import '../../core/models/authenticated_session.dart';
 import '../../core/models/immich_auth_method.dart';
 import '../../core/repositories/auth_repository.dart';
 import '../../core/repositories/server_repository.dart';
-import '../../shared/presentation/app_breakpoints.dart';
+import '../../shared/presentation/app_scale.dart';
 import '../app_flow/cubit/app_flow_cubit.dart';
 import 'cubit/onboarding_cubit.dart';
 import 'cubit/onboarding_state.dart';
@@ -56,10 +56,10 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   final _nativeInputMethodFocusNode = FocusNode(
     debugLabel: 'inputMethod.native',
   );
-  final _phoneInputMethodFocusNode = FocusNode(
-    debugLabel: 'inputMethod.phone',
+  final _phoneInputMethodFocusNode = FocusNode(debugLabel: 'inputMethod.phone');
+  final _backToInputSelectorFocusNode = FocusNode(
+    debugLabel: 'backToInputSelector',
   );
-  final _phoneSetupFocusNode = FocusNode(debugLabel: 'form.phoneSetup');
   late final List<TextEditingController> _pinDigitControllers;
   late final List<TextEditingController> _confirmPinDigitControllers;
   late final List<FocusNode> _pinDigitFocusNodes;
@@ -157,7 +157,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     _tvInputMethodFocusNode.dispose();
     _nativeInputMethodFocusNode.dispose();
     _phoneInputMethodFocusNode.dispose();
-    _phoneSetupFocusNode.dispose();
+    _backToInputSelectorFocusNode.dispose();
     for (final focusNode in _pinDigitFocusNodes) {
       focusNode.dispose();
     }
@@ -201,24 +201,25 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
             final useMockServices = context
                 .read<AppEnvironment>()
                 .useMockServices;
+            final isTvLayout = AppScale.of(context).isTvLayout;
 
             return OnboardingShell(
               child: !_hasSelectedInputMethod
                   ? OnboardingInputSelector(
                       theme: Theme.of(context),
                       selectedMethod: _inputMethod,
+                      isTvLayout: isTvLayout,
                       tvFocusNode: _tvInputMethodFocusNode,
                       nativeFocusNode: _nativeInputMethodFocusNode,
                       phoneFocusNode: _phoneInputMethodFocusNode,
-                      onMethodSelected: _handleInitialInputMethodSelected,
+                      onMethodSelected: (method) =>
+                          _handleInitialInputMethodSelected(context, method),
                       onPhoneSetup: () => _showPhoneSetup(context),
                     )
                   : OnboardingForm(
                       theme: Theme.of(context),
                       state: state,
-                      isTvLayout:
-                          MediaQuery.sizeOf(context).width >=
-                          AppBreakpoints.desktop,
+                      isTvLayout: isTvLayout,
                       useMockServices: useMockServices,
                       serverController: _serverController,
                       emailController: _emailController,
@@ -245,17 +246,18 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                       apiKeyKeyboardFocusNode: _apiKeyKeyboardFocusNode,
                       pinKeyboardFocusNode: _pinKeyboardFocusNode,
                       confirmPinKeyboardFocusNode: _confirmPinKeyboardFocusNode,
+                      backToInputSelectorFocusNode:
+                          _backToInputSelectorFocusNode,
                       isConfirmingPin: _isConfirmingPin,
                       activeKeyboardField: _activeKeyboardField,
                       inputMethod: _inputMethod,
-                      phoneSetupFocusNode: _phoneSetupFocusNode,
                       onAuthMethodChanged: (authMethod) =>
                           _handleAuthMethodChanged(context, authMethod),
                       onEmailNext: _focusPasswordField,
                       onPrimaryAction: () =>
                           _handlePrimaryAction(context, state),
                       onSkipPin: () => _handleSkipPin(context, state),
-                      onPhoneSetup: () => _showPhoneSetup(context),
+                      onBackToInputSelector: _handleBackToInputSelector,
                     ),
             );
           },
@@ -519,16 +521,55 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     });
   }
 
-  void _handleInitialInputMethodSelected(OnboardingInputMethod method) {
+  void _handleBackToInputSelector() {
+    final targetFocusNode = _focusNodeForInputMethod(_inputMethod);
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _hasSelectedInputMethod = false;
+      _activeKeyboardField = null;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) targetFocusNode.requestFocus();
+    });
+  }
+
+  void _handleInitialInputMethodSelected(
+    BuildContext context,
+    OnboardingInputMethod method,
+  ) {
+    final onboardingState = context.read<OnboardingCubit>().state;
+    final targetFocusNode = switch (onboardingState.step) {
+      OnboardingStep.server => _serverFieldFocusNode,
+      OnboardingStep.authMethod => _passwordAuthMethodFocusNode,
+      OnboardingStep.credentials => switch (onboardingState.authMethod) {
+        ImmichAuthMethod.password => _emailFieldFocusNode,
+        ImmichAuthMethod.apiKey => _apiKeyFieldFocusNode,
+      },
+      OnboardingStep.pin =>
+        _isConfirmingPin ? _confirmPinFieldFocusNode : _pinFieldFocusNode,
+    };
+    final activeKeyboardField = switch (onboardingState.step) {
+      OnboardingStep.server => OnboardingKeyboardField.server,
+      OnboardingStep.authMethod => null,
+      OnboardingStep.credentials => switch (onboardingState.authMethod) {
+        ImmichAuthMethod.password => OnboardingKeyboardField.email,
+        ImmichAuthMethod.apiKey => OnboardingKeyboardField.apiKey,
+      },
+      OnboardingStep.pin =>
+        _isConfirmingPin
+            ? OnboardingKeyboardField.confirmPin
+            : OnboardingKeyboardField.pin,
+    };
     setState(() {
       _inputMethod = method;
       _hasSelectedInputMethod = true;
+      _activeKeyboardField = activeKeyboardField;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
       }
-      _serverFieldFocusNode.requestFocus();
+      targetFocusNode.requestFocus();
     });
   }
 
@@ -592,7 +633,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     final platform = defaultTargetPlatform;
     return switch (platform) {
       TargetPlatform.android =>
-        MediaQuery.sizeOf(context).width >= AppBreakpoints.desktop
+        AppScale.of(context).isTvLayout
             ? OnboardingInputMethod.tvKeyboard
             : OnboardingInputMethod.nativeKeyboard,
       TargetPlatform.iOS ||

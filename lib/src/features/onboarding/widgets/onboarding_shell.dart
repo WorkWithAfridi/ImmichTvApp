@@ -2,11 +2,65 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/presentation/app_colors.dart';
 import '../../../shared/presentation/app_breakpoints.dart';
+import '../../../shared/presentation/app_scale.dart';
 
-class OnboardingShell extends StatelessWidget {
+class OnboardingShell extends StatefulWidget {
   const OnboardingShell({super.key, required this.child});
 
   final Widget child;
+
+  @override
+  State<OnboardingShell> createState() => _OnboardingShellState();
+}
+
+class _OnboardingShellState extends State<OnboardingShell> {
+  final _scrollController = ScrollController();
+  double _lastKeyboardInset = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_handleFocusChange);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_handleFocusChange);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    if (keyboardInset != _lastKeyboardInset) {
+      _lastKeyboardInset = keyboardInset;
+      if (keyboardInset > 0) {
+        _scrollFocusedFieldIntoView();
+      }
+    }
+  }
+
+  void _handleFocusChange() {
+    if (mounted && MediaQuery.viewInsetsOf(context).bottom > 0) {
+      _scrollFocusedFieldIntoView();
+    }
+  }
+
+  void _scrollFocusedFieldIntoView() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || MediaQuery.viewInsetsOf(context).bottom == 0) return;
+      final focusedContext = FocusManager.instance.primaryFocus?.context;
+      if (focusedContext == null) return;
+      Scrollable.ensureVisible(
+        focusedContext,
+        alignment: 0.08,
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,19 +68,22 @@ class OnboardingShell extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      resizeToAvoidBottomInset: true,
       body: ColoredBox(
         color: AppColors.background,
         child: LayoutBuilder(
           builder: (context, viewportConstraints) {
             final viewportWidth = viewportConstraints.maxWidth;
-            final isTvLayout = viewportWidth >= AppBreakpoints.tv;
+            final isTvLayout = AppScale.of(context).isTvLayout;
             final horizontalPadding = isTvLayout
                 ? 40.0
                 : viewportWidth < AppBreakpoints.tablet
                 ? 24.0
                 : 32.0;
             final panelWidthFactor = isTvLayout
-                ? 0.42
+                ? viewportWidth < AppBreakpoints.tv
+                      ? 0.72
+                      : 0.42
                 : viewportWidth < AppBreakpoints.tablet
                 ? 0.94
                 : 0.62;
@@ -54,7 +111,15 @@ class OnboardingShell extends StatelessWidget {
                         constraints: BoxConstraints(maxWidth: panelMaxWidth),
                         child: Padding(
                           padding: EdgeInsets.all(panelPadding),
-                          child: SingleChildScrollView(child: child),
+                          child: SingleChildScrollView(
+                            controller: _scrollController,
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                bottom: mediaQuery.viewInsets.bottom,
+                              ),
+                              child: widget.child,
+                            ),
+                          ),
                         ),
                       ),
                     ),
