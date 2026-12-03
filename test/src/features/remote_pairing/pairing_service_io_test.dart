@@ -110,6 +110,7 @@ void main() {
     expect(statusResponse.statusCode, HttpStatus.ok);
     expect(jsonDecode(await utf8.decoder.bind(statusResponse).join()), {
       'phase': PairingPhase.active.name,
+      'textEntryActive': false,
     });
 
     const input = PhoneOnboardingInput.apiKey(
@@ -196,11 +197,11 @@ void main() {
     addTearDown(client.close);
     final invitation =
         jsonDecode(
-             utf8.decode(
-               PairingCryptoSession.decodeBytes(connection.qrUri.fragment),
-             ),
-           )
-           as Map<String, Object?>;
+              utf8.decode(
+                PairingCryptoSession.decodeBytes(connection.qrUri.fragment),
+              ),
+            )
+            as Map<String, Object?>;
     expect(invitation['mode'], 'remote');
 
     // No command may execute before an approved session exists.
@@ -290,111 +291,123 @@ void main() {
     expect(delivered.single.direction, RemoteDirection.down);
   });
 
-  test('self-hosted mode connects on scan and allows multiple controllers', () async {
-    final localService = IoPhonePairingService(
-      addressProvider: () async => ['127.0.0.1'],
-      selfHostedCompanion: true,
-      assetLoader: (name) async => utf8.encode('<asset>$name</asset>'),
-    );
-    addTearDown(localService.dispose);
-
-    final connection = await localService.start();
-    expect(connection.qrUri.scheme, 'http');
-    expect(connection.qrUri.path, '/');
-    final invitation =
-        jsonDecode(
-              utf8.decode(
-                PairingCryptoSession.decodeBytes(connection.qrUri.fragment),
-              ),
-            )
-            as Map<String, Object?>;
-    expect(invitation, isNot(contains('tvPublicKey')));
-    expect(invitation, isNot(contains('bootstrapToken')));
-    final endpoint = Uri.parse(invitation['endpoint']! as String);
-    final sessionId = invitation['sessionId']! as String;
-
-    final client = HttpClient();
-    addTearDown(client.close);
-    final pageRequest = await client.getUrl(endpoint);
-    final pageResponse = await pageRequest.close();
-    expect(pageResponse.statusCode, HttpStatus.ok);
-    expect(await utf8.decoder.bind(pageResponse).join(), '<asset>index.html</asset>');
-
-    Future<Map<String, Object?>> connect() async {
-      final response = await _post(client, endpoint, '/api/pair', {
-        'sessionId': sessionId,
-      });
-      expect(response.statusCode, HttpStatus.ok);
-      return jsonDecode(await utf8.decoder.bind(response).join())
-          as Map<String, Object?>;
-    }
-
-    final first = await connect();
-    // Reusing the active session lets another phone scan the same QR.
-    final reused = await localService.start();
-    expect(reused.qrUri, connection.qrUri);
-    final second = await connect();
-    expect(first['phase'], PairingPhase.active.name);
-    final firstToken = first['sessionToken']! as String;
-    final secondToken = second['sessionToken']! as String;
-    expect(secondToken, isNot(firstToken));
-    expect(second['clients'], 2);
-
-    final statusResponse = await _post(client, endpoint, '/api/status', {
-      'sessionId': sessionId,
-      'sessionToken': firstToken,
-    });
-    expect(
-      jsonDecode(await utf8.decoder.bind(statusResponse).join()),
-      containsPair('phase', PairingPhase.active.name),
-    );
-
-    final received = Completer<PhoneOnboardingInput>();
-    final subscription = localService.onboardingInputs.listen(received.complete);
-    addTearDown(subscription.cancel);
-    final inputResponse = await _post(client, endpoint, '/api/input', {
-      'sessionId': sessionId,
-      'sessionToken': firstToken,
-      'seq': 1,
-      'v': 1,
-      'type': 'onboardingInput',
-      'serverUrl': 'https://photos.example.com',
-      'authMethod': 'apiKey',
-      'apiKey': 'local-key',
-    });
-    expect(inputResponse.statusCode, HttpStatus.ok);
-    expect((await received.future).apiKey, 'local-key');
-
-    final delivered = <RemoteCommand>[];
-    final commandSubscription = localService.remoteCommands.listen((request) {
-      delivered.add(request.command);
-      localService.resolveRemoteCommand(request, RemoteCommandOutcome.ok);
-    });
-    addTearDown(commandSubscription.cancel);
-    for (final (token, sequence) in [
-      (firstToken, 2),
-      (secondToken, 1),
-      (firstToken, 3),
-    ]) {
-      final commandResponse = await _post(client, endpoint, '/api/command', {
-        'sessionId': sessionId,
-        'sessionToken': token,
-        'v': 1,
-        'type': 'remoteCommand',
-        'seq': sequence,
-        'command': 'select',
-      });
-      final ackBody = await utf8.decoder.bind(commandResponse).join();
-      final ack = jsonDecode(ackBody) as Map<String, Object?>;
-      expect(
-        ack['accepted'],
-        isTrue,
-        reason: 'command $sequence for ${token.substring(0, 6)} returned $ackBody',
+  test(
+    'self-hosted mode connects on scan and allows multiple controllers',
+    () async {
+      final localService = IoPhonePairingService(
+        addressProvider: () async => ['127.0.0.1'],
+        selfHostedCompanion: true,
+        assetLoader: (name) async => utf8.encode('<asset>$name</asset>'),
       );
-    }
-    expect(delivered, hasLength(3));
-    expect(delivered.every((command) => command.type == RemoteCommandType.select), isTrue);
-  });
+      addTearDown(localService.dispose);
+
+      final connection = await localService.start();
+      expect(connection.qrUri.scheme, 'http');
+      expect(connection.qrUri.path, '/');
+      final invitation =
+          jsonDecode(
+                utf8.decode(
+                  PairingCryptoSession.decodeBytes(connection.qrUri.fragment),
+                ),
+              )
+              as Map<String, Object?>;
+      expect(invitation, isNot(contains('tvPublicKey')));
+      expect(invitation, isNot(contains('bootstrapToken')));
+      final endpoint = Uri.parse(invitation['endpoint']! as String);
+      final sessionId = invitation['sessionId']! as String;
+
+      final client = HttpClient();
+      addTearDown(client.close);
+      final pageRequest = await client.getUrl(endpoint);
+      final pageResponse = await pageRequest.close();
+      expect(pageResponse.statusCode, HttpStatus.ok);
+      expect(
+        await utf8.decoder.bind(pageResponse).join(),
+        '<asset>index.html</asset>',
+      );
+
+      Future<Map<String, Object?>> connect() async {
+        final response = await _post(client, endpoint, '/api/pair', {
+          'sessionId': sessionId,
+        });
+        expect(response.statusCode, HttpStatus.ok);
+        return jsonDecode(await utf8.decoder.bind(response).join())
+            as Map<String, Object?>;
+      }
+
+      final first = await connect();
+      // Reusing the active session lets another phone scan the same QR.
+      final reused = await localService.start();
+      expect(reused.qrUri, connection.qrUri);
+      final second = await connect();
+      expect(first['phase'], PairingPhase.active.name);
+      final firstToken = first['sessionToken']! as String;
+      final secondToken = second['sessionToken']! as String;
+      expect(secondToken, isNot(firstToken));
+      expect(second['clients'], 2);
+
+      final statusResponse = await _post(client, endpoint, '/api/status', {
+        'sessionId': sessionId,
+        'sessionToken': firstToken,
+      });
+      expect(
+        jsonDecode(await utf8.decoder.bind(statusResponse).join()),
+        containsPair('phase', PairingPhase.active.name),
+      );
+
+      final received = Completer<PhoneOnboardingInput>();
+      final subscription = localService.onboardingInputs.listen(
+        received.complete,
+      );
+      addTearDown(subscription.cancel);
+      final inputResponse = await _post(client, endpoint, '/api/input', {
+        'sessionId': sessionId,
+        'sessionToken': firstToken,
+        'seq': 1,
+        'v': 1,
+        'type': 'onboardingInput',
+        'serverUrl': 'https://photos.example.com',
+        'authMethod': 'apiKey',
+        'apiKey': 'local-key',
+      });
+      expect(inputResponse.statusCode, HttpStatus.ok);
+      expect((await received.future).apiKey, 'local-key');
+
+      final delivered = <RemoteCommand>[];
+      final commandSubscription = localService.remoteCommands.listen((request) {
+        delivered.add(request.command);
+        localService.resolveRemoteCommand(request, RemoteCommandOutcome.ok);
+      });
+      addTearDown(commandSubscription.cancel);
+      for (final (token, sequence) in [
+        (firstToken, 2),
+        (secondToken, 1),
+        (firstToken, 3),
+      ]) {
+        final commandResponse = await _post(client, endpoint, '/api/command', {
+          'sessionId': sessionId,
+          'sessionToken': token,
+          'v': 1,
+          'type': 'remoteCommand',
+          'seq': sequence,
+          'command': 'select',
+        });
+        final ackBody = await utf8.decoder.bind(commandResponse).join();
+        final ack = jsonDecode(ackBody) as Map<String, Object?>;
+        expect(
+          ack['accepted'],
+          isTrue,
+          reason:
+              'command $sequence for ${token.substring(0, 6)} returned $ackBody',
+        );
+      }
+      expect(delivered, hasLength(3));
+      expect(
+        delivered.every((command) => command.type == RemoteCommandType.select),
+        isTrue,
+      );
+    },
+  );
 }
 
 Future<HttpClientResponse> _post(

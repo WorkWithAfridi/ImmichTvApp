@@ -39,6 +39,7 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
   PairingServiceFailure? _serviceFailure;
   bool _isStarting = true;
   bool _remoteConnected = false;
+  PhoneRemoteTransport _transport = PhoneRemoteTransport.wifiServer;
 
   @override
   void initState() {
@@ -87,7 +88,10 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
       return;
     }
     try {
-      final connection = await widget.service.start(mode: widget.mode);
+      final connection = await widget.service.start(
+        mode: widget.mode,
+        transport: _transport,
+      );
       if (!mounted) {
         await widget.service.stop();
         return;
@@ -110,6 +114,22 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
         _isStarting = false;
       });
     }
+  }
+
+  Future<void> _selectTransport(PhoneRemoteTransport transport) async {
+    if (transport == _transport || widget.mode != PhonePairingMode.remote) {
+      return;
+    }
+    setState(() {
+      _transport = transport;
+      _isStarting = true;
+      _connection = null;
+      _snapshot = null;
+      _serviceFailure = null;
+      _remoteConnected = false;
+    });
+    await widget.service.stop();
+    if (mounted) await _start();
   }
 
   @override
@@ -200,6 +220,28 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        if (widget.mode == PhonePairingMode.remote) ...[
+          SegmentedButton<PhoneRemoteTransport>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(
+                value: PhoneRemoteTransport.wifiServer,
+                icon: Icon(Icons.wifi_rounded),
+                label: Text('TV Server'),
+              ),
+              ButtonSegment(
+                value: PhoneRemoteTransport.bluetooth,
+                icon: Icon(Icons.bluetooth_rounded),
+                label: Text('Bluetooth'),
+              ),
+            ],
+            selected: {_transport},
+            onSelectionChanged: (selection) {
+              unawaited(_selectTransport(selection.first));
+            },
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         Text(
           widget.mode == PhonePairingMode.remote
               ? 'Phone remote'
@@ -212,7 +254,9 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
         const SizedBox(height: AppSpacing.sm),
         Text(
           widget.mode == PhonePairingMode.remote
-              ? 'Scan the QR to control this TV. Keep both devices on the same Wi‑Fi.'
+              ? _transport == PhoneRemoteTransport.bluetooth
+                    ? 'Scan this code from Remote mode in the Immich TV app. Bluetooth connects directly.'
+                    : 'Scan the QR to control this TV. Keep both devices on the same Wi‑Fi.'
               : 'Scan the QR with your phone. Keep both devices on the same Wi‑Fi.',
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyLarge?.copyWith(
@@ -225,7 +269,9 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
         const SizedBox(height: AppSpacing.lg),
         Text(
           widget.mode == PhonePairingMode.remote
-              ? 'Remote works while this app is open. Disconnect anytime in Settings.'
+              ? _transport == PhoneRemoteTransport.bluetooth
+                    ? 'Bluetooth needs a BLE-capable TV. The phone app is required for this connection.'
+                    : 'Remote works while this app is open. Disconnect anytime in Settings.'
               : 'Details go straight to this TV. Sign-in stays on the TV.',
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall?.copyWith(
@@ -269,10 +315,7 @@ class _PairingStatus extends StatelessWidget {
         'Session expired. Scan a new QR code.',
         const Color(0xFFFFB36E),
       ),
-      PairingPhase.revoked => (
-        'Session closed.',
-        AppColors.textSecondary,
-      ),
+      PairingPhase.revoked => ('Session closed.', AppColors.textSecondary),
       PairingPhase.stopped ||
       null => ('Session stopped.', AppColors.textSecondary),
     };
@@ -316,6 +359,12 @@ class _PairingFailureMessage extends StatelessWidget {
         'Phone setup isn’t available here. Use the TV keyboard instead.',
       PairingServiceFailure.noLocalNetwork =>
         'Connect the TV and your phone to the same network, then try again.',
+      PairingServiceFailure.bluetoothUnsupported =>
+        'Bluetooth remote is not supported by this TV. Choose TV Server instead.',
+      PairingServiceFailure.bluetoothPermissionDenied =>
+        'Allow nearby-device access for Immich TV, then choose Bluetooth again.',
+      PairingServiceFailure.bluetoothOff =>
+        'Turn on Bluetooth on the TV, then choose Bluetooth again.',
       PairingServiceFailure.companionUnavailable =>
         'Phone setup isn’t available. Use the TV keyboard instead.',
       PairingServiceFailure.listenerFailed =>
@@ -366,17 +415,13 @@ class _PairingButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                size: 20,
-                color: AppColors.textPrimary,
-              ),
+              Icon(icon, size: 20, color: AppColors.textPrimary),
               const SizedBox(width: AppSpacing.sm),
               Text(
                 label,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: AppColors.textPrimary,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(color: AppColors.textPrimary),
               ),
             ],
           ),

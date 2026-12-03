@@ -66,7 +66,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Or open this pairing link on your phone:'), findsNothing);
-    expect(find.bySemanticsLabel('QR code to connect a phone to Immich TV'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('QR code to connect a phone to Immich TV'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -82,6 +85,19 @@ void main() {
     expect(find.text('Use your phone as a remote'), findsNothing);
   });
 
+  testWidgets('remote mode lets the TV select BLE before scanning its QR', (
+    tester,
+  ) async {
+    await openDialog(tester, PhonePairingMode.remote);
+    expect(service.lastTransport, PhoneRemoteTransport.wifiServer);
+
+    await tester.tap(find.text('Bluetooth'));
+    await tester.pumpAndSettle();
+
+    expect(service.lastTransport, PhoneRemoteTransport.bluetooth);
+    expect(find.textContaining('Bluetooth connects directly'), findsOneWidget);
+  });
+
   testWidgets('unsupported platform explains how to continue', (tester) async {
     service._isSupported = false;
     await openDialog(tester, PhonePairingMode.remote);
@@ -92,12 +108,13 @@ void main() {
   });
 }
 
-PairingSnapshot _snapshot(PairingPhase phase, {String? code}) => PairingSnapshot(
-  sessionId: 'session-1',
-  phase: phase,
-  expiresAt: DateTime.now().add(const Duration(minutes: 3)),
-  verificationCode: code,
-);
+PairingSnapshot _snapshot(PairingPhase phase, {String? code}) =>
+    PairingSnapshot(
+      sessionId: 'session-1',
+      phase: phase,
+      expiresAt: DateTime.now().add(const Duration(minutes: 3)),
+      verificationCode: code,
+    );
 
 class TvButton extends StatelessWidget {
   const TvButton({super.key, required this.onPressed});
@@ -122,7 +139,9 @@ class _FakePairingService implements PhonePairingService {
   PairingSnapshot? _snapshot;
   bool approved = false;
   bool _isSupported = true;
+  bool _textEntryActive = false;
   PhonePairingMode? lastStartMode;
+  PhoneRemoteTransport? lastTransport;
 
   @override
   bool get isSupported => _isSupported;
@@ -140,10 +159,18 @@ class _FakePairingService implements PhonePairingService {
   Stream<RemoteCommandRequest> get remoteCommands => _commands.stream;
 
   @override
+  bool get isTextEntryActive => _textEntryActive;
+
+  @override
+  void setTextEntryActive(bool active) => _textEntryActive = active;
+
+  @override
   Future<PairingConnection> start({
     PhonePairingMode mode = PhonePairingMode.setup,
+    PhoneRemoteTransport transport = PhoneRemoteTransport.wifiServer,
   }) async {
     lastStartMode = mode;
+    lastTransport = transport;
     final uri = Uri.parse('https://companion.test/phone/');
     final invitation = PairingInvitation(
       sessionId: 'session-1',
@@ -155,6 +182,7 @@ class _FakePairingService implements PhonePairingService {
       qrUri: uri,
       manualUris: [uri],
       mode: mode,
+      transport: transport,
     );
   }
 

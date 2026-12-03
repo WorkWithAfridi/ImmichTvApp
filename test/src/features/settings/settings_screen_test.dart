@@ -336,6 +336,7 @@ class _FakePairingService implements PhonePairingService {
   final _inputs = StreamController<PhoneOnboardingInput>.broadcast();
   PairingSnapshot? _snapshot;
   PhonePairingMode? lastStartMode;
+  bool _textEntryActive = false;
   int stopCount = 0;
 
   @override
@@ -354,8 +355,15 @@ class _FakePairingService implements PhonePairingService {
   Stream<RemoteCommandRequest> get remoteCommands => _commands.stream;
 
   @override
+  bool get isTextEntryActive => _textEntryActive;
+
+  @override
+  void setTextEntryActive(bool active) => _textEntryActive = active;
+
+  @override
   Future<PairingConnection> start({
     PhonePairingMode mode = PhonePairingMode.setup,
+    PhoneRemoteTransport transport = PhoneRemoteTransport.wifiServer,
   }) async {
     lastStartMode = mode;
     final uri = Uri.parse('https://companion.test/phone/');
@@ -368,6 +376,7 @@ class _FakePairingService implements PhonePairingService {
       qrUri: uri,
       manualUris: [uri],
       mode: mode,
+      transport: transport,
     );
   }
 

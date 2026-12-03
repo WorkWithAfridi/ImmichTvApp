@@ -1,13 +1,26 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
+
 import 'pairing_protocol.dart';
 import 'pairing_service.dart';
 import 'remote_command.dart'
-    show RemoteCommandOutcome, RemoteCommandRequest, RemoteCommandSequence, RemoteCommandType;
+    show
+        RemoteCommandOutcome,
+        RemoteCommandRequest,
+        RemoteCommandSequence,
+        RemoteCommandType;
 import 'tv_remote_actions.dart';
 
 /// Foreground surface the remote is allowed to act on.
-enum RemoteAppSurface { bootstrap, onboarding, home, viewer, slideshow, background }
+enum RemoteAppSurface {
+  bootstrap,
+  onboarding,
+  home,
+  viewer,
+  slideshow,
+  background,
+}
 
 /// Validates and dispatches phone commands to a narrow app-level handler.
 ///
@@ -36,6 +49,7 @@ class RemoteCommandController {
   bool _sessionDisconnected = false;
   bool _appActive = true;
   bool _started = false;
+  bool _focusTrackingAttached = false;
 
   Stream<RemoteCommandOutcome> get outcomes => _outcomes.stream;
   RemoteAppSurface get surface => _surface;
@@ -44,10 +58,27 @@ class RemoteCommandController {
   void start() {
     if (_started) return;
     _started = true;
+    try {
+      FocusManager.instance.addListener(_onFocusChanged);
+      _focusTrackingAttached = true;
+      _onFocusChanged();
+    } on FlutterError {
+      // Pure controller tests may run without a WidgetsBinding. The app always
+      // starts this controller under Flutter's binding.
+    }
     _snapshotSubscription = service.updates.listen(_onSnapshot);
     _commandSubscription = service.remoteCommands.listen(
       (request) => unawaited(handle(request)),
     );
+  }
+
+  void _onFocusChanged() {
+    final context = FocusManager.instance.primaryFocus?.context;
+    final hasTextField =
+        context != null &&
+        (context.findAncestorWidgetOfExactType<EditableText>() != null ||
+            context.findAncestorWidgetOfExactType<TextField>() != null);
+    service.setTextEntryActive(hasTextField);
   }
 
   void setSurface(RemoteAppSurface surface) => _surface = surface;
@@ -90,23 +121,39 @@ class RemoteCommandController {
 
     return switch (command.type) {
       RemoteCommandType.navigate =>
-        actions.navigate(command.direction!) ? RemoteCommandOutcome.ok : RemoteCommandOutcome.ignored,
+        actions.navigate(command.direction!)
+            ? RemoteCommandOutcome.ok
+            : RemoteCommandOutcome.ignored,
       RemoteCommandType.select =>
-        actions.select() ? RemoteCommandOutcome.ok : RemoteCommandOutcome.ignored,
+        actions.select()
+            ? RemoteCommandOutcome.ok
+            : RemoteCommandOutcome.ignored,
       RemoteCommandType.back =>
         actions.back() ? RemoteCommandOutcome.ok : RemoteCommandOutcome.ignored,
       RemoteCommandType.textInput =>
-        actions.insertText(command.text!) ? RemoteCommandOutcome.ok : RemoteCommandOutcome.ignored,
+        actions.insertText(command.text!)
+            ? RemoteCommandOutcome.ok
+            : RemoteCommandOutcome.ignored,
       RemoteCommandType.backspace =>
-        actions.backspace() ? RemoteCommandOutcome.ok : RemoteCommandOutcome.ignored,
+        actions.backspace()
+            ? RemoteCommandOutcome.ok
+            : RemoteCommandOutcome.ignored,
       RemoteCommandType.clearText =>
-        actions.clearText() ? RemoteCommandOutcome.ok : RemoteCommandOutcome.ignored,
+        actions.clearText()
+            ? RemoteCommandOutcome.ok
+            : RemoteCommandOutcome.ignored,
       RemoteCommandType.submitText =>
-        actions.submitText() ? RemoteCommandOutcome.ok : RemoteCommandOutcome.ignored,
+        actions.submitText()
+            ? RemoteCommandOutcome.ok
+            : RemoteCommandOutcome.ignored,
       RemoteCommandType.togglePlayback =>
-        actions.togglePlayback() ? RemoteCommandOutcome.ok : RemoteCommandOutcome.unavailable,
+        actions.togglePlayback()
+            ? RemoteCommandOutcome.ok
+            : RemoteCommandOutcome.unavailable,
       RemoteCommandType.seekBy =>
-        actions.seekBy(command.seekSeconds!) ? RemoteCommandOutcome.ok : RemoteCommandOutcome.unavailable,
+        actions.seekBy(command.seekSeconds!)
+            ? RemoteCommandOutcome.ok
+            : RemoteCommandOutcome.unavailable,
       RemoteCommandType.disconnect => RemoteCommandOutcome.ok,
     };
   }
@@ -145,6 +192,11 @@ class RemoteCommandController {
   }
 
   void dispose() {
+    if (_focusTrackingAttached) {
+      FocusManager.instance.removeListener(_onFocusChanged);
+      _focusTrackingAttached = false;
+    }
+    service.setTextEntryActive(false);
     _snapshotSubscription?.cancel();
     _commandSubscription?.cancel();
     _outcomes.close();

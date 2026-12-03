@@ -43,26 +43,11 @@ void main() {
       service,
       _cmd(1, RemoteCommandType.navigate, direction: RemoteDirection.right),
     );
-    await _send(
-      service,
-      _cmd(2, RemoteCommandType.select),
-    );
-    await _send(
-      service,
-      _cmd(3, RemoteCommandType.textInput, text: 'hello'),
-    );
-    await _send(
-      service,
-      _cmd(4, RemoteCommandType.backspace),
-    );
-    await _send(
-      service,
-      _cmd(5, RemoteCommandType.clearText),
-    );
-    await _send(
-      service,
-      _cmd(6, RemoteCommandType.submitText),
-    );
+    await _send(service, _cmd(2, RemoteCommandType.select));
+    await _send(service, _cmd(3, RemoteCommandType.textInput, text: 'hello'));
+    await _send(service, _cmd(4, RemoteCommandType.backspace));
+    await _send(service, _cmd(5, RemoteCommandType.clearText));
+    await _send(service, _cmd(6, RemoteCommandType.submitText));
 
     expect(actions.calls, [
       'navigate:right',
@@ -136,52 +121,55 @@ void main() {
     expect(actions.calls, isEmpty);
   });
 
-  test('leaves sequence enforcement to the transport and keeps disconnect terminal', () async {
-    final first = await _send(
-      service,
-      _cmd(1, RemoteCommandType.select),
-    );
-    expect(first, RemoteCommandOutcome.ok);
+  test(
+    'leaves sequence enforcement to the transport and keeps disconnect terminal',
+    () async {
+      final first = await _send(service, _cmd(1, RemoteCommandType.select));
+      expect(first, RemoteCommandOutcome.ok);
 
-    // Multiple phones have independent sequence counters, so the app-level
-    // controller must not apply a single global watermark. The transport does
-    // the per-client replay and gap checking.
-    expect(
-      await _send(service, _cmd(1, RemoteCommandType.select)),
-      RemoteCommandOutcome.ok,
-    );
-    expect(
-      await _send(service, _cmd(3, RemoteCommandType.select)),
-      RemoteCommandOutcome.ok,
-    );
-    expect(
-      await _send(service, _cmd(2, RemoteCommandType.disconnect)),
-      RemoteCommandOutcome.ok,
-    );
-    expect(
-      await _send(service, _cmd(3, RemoteCommandType.select)),
-      RemoteCommandOutcome.invalid,
-    );
-  });
+      // Multiple phones have independent sequence counters, so the app-level
+      // controller must not apply a single global watermark. The transport does
+      // the per-client replay and gap checking.
+      expect(
+        await _send(service, _cmd(1, RemoteCommandType.select)),
+        RemoteCommandOutcome.ok,
+      );
+      expect(
+        await _send(service, _cmd(3, RemoteCommandType.select)),
+        RemoteCommandOutcome.ok,
+      );
+      expect(
+        await _send(service, _cmd(2, RemoteCommandType.disconnect)),
+        RemoteCommandOutcome.ok,
+      );
+      expect(
+        await _send(service, _cmd(3, RemoteCommandType.select)),
+        RemoteCommandOutcome.invalid,
+      );
+    },
+  );
 
-  test('commands continue a setup input sequence without a controller gap', () async {
-    service.emit(
-      PairingSnapshot(
-        sessionId: 'session-1',
-        phase: PairingPhase.active,
-        expiresAt: DateTime.now().add(const Duration(minutes: 5)),
-        lastAcceptedSequence: 1,
-      ),
-    );
-    expect(
-      await _send(service, _cmd(2, RemoteCommandType.select)),
-      RemoteCommandOutcome.ok,
-    );
-    expect(
-      await _send(service, _cmd(1, RemoteCommandType.select)),
-      RemoteCommandOutcome.ok,
-    );
-  });
+  test(
+    'commands continue a setup input sequence without a controller gap',
+    () async {
+      service.emit(
+        PairingSnapshot(
+          sessionId: 'session-1',
+          phase: PairingPhase.active,
+          expiresAt: DateTime.now().add(const Duration(minutes: 5)),
+          lastAcceptedSequence: 1,
+        ),
+      );
+      expect(
+        await _send(service, _cmd(2, RemoteCommandType.select)),
+        RemoteCommandOutcome.ok,
+      );
+      expect(
+        await _send(service, _cmd(1, RemoteCommandType.select)),
+        RemoteCommandOutcome.ok,
+      );
+    },
+  );
 
   test('status polls do not re-enable a disconnected session', () async {
     expect(
@@ -283,6 +271,7 @@ class _FakePairingService implements PhonePairingService {
   PairingSnapshot? _snapshot;
   RemoteCommandOutcome? lastResolved;
   final outcomes = <RemoteCommandOutcome>[];
+  bool _textEntryActive = false;
 
   @override
   bool get isSupported => true;
@@ -300,8 +289,16 @@ class _FakePairingService implements PhonePairingService {
   Stream<RemoteCommandRequest> get remoteCommands => _commands.stream;
 
   @override
-  Future<PairingConnection> start({PhonePairingMode mode = PhonePairingMode.setup}) =>
-      Future.error(UnimplementedError());
+  bool get isTextEntryActive => _textEntryActive;
+
+  @override
+  void setTextEntryActive(bool active) => _textEntryActive = active;
+
+  @override
+  Future<PairingConnection> start({
+    PhonePairingMode mode = PhonePairingMode.setup,
+    PhoneRemoteTransport transport = PhoneRemoteTransport.wifiServer,
+  }) => Future.error(UnimplementedError());
 
   @override
   PairingSnapshot approve() => throw UnimplementedError();
@@ -360,7 +357,8 @@ class _RecordingActions implements RemoteActionHandler {
   }
 
   @override
-  bool navigate(RemoteDirection direction) => _record('navigate:${direction.name}');
+  bool navigate(RemoteDirection direction) =>
+      _record('navigate:${direction.name}');
 
   @override
   bool select() => _record('select');

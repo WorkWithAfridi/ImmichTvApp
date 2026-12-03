@@ -31,6 +31,12 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Immich TV uses Bluetooth to connect the phone remote directly to a nearby TV.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Immich TV uses the camera to scan a TV pairing QR code.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Immich TV connects to a TV on your local network when you choose TV Server remote mode.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

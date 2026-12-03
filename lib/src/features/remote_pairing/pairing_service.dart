@@ -6,6 +6,9 @@ import 'remote_command.dart';
 enum PairingServiceFailure {
   unsupportedPlatform,
   noLocalNetwork,
+  bluetoothUnsupported,
+  bluetoothPermissionDenied,
+  bluetoothOff,
   companionUnavailable,
   listenerFailed,
 }
@@ -23,18 +26,23 @@ class PairingServiceException implements Exception {
 /// session; only the companion surface shown to the phone differs.
 enum PhonePairingMode { setup, remote }
 
+/// Connection method selected on the TV for a phone remote session.
+enum PhoneRemoteTransport { wifiServer, bluetooth }
+
 class PairingConnection {
   const PairingConnection({
     required this.invitation,
     required this.qrUri,
     required this.manualUris,
     this.mode = PhonePairingMode.setup,
+    this.transport = PhoneRemoteTransport.wifiServer,
   });
 
   final PairingInvitation invitation;
   final Uri qrUri;
   final List<Uri> manualUris;
   final PhonePairingMode mode;
+  final PhoneRemoteTransport transport;
 
   @override
   String toString() =>
@@ -53,8 +61,15 @@ abstract interface class PhonePairingService {
   /// Authenticated remote commands awaiting a TV-side decision.
   Stream<RemoteCommandRequest> get remoteCommands;
 
+  /// Whether the TV currently has an editable text field focused.
+  bool get isTextEntryActive;
+
+  /// Publishes focus state so connected remotes can show/hide text controls.
+  void setTextEntryActive(bool active);
+
   Future<PairingConnection> start({
     PhonePairingMode mode = PhonePairingMode.setup,
+    PhoneRemoteTransport transport = PhoneRemoteTransport.wifiServer,
   });
 
   PairingSnapshot approve();

@@ -22,10 +22,18 @@ class _UnsupportedPhonePairingService implements PhonePairingService {
   Stream<RemoteCommandRequest> get remoteCommands => const Stream.empty();
 
   @override
-  Future<PairingConnection> start({PhonePairingMode mode = PhonePairingMode.setup}) =>
-      Future.error(
-        const PairingServiceException(PairingServiceFailure.unsupportedPlatform),
-      );
+  bool get isTextEntryActive => false;
+
+  @override
+  void setTextEntryActive(bool active) {}
+
+  @override
+  Future<PairingConnection> start({
+    PhonePairingMode mode = PhonePairingMode.setup,
+    PhoneRemoteTransport transport = PhoneRemoteTransport.wifiServer,
+  }) => Future.error(
+    const PairingServiceException(PairingServiceFailure.unsupportedPlatform),
+  );
 
   @override
   PairingSnapshot approve() => throw const PairingServiceException(

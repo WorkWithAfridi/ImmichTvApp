@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import 'ble_remote_channel.dart';
 import 'pairing_crypto.dart';
 import 'pairing_protocol.dart';
 import 'pairing_service.dart';
@@ -31,12 +32,14 @@ class IoPhonePairingService implements PhonePairingService {
     String? companionOrigin,
     this.selfHostedCompanion = false,
     this.assetLoader,
+    BleRemoteChannel? bleChannel,
   }) : _protocol = protocol ?? PairingProtocol(),
-        _addressProvider = addressProvider,
-        _companionBaseUri =
-            companionBaseUri ?? Uri.parse(PhonePairingConfig.companionUrl),
-        _companionOrigin =
-            companionOrigin ?? Uri.parse(PhonePairingConfig.companionUrl).origin;
+       _bleChannel = bleChannel,
+       _addressProvider = addressProvider,
+       _companionBaseUri =
+           companionBaseUri ?? Uri.parse(PhonePairingConfig.companionUrl),
+       _companionOrigin =
+           companionOrigin ?? Uri.parse(PhonePairingConfig.companionUrl).origin;
 
   /// When true the TV serves the companion assets itself over plain HTTP and
   /// uses the local-only plaintext transport instead of the external HTTPS
@@ -68,6 +71,8 @@ class IoPhonePairingService implements PhonePairingService {
   static const _commandResolutionTimeout = Duration(seconds: 3);
 
   final PairingProtocol _protocol;
+  BleRemoteChannel? _bleChannel;
+  BleRemoteChannel get _ble => _bleChannel ??= BleRemoteChannel();
   final Future<List<String>> Function()? _addressProvider;
   final Uri _companionBaseUri;
   final String _companionOrigin;
@@ -87,10 +92,13 @@ class IoPhonePairingService implements PhonePairingService {
   String? _selfHostedBootstrapToken;
   PairingConnection? _activeConnection;
   Timer? _expiryTimer;
+  StreamSubscription<Uint8List>? _bleMessageSubscription;
   bool _pairRequestPending = false;
+  bool _isTextEntryActive = false;
   int _commandWindowCount = 0;
   DateTime _commandWindowStart = DateTime.fromMillisecondsSinceEpoch(0);
   int _nextCommandId = 0;
+  PhoneRemoteTransport _activeTransport = PhoneRemoteTransport.wifiServer;
 
   @override
   bool get isSupported => true;
@@ -108,19 +116,219 @@ class IoPhonePairingService implements PhonePairingService {
   Stream<RemoteCommandRequest> get remoteCommands => _remoteCommands.stream;
 
   @override
+  bool get isTextEntryActive => _isTextEntryActive;
+
+  @override
+  void setTextEntryActive(bool active) {
+    if (_isTextEntryActive == active) return;
+    _isTextEntryActive = active;
+    if (_activeTransport == PhoneRemoteTransport.bluetooth &&
+        _localClients.isNotEmpty) {
+      unawaited(
+        _sendBleMessage({'v': 1, 'type': 'status', 'textEntryActive': active}),
+      );
+    }
+  }
+
+  Future<PairingConnection> _startBluetoothRemote() async {
+    final readiness = await _ble.startHosting();
+    if (readiness != BleRemoteReadiness.ready) {
+      await _ble.stopHosting();
+      throw PairingServiceException(switch (readiness) {
+        BleRemoteReadiness.permissionDenied =>
+          PairingServiceFailure.bluetoothPermissionDenied,
+        BleRemoteReadiness.bluetoothOff => PairingServiceFailure.bluetoothOff,
+        BleRemoteReadiness.unsupported =>
+          PairingServiceFailure.bluetoothUnsupported,
+        BleRemoteReadiness.unavailable => PairingServiceFailure.listenerFailed,
+        BleRemoteReadiness.ready => PairingServiceFailure.listenerFailed,
+      });
+    }
+
+    _expiryTimer?.cancel();
+    _localClients.clear();
+    final invitation = _protocol.start();
+    _selfHostedBootstrapToken = invitation.bootstrapToken;
+    _activeTransport = PhoneRemoteTransport.bluetooth;
+    _resetCommandBudget();
+    _bleMessageSubscription = _ble.messages.listen(
+      (bytes) => unawaited(_handleBleMessage(bytes)),
+      onError: (_) {},
+    );
+    final qrPayload = <String, Object?>{
+      'v': 1,
+      'mode': PhonePairingMode.remote.name,
+      'transport': PhoneRemoteTransport.bluetooth.name,
+      'sessionId': invitation.sessionId,
+      'bootstrapToken': invitation.bootstrapToken,
+      'serviceUuid': BleRemoteChannel.serviceUuid,
+    };
+    final fragment = base64Url
+        .encode(utf8.encode(jsonEncode(qrPayload)))
+        .replaceAll('=', '');
+    final uri = Uri(scheme: 'immichtv', host: 'pair', fragment: fragment);
+    _publish(_protocol.snapshot);
+    _activeConnection = PairingConnection(
+      invitation: invitation,
+      qrUri: uri,
+      manualUris: [uri],
+      mode: PhonePairingMode.remote,
+      transport: PhoneRemoteTransport.bluetooth,
+    );
+    return _activeConnection!;
+  }
+
+  Future<void> _handleBleMessage(Uint8List bytes) async {
+    if (bytes.isEmpty || bytes.length > BleRemoteFrameCodec.maxMessageBytes) {
+      return;
+    }
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(utf8.decode(bytes, allowMalformed: false));
+    } on Object {
+      return;
+    }
+    if (decoded is! Map<String, Object?>) return;
+
+    if (decoded['type'] == 'pair') {
+      final sessionId = decoded['sessionId'];
+      final bootstrapToken = decoded['bootstrapToken'];
+      final snapshot = _protocol.snapshot;
+      if (decoded.length != 4 ||
+          decoded['v'] != 1 ||
+          sessionId is! String ||
+          bootstrapToken is! String ||
+          snapshot == null ||
+          snapshot.sessionId != sessionId ||
+          bootstrapToken != _selfHostedBootstrapToken ||
+          (snapshot.phase != PairingPhase.waitingForPhone &&
+              snapshot.phase != PairingPhase.active)) {
+        return;
+      }
+      try {
+        if (snapshot.phase == PairingPhase.waitingForPhone) {
+          _protocol.verifyBootstrapToken(
+            sessionId: sessionId,
+            bootstrapToken: bootstrapToken,
+          );
+          _protocol.requestApproval(
+            sessionId: sessionId,
+            bootstrapToken: bootstrapToken,
+          );
+          final sessionToken = base64Url
+              .encode(SecurePairingEntropy().bytes(32))
+              .replaceAll('=', '');
+          final grant = _protocol.approve(
+            sessionId: sessionId,
+            sessionToken: sessionToken,
+          );
+          _scheduleExpiry(grant.expiresAt);
+        }
+        final clientToken = base64Url
+            .encode(SecurePairingEntropy().bytes(32))
+            .replaceAll('=', '');
+        _localClients[clientToken] = _LocalClient();
+        _publish(_protocol.snapshot);
+        await _sendBleMessage({
+          'v': 1,
+          'type': 'paired',
+          'sessionToken': clientToken,
+          'textEntryActive': _isTextEntryActive,
+        });
+      } on PairingProtocolException {
+        // Pairing errors are intentionally indistinguishable to nearby peers.
+      }
+      return;
+    }
+
+    final token = decoded['sessionToken'];
+    final sessionId = decoded['sessionId'];
+    final client = token is String ? _localClients[token] : null;
+    if (client == null ||
+        sessionId != _protocol.snapshot?.sessionId ||
+        decoded['type'] != 'remoteCommand' ||
+        decoded['seq'] is! int ||
+        _protocol.snapshot?.phase != PairingPhase.active) {
+      return;
+    }
+
+    RemoteCommandRequest? request;
+    try {
+      if (_isRateLimited()) return;
+      final payload = Map<String, Object?>.from(decoded)
+        ..remove('sessionId')
+        ..remove('sessionToken');
+      final command = RemoteCommand.fromJson(payload);
+      client.commands.accept(command);
+      request = RemoteCommandRequest(
+        id: 'ble:${_nextCommandId++}',
+        sessionId: sessionId! as String,
+        command: command,
+      );
+      _pendingCommands[request.id] = request;
+      if (!_remoteCommands.isClosed) _remoteCommands.add(request);
+      final outcome = await request.outcome.timeout(
+        _commandResolutionTimeout,
+        onTimeout: () => RemoteCommandOutcome.unavailable,
+      );
+      await _sendBleMessage({
+        ...RemoteCommandAck(
+          sequence: command.sequence,
+          accepted: outcome == RemoteCommandOutcome.ok,
+          outcome: outcome,
+        ).toJson(),
+        'command': command.type.name,
+      });
+      if (command.type == RemoteCommandType.disconnect) {
+        _localClients.remove(token);
+      }
+    } on PairingProtocolException {
+      // Sequence/token errors receive no acknowledgement and cannot dispatch.
+    } on RemoteCommandException {
+      // Malformed commands are dropped before reaching the app controller.
+    } finally {
+      if (request != null) _pendingCommands.remove(request.id);
+    }
+  }
+
+  Future<void> _sendBleMessage(Map<String, Object?> message) async {
+    try {
+      await _ble.notifyMessage(utf8.encode(jsonEncode(message)));
+    } on Object {
+      // A central may disconnect between a write and its acknowledgement.
+    }
+  }
+
+  @override
   Future<PairingConnection> start({
     PhonePairingMode mode = PhonePairingMode.setup,
+    PhoneRemoteTransport transport = PhoneRemoteTransport.wifiServer,
   }) async {
+    if (transport == PhoneRemoteTransport.bluetooth &&
+        mode != PhonePairingMode.remote) {
+      throw const PairingServiceException(
+        PairingServiceFailure.unsupportedPlatform,
+      );
+    }
+    if (_activeConnection != null && _snapshot?.phase == PairingPhase.active) {
+      if (transport == _activeTransport) return _activeConnection!;
+      throw const PairingServiceException(PairingServiceFailure.listenerFailed);
+    }
     if (_server != null) {
       // A TV-hosted session can serve any number of phones. Reuse its QR for
       // "pair another phone" instead of failing because the port is in use.
       final active = _activeConnection;
       if (selfHostedCompanion &&
+          transport == _activeTransport &&
           active != null &&
           _snapshot?.phase == PairingPhase.active) {
         return active;
       }
       throw const PairingServiceException(PairingServiceFailure.listenerFailed);
+    }
+
+    if (transport == PhoneRemoteTransport.bluetooth) {
+      return _startBluetoothRemote();
     }
 
     if (!selfHostedCompanion) {
@@ -166,13 +374,15 @@ class IoPhonePairingService implements PhonePairingService {
             final invite = <String, Object?>{
               'v': PairingCryptoSession.protocolVersion,
               'sessionId': invitation.sessionId,
-              if (!selfHostedCompanion) 'bootstrapToken': invitation.bootstrapToken,
+              if (!selfHostedCompanion)
+                'bootstrapToken': invitation.bootstrapToken,
               'endpoint': endpoint.origin,
               if (!selfHostedCompanion)
                 'tvPublicKey': PairingCryptoSession.encodeBytes(
                   _cryptoHandshake!.publicKeyBytes,
                 ),
               'mode': mode.name,
+              'transport': transport.name,
             };
             final fragment = PairingCryptoSession.encodeBytes(
               utf8.encode(jsonEncode(invite)),
@@ -198,7 +408,9 @@ class IoPhonePairingService implements PhonePairingService {
         qrUri: qrUri,
         manualUris: manualUris,
         mode: mode,
+        transport: transport,
       );
+      _activeTransport = transport;
       return _activeConnection!;
     } catch (_) {
       _protocol.stop();
@@ -265,6 +477,7 @@ class IoPhonePairingService implements PhonePairingService {
     _protocol.stop();
     _publish(_protocol.snapshot);
     _localClients.clear();
+    _selfHostedBootstrapToken = null;
     _destroyCrypto();
     _completePendingCommands(RemoteCommandOutcome.unavailable);
     final server = _server;
@@ -272,11 +485,18 @@ class IoPhonePairingService implements PhonePairingService {
     _activeConnection = null;
     _allowedHosts = const [];
     await server?.close(force: true);
+    await _bleMessageSubscription?.cancel();
+    _bleMessageSubscription = null;
+    if (_activeTransport == PhoneRemoteTransport.bluetooth) {
+      await _ble.stopHosting();
+    }
+    _activeTransport = PhoneRemoteTransport.wifiServer;
   }
 
   @override
   Future<void> dispose() async {
     await stop();
+    await _bleChannel?.dispose();
     await _updates.close();
     await _onboardingInputs.close();
     await _remoteCommands.close();
@@ -496,6 +716,7 @@ class IoPhonePairingService implements PhonePairingService {
     await _respond(response, HttpStatus.ok, {
       'phase': PairingPhase.active.name,
       'clients': _localClients.length,
+      'textEntryActive': _isTextEntryActive,
     });
   }
 
@@ -506,7 +727,9 @@ class IoPhonePairingService implements PhonePairingService {
     final token = body['sessionToken'];
     final sequence = body['seq'];
     final client = token is String ? _localClients[token] : null;
-    if (client == null || sequence is! int || sequence <= client.lastInputSequence) {
+    if (client == null ||
+        sequence is! int ||
+        sequence <= client.lastInputSequence) {
       await _respond(response, HttpStatus.forbidden, {
         'error': 'invalid_message',
       });
@@ -687,7 +910,10 @@ class IoPhonePairingService implements PhonePairingService {
       return;
     }
     _publish(snapshot);
-    await _respond(response, HttpStatus.ok, {'phase': snapshot.phase.name});
+    await _respond(response, HttpStatus.ok, {
+      'phase': snapshot.phase.name,
+      'textEntryActive': _isTextEntryActive,
+    });
   }
 
   Future<void> _handleInputRequest(
