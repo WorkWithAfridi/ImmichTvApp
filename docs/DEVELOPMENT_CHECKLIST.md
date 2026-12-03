@@ -92,7 +92,15 @@ This checklist is phase-based so we can move in deliberate slices while keeping 
 - [x] TV command controller with app-level focus, text and playback actions
 - [x] Settings entry point, connected status, re-pair QR reuse, and on-TV revoke
 - [x] Companion phone remote page and setup-to-remote continuation
+- [x] Native Android/iOS phone mode switch between Immich TV and remote, available before sign-in
+- [x] Touch remote dashboard with D-pad, center OK, Back, text controls, and playback controls
+- [x] TV-selectable Wi-Fi server or BLE GATT remote transport, both bootstrapped by TV QR
+- [x] TV text-field focus status shared by the native remote and hosted companion page
+- [x] BLE framing, invitation validation, phone client, dashboard, and form-factor unit/widget coverage
 - [ ] Run real Android TV + Android Chrome/iOS Safari network and remote device matrix
+- [ ] Run Android phone + Android TV BLE GATT pairing and navigation on physical hardware
+- [ ] Run iPhone + BLE-capable Android TV pairing, scan permission, and text-entry matrix
+- [ ] Verify Bluetooth-off, permission-denied, unsupported-host, reconnect, and Wi-Fi fallback messaging on devices
 - [ ] Complete independent security review of the plain local transport and Android local-network permission validation
 - [ ] Update packaging/release docs and screenshots once the feature ships
 

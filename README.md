@@ -65,9 +65,14 @@ Browse a personal library from the couch with a remote-friendly interface. These
 - Scan a QR to load the companion page directly from the TV; no external site or deployment is needed
 - Enter server details and credentials on the phone; sign-in and profile saving stay on the TV
 - Scanning connects immediately, and more than one phone can control the TV at once
-- Use the same connection as a **phone remote**: touch D-pad, Select/Back, text entry, and playback controls
+- On Android and iPhone, switch between the TV library and **Remote** mode from the same app; remote mode is available before TV sign-in
+- Use a touch D-pad with a large **OK** button, Back, text entry, and playback controls
+- Choose **TV Server** for a Wi-Fi QR connection or **Bluetooth** on the TV, then scan that TV's QR to pair by BLE GATT
+- Text controls appear while a text field is focused on the TV, in both the app remote and hosted companion page
 - The session is foreground-only and can be revoked from Settings; TV keyboard entry remains the fallback when the local network is unavailable
-- The local transport sends details without encryption, so use it only on a trusted network
+- The Wi-Fi companion and BLE remote transports are not encrypted in this preview; keep pairing QR codes private and use Wi-Fi only on a trusted LAN
+- Bluetooth hosting requires BLE advertising support on the TV; unsupported devices show an availability message and can use TV Server instead
+- Physical-device setup and transport checks are in [docs/PHONE_REMOTE_QA.md](docs/PHONE_REMOTE_QA.md)
 
 ### Built for reliability
 
