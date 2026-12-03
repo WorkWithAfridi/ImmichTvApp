@@ -39,6 +39,7 @@ import {
   const statusMessage = $('statusMessage');
   const statusIcon = $('statusIcon');
   const helpMessage = $('helpMessage');
+  const pageTitle = $('pageTitle');
   const setupForm = $('setupForm');
   const formError = $('formError');
   const sendButton = $('sendButton');
@@ -187,6 +188,10 @@ import {
 
   function enterRemoteMode() {
     state.remoteActive = true;
+    setupForm.hidden = true;
+    continueRemoteButton.hidden = true;
+    clearCredentials();
+    pageTitle.textContent = 'TV Remote';
     remotePanel.hidden = false;
     setStatus('Connected', 'Use the controls to navigate and play on your TV.', '✓');
     helpMessage.textContent = 'Keep this page open while connected.';

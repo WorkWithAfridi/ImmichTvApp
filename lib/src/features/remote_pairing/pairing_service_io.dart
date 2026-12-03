@@ -310,21 +310,26 @@ class IoPhonePairingService implements PhonePairingService {
         PairingServiceFailure.unsupportedPlatform,
       );
     }
-    if (_activeConnection != null && _snapshot?.phase == PairingPhase.active) {
-      if (transport == _activeTransport) return _activeConnection!;
-      throw const PairingServiceException(PairingServiceFailure.listenerFailed);
+    final currentConnection = _activeConnection;
+    final currentPhase = _snapshot?.phase;
+    final canReuseSession =
+        currentPhase == PairingPhase.waitingForPhone ||
+        currentPhase == PairingPhase.active;
+    if (currentConnection != null && canReuseSession) {
+      if (transport == _activeTransport && currentConnection.mode == mode) {
+        return currentConnection;
+      }
+      // In particular, never reuse a setup QR for a remote request: the
+      // companion uses the invitation mode to choose its initial interface.
+      await stop();
     }
     if (_server != null) {
-      // A TV-hosted session can serve any number of phones. Reuse its QR for
-      // "pair another phone" instead of failing because the port is in use.
-      final active = _activeConnection;
-      if (selfHostedCompanion &&
-          transport == _activeTransport &&
-          active != null &&
-          _snapshot?.phase == PairingPhase.active) {
-        return active;
+      if (!selfHostedCompanion) {
+        throw const PairingServiceException(
+          PairingServiceFailure.listenerFailed,
+        );
       }
-      throw const PairingServiceException(PairingServiceFailure.listenerFailed);
+      await stop();
     }
 
     if (transport == PhoneRemoteTransport.bluetooth) {
