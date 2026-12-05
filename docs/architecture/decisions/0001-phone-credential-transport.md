@@ -1,10 +1,18 @@
 # ADR 0001: Phone credential transport
 
-- **Status:** Accepted for implementation; browser and device validation remain open
+- **Status:** Superseded by the TV-hosted local companion and native Wi-Fi/BLE remote. Retained as historical security analysis.
 - **Date:** 2026-11-25
 - **Decision owners:** Immich TV maintainers
 
 ## Context
+
+> **Current implementation note:** This ADR proposed a trusted HTTPS companion
+> with encrypted payloads and TV approval. The product later selected a
+> self-hosted local HTTP companion and added native phone Wi-Fi/BLE remote flows.
+> The current transports do not implement app-layer encryption. See
+> [`../../features/mobile-remote.md`](../../features/mobile-remote.md) for the
+> active behavior and known security limits. This ADR is not the current
+> implementation specification.
 
 Phone setup needs to submit a server URL and either an email/password pair or an API key to the TV. The TV can only be reached over the local network in the first release. A local HTTP page is not trustworthy: an active LAN attacker can replace the JavaScript and capture credentials before any payload encryption. A local TLS certificate is not a good browser UX because it is not issued by a public trust anchor and browsers do not let a page bypass the certificate warning safely.
 

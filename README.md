@@ -72,7 +72,7 @@ Browse a personal library from the couch with a remote-friendly interface. These
 - The session is foreground-only and can be revoked from Settings; TV keyboard entry remains the fallback when the local network is unavailable
 - The Wi-Fi companion and BLE remote transports are not encrypted in this preview; keep pairing QR codes private and use Wi-Fi only on a trusted LAN
 - Bluetooth hosting requires BLE advertising support on the TV; unsupported devices show an availability message and can use TV Server instead
-- Physical-device setup and transport checks are in [docs/PHONE_REMOTE_QA.md](docs/PHONE_REMOTE_QA.md)
+- Physical-device setup and transport checks are in [docs/quality/mobile-remote-qa.md](docs/quality/mobile-remote-qa.md)
 
 ### Built for reliability
 
@@ -130,11 +130,13 @@ Demo mode is only triggered by that exact URL and includes sample albums, people
 
 ## Documentation
 
-- [Development checklist and roadmap](docs/DEVELOPMENT_CHECKLIST.md)
-- [Android TV packaging guide](docs/ANDROID_TV_PACKAGING.md)
-- [Release process and versioning](docs/RELEASING.md)
-- [Release notes](docs/RELEASE_NOTES.md)
-- [Release and QA checklist](docs/RELEASE_CHECKLIST.md)
+- [Engineering context index](docs/README.md)
+- [Project architecture and behavior](docs/PROJECT_CONTEXT.md)
+- [Repository layout](docs/REPOSITORY_LAYOUT.md)
+- [Development and verification guide](docs/DEVELOPMENT.md)
+- [Mobile remote architecture and status](docs/features/mobile-remote.md)
+- [Release process](docs/operations/releasing.md)
+- [Privacy policy](docs/PRIVACY_POLICY.md)
 
 ## Tech stack
 
@@ -150,7 +152,8 @@ Flutter · Dart 3.11 · flutter_bloc · Dio · video_player · flutter_secure_st
 - `lib/src/shared` — design tokens and reusable TV widgets
 - `lib/src/platform` — platform-aware persistence and media adapters
 - `test/` — unit, widget, and integration coverage
-- `docs/` — roadmap, packaging, and release documentation
+- `docs/` — agent context, architecture decisions, platform/quality notes, and retained release/legal artifacts
+- `.agents/skills/` — discoverable, repo-specific agent workflows
 
 ## Roadmap
 

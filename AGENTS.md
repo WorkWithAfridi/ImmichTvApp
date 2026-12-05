@@ -1,80 +1,65 @@
-# AGENTS.md
+# Repository Instructions
 
-## Project Summary
+## Product
 
-Immich TV is a Flutter app for browsing a self-hosted Immich library on large screens. The product is TV-first, read-only, and optimized for remote navigation, fullscreen viewing, and slideshow playback.
+Immich TV is a TV-first, read-only Flutter client for self-hosted Immich
+libraries. Android TV / Google TV is the primary display target. Compact native
+Android and iOS layouts also expose a QR-paired phone remote. Web and desktop
+builds remain supported where platform plugins allow them.
 
-Current priorities in `docs/DEVELOPMENT_CHECKLIST.md` are performance, degraded-network resilience, broader platform validation, and Android TV packaging readiness.
+For domain and data-flow context, see [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md).
+For source placement, see [docs/REPOSITORY_LAYOUT.md](docs/REPOSITORY_LAYOUT.md).
+Read deeper docs only when they match the task: architecture decisions,
+feature notes, platform guidance, or release guidance are indexed in
+[docs/README.md](docs/README.md).
 
-## Stack
+## Source conventions
 
-- Flutter
-- Dart 3.11
-- `flutter_bloc` for presentation state
-- Dio for API access
-- `flutter_secure_storage` plus `shared_preferences` for saved profiles
-- `video_player` for fullscreen playback
+- Keep app-wide models, errors, repository interfaces, config, network setup,
+  and services under `lib/src/core/`.
+- Keep feature UI, Cubits, and feature-specific data implementations under
+  `lib/src/features/<feature>/`.
+- Keep cross-feature tokens and widgets under `lib/src/shared/presentation/`.
+- Keep platform-specific adapters under `lib/src/platform/<capability>/`.
+- Mirror source domains under `test/`; use `test/integration/` for flows across
+  app stages.
+- Prefer constructor injection so widget tests can use fakes. Keep HTTP client
+  creation behind `ImmichDioFactory` and preserve `ServerConfig` URL behavior.
 
-## Repository Map
+## Product invariants
 
-- `lib/main.dart`: app startup and image cache tuning
-- `lib/app.dart`: dependency wiring, theme setup, repository injection
-- `lib/src/app_shell.dart`: top-level stage switch between bootstrap, onboarding, profile picker, and home
-- `lib/src/core`: shared models, errors, repository interfaces, network setup, logging, config, services
-- `lib/src/features`: feature-specific UI, Cubits, and repository implementations
-- `lib/src/shared`: design tokens, breakpoints, viewport helpers, shared widgets
-- `lib/src/platform`: platform-aware persistence adapters
-- `test/`: widget coverage and focused unit tests
-- `docs/DEVELOPMENT_CHECKLIST.md`: roadmap and current execution slices
+- Preserve TV remote and keyboard navigation, clear focus states, and pointer
+  support. Reuse the shared focus widgets and design tokens.
+- Keep library operations read-only. Authentication and media access stay
+  behind repositories and Immich server APIs.
+- Keep profile metadata in `SharedPreferences` and secrets in platform secure
+  storage. Never log passwords, API keys, tokens, QR bootstrap values, or BLE
+  session values.
+- Phone pairing and remote control are optional. TV keyboard entry and the
+  regular TV browsing flow must continue to work without phone permissions,
+  network access, or BLE advertising.
+- The Wi-Fi companion and BLE remote are currently unencrypted at the app
+  layer. Do not describe either as secure transport or silently change the
+  protocol; see [docs/features/mobile-remote.md](docs/features/mobile-remote.md).
 
-## Architecture Conventions
+## Verification
 
-- Keep repository interfaces in `lib/src/core/repositories`.
-- Put API-backed implementations under the owning feature in `lib/src/features/.../data`.
-- Keep state in Cubits and immutable state classes under `lib/src/features/.../cubit`.
-- Treat `lib/src/shared/presentation` as the design-token and reusable-widget layer.
-- Prefer constructor injection for repositories and services so widget tests can keep using fakes.
-- Follow the existing top-level flow:
-  bootstrap -> profile picker or onboarding -> authenticated home.
+Use the focused test for a narrow change. Run these for user-visible Flutter
+behavior or navigation/state changes:
 
-## TV-First UI Rules
-
-- Preserve remote-first behavior. Keyboard arrows, `enter`, `select`, and pointer interaction should all remain usable.
-- Reuse focus primitives such as `TvFocusable`, `FocusableSurface`, and related shared widgets instead of building ad hoc focus logic.
-- Keep focus visibility obvious on large screens. New actionable surfaces should expose a clear focused state.
-- Avoid raw spacing, radius, and color values when shared tokens already exist in `lib/src/shared/presentation`.
-- When adding or changing scrolling surfaces, make sure focused items stay visible and do not trap remote navigation.
-
-## Networking And Persistence
-
-- Create HTTP clients through `ImmichDioFactory`; do not scatter custom Dio configuration.
-- Preserve `ServerConfig` and `ServerUrlNormalizer` behavior, especially `/api` handling and reverse-proxy subpaths.
-- Do not persist raw passwords in plain storage. Profiles and metadata belong in `SharedPreferences`; secrets belong in secure storage through `PlatformProfileStorage`.
-- Keep auth and media access behind repository interfaces so mock mode and tests continue to work.
-
-## Testing Expectations
-
-- Run `flutter analyze` before finishing code changes.
-- Run `flutter test` when behavior changes or state/navigation logic is touched.
-- For UI tests, follow the existing pattern:
-  - set a TV-class viewport such as `1280x720`
-  - set `devicePixelRatio = 1.0`
-  - use fake repositories instead of live network access
-  - cover remote-style navigation when focus behavior changes
-- Add focused unit tests for pure helpers and normalization logic.
-
-## Common Commands
-
-```bash
-flutter pub get
+```sh
 flutter analyze
 flutter test
-flutter test test/widget_test.dart
+npm test --prefix phone_companion
 ```
 
-## Change Guidance
+Run platform builds when changing platform setup or plugins. Physical Android
+TV, Android phone, and iOS checks are documented in
+`docs/quality/mobile-remote-qa.md` and cannot be replaced by widget tests.
 
-- Favor small, composable changes inside the existing feature boundaries.
-- If a task affects onboarding, auth, saved profiles, or fullscreen playback, inspect tests first because these flows already have coverage patterns to reuse.
-- If a task touches performance, consider both UI rebuild behavior and image cache/prefetch behavior. `main.dart` already constrains Flutter image cache size.
-- Keep README and the development checklist aligned when user-facing capabilities or roadmap status materially change.
+## Agent skills
+
+Repo-specific reusable workflows live under `.agents/skills/<name>/SKILL.md`.
+Use a skill when its description matches the task; keep this file as concise,
+always-relevant repository guidance. Do not create a second roadmap or duplicate
+the same project facts across several docs.

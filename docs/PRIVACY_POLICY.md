@@ -1,6 +1,6 @@
 # Privacy Policy for Immich TV
 
-Effective date: May 10, 2026
+Effective date: December 5, 2026
 
 Immich TV is developed and maintained by Khondakar Afridi.
 
@@ -22,6 +22,9 @@ When you use Immich TV, the app may access:
 - Your Immich account access token returned by the Immich server
 - Your Immich profile information returned by the Immich server, such as your name, email address, and user ID
 - Photo, video, album, favorites, and related media metadata made available by your Immich server
+- The camera when you scan a TV pairing QR code
+- Nearby Bluetooth devices when you choose BLE remote pairing
+- The local network when you use TV Server pairing or remote control
 
 ## How the Information Is Used
 
@@ -32,6 +35,8 @@ Immich TV uses this information only to:
 - Display your media library, albums, favorites, and slideshow content
 - Restore saved profiles on your device if you choose to save them
 - Improve the in-app browsing experience through local image prefetching and caching
+- Connect the phone remote to a TV that you select by scanning its pairing QR
+- Send remote commands and text that you enter to the selected TV while using the remote
 
 ## Information Stored on Your Device
 
@@ -50,12 +55,21 @@ This stored information is used only to let you re-open a saved profile on that 
 
 ## Information Sent Over the Network
 
-Immich TV sends data only to:
+Immich TV sends data to:
 
 - The Immich server that you configure
 - Media URLs provided by that Immich server for thumbnails, images, and video playback
+- The TV that you select when using phone-assisted setup or remote control
 
-Immich TV does not send your personal data to the developer for app analytics, marketing, advertising, or profiling.
+During phone-assisted setup, server details and sign-in credentials entered on
+the phone are sent to the selected TV, which uses them to validate and sign in
+to the Immich server. During remote use, navigation, playback, and any text you
+enter are sent to that TV. TV Server mode uses local-network HTTP; Bluetooth
+mode uses BLE GATT. Neither transport currently adds application-layer
+encryption. Keep pairing QR codes private and use Wi-Fi only on a trusted LAN.
+
+Immich TV does not send your personal data to the developer for app analytics,
+marketing, advertising, or profiling.
 
 ## What the Developer Does Not Collect
 
