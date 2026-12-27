@@ -27,7 +27,7 @@ import 'package:immichtv/src/core/design_system/components/on_screen_keyboard/on
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('shows input selection before onboarding', (tester) async {
+  testWidgets('opens straight to the server form', (tester) async {
     tester.view.physicalSize = const Size(1280, 720);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -43,12 +43,17 @@ void main() {
 
     await _settleAppFlow(tester);
 
-    expect(find.text('Screen keyboard'), findsOneWidget);
-    expect(find.text('Device keyboard'), findsOneWidget);
-    expect(find.text('Use phone'), findsOneWidget);
+    // No input-method step: the server form opens with the screen keyboard,
+    // and the alternatives sit above the field.
+    expect(find.widgetWithText(TextField, 'Immich server URL'), findsOneWidget);
+    expect(find.byType(OnScreenKeyboard), findsOneWidget);
+    expect(find.text('Type on your phone'), findsOneWidget);
+    expect(find.text('Use system keyboard'), findsOneWidget);
+    expect(find.text('https://'), findsOneWidget);
+    expect(find.text(':2283'), findsOneWidget);
   });
 
-  testWidgets('phone setup is reachable with the remote before the form', (
+  testWidgets('phone setup is one press above the server field', (
     tester,
   ) async {
     _useTvView(tester);
@@ -63,22 +68,27 @@ void main() {
     );
     await _settleAppFlow(tester);
 
-    expect(find.text('Use phone'), findsOneWidget);
     String? focused() => FocusManager.instance.primaryFocus?.debugLabel;
+    expect(focused(), contains('serverField'));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await _pumpFrames(tester, 3);
+    // Up lands on one of the two alternatives; phone setup is one of them.
+    final focus = FocusManager.instance.primaryFocus!;
+    final row = tester
+        .getRect(find.text('Type on your phone'))
+        .expandToInclude(tester.getRect(find.text('Use system keyboard')))
+        .inflate(24);
+    expect(row.contains(focus.rect.center), isTrue);
+    // The test font is wide enough to wrap the two buttons onto two lines.
     for (final key in [
-      LogicalKeyboardKey.arrowRight,
-      LogicalKeyboardKey.arrowDown,
-      LogicalKeyboardKey.arrowRight,
-      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.arrowLeft,
     ]) {
-      if (focused()?.contains('inputMethod.phone') ?? false) break;
+      if (focused().toString().contains('phoneSetup')) break;
       await tester.sendKeyEvent(key);
       await _pumpFrames(tester, 3);
     }
-    expect(focused(), contains('inputMethod.phone'));
-
-    await _advancePastInputSelection(tester);
-    expect(focused(), contains('serverField'));
+    expect(focused(), contains('phoneSetup'));
   });
 
   testWidgets('Back walks the onboarding steps instead of leaving the app', (
@@ -94,7 +104,6 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(tester);
     await _tapKeyboardAction(tester, 'Next');
     expect(find.text('Email / Password'), findsOneWidget);
 
@@ -103,9 +112,11 @@ void main() {
     expect(find.widgetWithText(TextField, 'Immich server URL'), findsOneWidget);
     expect(find.text('Email / Password'), findsNothing);
 
+    // Back from the first step leaves onboarding (here: the app, as no
+    // profile exists), so the form stays as it was.
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await _pumpFrames(tester);
-    expect(find.text('Screen keyboard'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Immich server URL'), findsOneWidget);
   });
 
   testWidgets('shows the saved profile picker when profiles exist', (
@@ -146,7 +157,6 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(tester);
 
     expect(find.widgetWithText(TextField, 'Immich server URL'), findsOneWidget);
 
@@ -192,7 +202,6 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(tester);
 
     await _tapKeyboardAction(tester, 'Next');
 
@@ -231,7 +240,6 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(tester);
 
     await _tapKeyboardAction(tester, 'Next');
     await tester.tap(find.text('API Key'));
@@ -271,10 +279,7 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(
-      tester,
-      method: OnboardingInputMethod.nativeKeyboard,
-    );
+    await _useInputMethod(tester, OnboardingInputMethod.nativeKeyboard);
 
     final serverField = find.widgetWithText(TextField, 'Immich server URL');
     expect(
@@ -320,7 +325,6 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(tester);
     await _tapKeyboardAction(tester, 'Next');
     await tester.tap(find.text('API Key'));
     await tester.pumpAndSettle();
@@ -356,7 +360,6 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(tester);
 
     expect(find.byType(OnScreenKeyboard), findsOneWidget);
 
@@ -420,10 +423,6 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(
-      tester,
-      method: OnboardingInputMethod.tvKeyboard,
-    );
 
     await _tapKeyboardAction(tester, 'Next');
     await tester.tap(find.text('Email / Password'));
@@ -440,13 +439,10 @@ void main() {
     expect(find.widgetWithText(TextField, 'Password'), findsOneWidget);
   });
 
-  testWidgets('input selection can be completed entirely with the remote', (
+  testWidgets('hardware keys and remote digits type into the screen keyboard', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1280, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
+    _useTvView(tester);
     await tester.pumpWidget(
       ImmichTvApp(
         authRepository: FakeAuthRepository(),
@@ -457,33 +453,36 @@ void main() {
     );
     await _settleAppFlow(tester);
 
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.tv'),
-    );
+    final server = tester
+        .widget<TextField>(find.widgetWithText(TextField, 'Immich server URL'))
+        .controller!;
+    server.clear();
+    await tester.pump();
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    // Focus on the field: a Bluetooth keyboard types straight in.
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await tester.pump();
+    expect(server.text, 'nas');
 
+    // Focus on a key: typing still goes to the field, and Space types a
+    // space instead of pressing the focused key.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-
-    expect(find.widgetWithText(TextField, 'Immich server URL'), findsOneWidget);
+    await _pumpFrames(tester, 3);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'serverKeyboard');
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit1);
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.sendKeyEvent(LogicalKeyboardKey.period);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    expect(server.text, 'nas. ');
   });
 
-  testWidgets('input selection cards move focus with left and right arrows', (
+  testWidgets('screen keyboard rows wrap and delete repeats while held', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1280, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
+    _useTvView(tester);
     await tester.pumpWidget(
       ImmichTvApp(
         authRepository: FakeAuthRepository(),
@@ -494,58 +493,106 @@ void main() {
     );
     await _settleAppFlow(tester);
 
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.tv'),
-    );
+    final server = tester
+        .widget<TextField>(find.widgetWithText(TextField, 'Immich server URL'))
+        .controller!;
+    server.text = 'abcdef';
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await _pumpFrames(tester, 3);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.native'),
-    );
-
+    // Left from the first key of a row lands on its last key.
+    final first = FocusManager.instance.primaryFocus;
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.tv'),
-    );
-  });
-
-  testWidgets('input selection cards can be selected with enter', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1280, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(
-      ImmichTvApp(
-        authRepository: FakeAuthRepository(),
-        assetImageRepository: FakeAssetImageRepository(),
-        serverRepository: FakeServerRepository(),
-        mediaRepository: FakeMediaRepository(),
-      ),
-    );
-    await _settleAppFlow(tester);
-
+    await _pumpFrames(tester, 3);
+    final last = FocusManager.instance.primaryFocus;
+    expect(last, isNot(first));
+    expect(last!.rect.left, greaterThan(first!.rect.left));
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pumpAndSettle();
+    await _pumpFrames(tester, 3);
+    expect(FocusManager.instance.primaryFocus, first);
+
+    // Walk to Delete (the last key of the shift row) and hold select.
+    final delete = find.bySemanticsLabel('Delete');
+    expect(delete, findsOneWidget);
+    for (var i = 0; i < 12; i++) {
+      final focus = FocusManager.instance.primaryFocus!;
+      if (tester.getRect(delete).contains(focus.rect.center)) break;
+      await tester.sendKeyEvent(
+        focus.rect.center.dy < tester.getCenter(delete).dy - 4
+            ? LogicalKeyboardKey.arrowDown
+            : LogicalKeyboardKey.arrowLeft,
+      );
+      await _pumpFrames(tester, 2);
+    }
     expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.native'),
+      tester
+          .getRect(delete)
+          .contains(FocusManager.instance.primaryFocus!.rect.center),
+      isTrue,
     );
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-
-    expect(find.byType(OnScreenKeyboard), findsNothing);
-    expect(find.text('Immich server URL'), findsOneWidget);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.select);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.select);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.select);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.select);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.select);
+    await tester.pump();
+    expect(server.text, 'abc');
   });
 
-  testWidgets('device keyboard can be selected before onboarding', (
+  testWidgets('the system keyboard can be switched on and off', (tester) async {
+    _useTvView(tester);
+    await tester.pumpWidget(
+      ImmichTvApp(
+        authRepository: FakeAuthRepository(),
+        assetImageRepository: FakeAssetImageRepository(),
+        serverRepository: FakeServerRepository(),
+        mediaRepository: FakeMediaRepository(),
+      ),
+    );
+    await _settleAppFlow(tester);
+
+    final serverField = find.widgetWithText(TextField, 'Immich server URL');
+    expect(tester.widget<TextField>(serverField).readOnly, isTrue);
+
+    await _useInputMethod(tester, OnboardingInputMethod.nativeKeyboard);
+    expect(find.byType(OnScreenKeyboard), findsNothing);
+    expect(tester.widget<TextField>(serverField).readOnly, isFalse);
+    expect(
+      FocusManager.instance.primaryFocus?.debugLabel,
+      contains('serverField'),
+    );
+
+    await _useInputMethod(tester, OnboardingInputMethod.tvKeyboard);
+    expect(find.byType(OnScreenKeyboard), findsOneWidget);
+    expect(tester.widget<TextField>(serverField).readOnly, isTrue);
+  });
+
+  testWidgets('password can be shown with the remote', (tester) async {
+    _useTvView(tester);
+    await tester.pumpWidget(
+      ImmichTvApp(
+        authRepository: FakeAuthRepository(),
+        assetImageRepository: FakeAssetImageRepository(),
+        serverRepository: FakeServerRepository(),
+        mediaRepository: FakeMediaRepository(),
+      ),
+    );
+    await _settleAppFlow(tester);
+    await _tapKeyboardAction(tester, 'Next');
+    await tester.tap(find.text('Email / Password'));
+    await tester.pumpAndSettle();
+
+    final password = find.widgetWithText(TextField, 'Password');
+    expect(tester.widget<TextField>(password).obscureText, isTrue);
+    final reveal = find.bySemanticsLabel('Show password');
+    await tester.ensureVisible(reveal);
+    await tester.pumpAndSettle();
+    await tester.tap(reveal);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(password).obscureText, isFalse);
+  });
+
+  testWidgets('system keyboard makes the server field editable', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1280, 720);
@@ -561,10 +608,7 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(
-      tester,
-      method: OnboardingInputMethod.nativeKeyboard,
-    );
+    await _useInputMethod(tester, OnboardingInputMethod.nativeKeyboard);
 
     expect(find.byType(OnScreenKeyboard), findsNothing);
 
@@ -612,13 +656,8 @@ void main() {
 
       expect(
         FocusManager.instance.primaryFocus?.debugLabel,
-        contains('inputMethod.native'),
+        contains('serverField'),
       );
-
-      // The default focused card is already the device keyboard.
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
-
       expect(find.byType(OnScreenKeyboard), findsNothing);
 
       final serverFieldFinder = find.widgetWithText(
@@ -648,10 +687,7 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(
-      tester,
-      method: OnboardingInputMethod.nativeKeyboard,
-    );
+    await _useInputMethod(tester, OnboardingInputMethod.nativeKeyboard);
 
     await tester.enterText(
       find.widgetWithText(TextField, 'Immich server URL'),
@@ -696,7 +732,7 @@ void main() {
   });
 
   testWidgets(
-    'device keyboard arrow keys do not move focus out of email field',
+    'system keyboard: Up and Down leave the field instead of trapping focus',
     (tester) async {
       tester.view.physicalSize = const Size(1280, 720);
       tester.view.devicePixelRatio = 1.0;
@@ -711,10 +747,7 @@ void main() {
         ),
       );
       await _settleAppFlow(tester);
-      await _advancePastInputSelection(
-        tester,
-        method: OnboardingInputMethod.nativeKeyboard,
-      );
+      await _useInputMethod(tester, OnboardingInputMethod.nativeKeyboard);
 
       await tester.enterText(
         find.widgetWithText(TextField, 'Immich server URL'),
@@ -730,17 +763,24 @@ void main() {
       await tester.tap(emailFieldFinder);
       await tester.pumpAndSettle();
       await tester.enterText(emailFieldFinder, 'keyboard@example.com');
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pumpAndSettle();
 
+      // Left and Right stay in the field to move the caret.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
       expect(
         FocusManager.instance.primaryFocus?.debugLabel,
         contains('emailField'),
       );
 
+      // Down and Up leave it, as a single-line field does on Android TV.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(
+        FocusManager.instance.primaryFocus?.debugLabel,
+        contains('passwordField'),
+      );
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pumpAndSettle();
-
       expect(
         FocusManager.instance.primaryFocus?.debugLabel,
         contains('emailField'),
@@ -1041,21 +1081,19 @@ Future<void> _settleAppFlow(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _advancePastInputSelection(
-  WidgetTester tester, {
-  OnboardingInputMethod method = OnboardingInputMethod.tvKeyboard,
-}) async {
-  final optionLabel = switch (method) {
-    OnboardingInputMethod.tvKeyboard => 'Screen keyboard',
-    OnboardingInputMethod.nativeKeyboard => 'Device keyboard',
+/// Switches onboarding to [method] with the button above the field.
+Future<void> _useInputMethod(
+  WidgetTester tester,
+  OnboardingInputMethod method,
+) async {
+  final label = switch (method) {
+    OnboardingInputMethod.tvKeyboard => 'Use screen keyboard',
+    OnboardingInputMethod.nativeKeyboard => 'Use system keyboard',
   };
-  final optionFinder = find.text(optionLabel);
-  await tester.ensureVisible(optionFinder);
-  await tester.tap(optionFinder);
+  final button = find.text(label);
+  await tester.ensureVisible(button);
+  await tester.tap(button);
   await tester.pumpAndSettle();
-
-  // Selecting a card immediately advances to the onboarding form; the
-  // selector no longer has a separate Continue button.
 }
 
 Future<void> _setFieldValueByLabel(
@@ -1116,7 +1154,6 @@ Future<void> _pumpSignedInApp(
     ),
   );
   await _settleAppFlow(tester);
-  await _advancePastInputSelection(tester);
 
   await _tapKeyboardAction(tester, 'Next');
   await tester.tap(find.text('Email / Password'));

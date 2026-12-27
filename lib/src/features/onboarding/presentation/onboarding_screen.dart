@@ -15,7 +15,6 @@ import 'view_models/onboarding_view_model.dart';
 import 'view_models/onboarding_state.dart';
 import 'widgets/onboarding_form.dart';
 import 'widgets/onboarding_input_method.dart';
-import 'widgets/onboarding_input_selector.dart';
 import 'widgets/onboarding_shell.dart';
 import '../../remote_pairing/domain/pairing_service.dart';
 import '../../remote_pairing/domain/pairing_protocol.dart';
@@ -52,20 +51,14 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   final _confirmPinKeyboardFocusNode = FocusNode(
     debugLabel: 'confirmPinKeyboard',
   );
-  final _tvInputMethodFocusNode = FocusNode(debugLabel: 'inputMethod.tv');
-  final _nativeInputMethodFocusNode = FocusNode(
-    debugLabel: 'inputMethod.native',
-  );
-  final _phoneInputMethodFocusNode = FocusNode(debugLabel: 'inputMethod.phone');
-  final _backToInputSelectorFocusNode = FocusNode(
-    debugLabel: 'backToInputSelector',
-  );
+  final _phoneSetupFocusNode = FocusNode(debugLabel: 'phoneSetup');
+  final _passwordRevealFocusNode = FocusNode(debugLabel: 'passwordReveal');
   late final List<TextEditingController> _pinDigitControllers;
   late final List<TextEditingController> _confirmPinDigitControllers;
   late final List<FocusNode> _pinDigitFocusNodes;
   late final List<FocusNode> _confirmPinDigitFocusNodes;
   bool _isConfirmingPin = false;
-  bool _hasSelectedInputMethod = false;
+  bool _obscurePassword = true;
   bool _hasInitializedInputMethod = false;
   OnboardingKeyboardField? _activeKeyboardField =
       OnboardingKeyboardField.server;
@@ -117,7 +110,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       if (!mounted) {
         return;
       }
-      _focusNodeForInputMethod(_inputMethod).requestFocus();
+      _serverFieldFocusNode.requestFocus();
     });
   }
 
@@ -154,10 +147,8 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     _apiKeyKeyboardFocusNode.dispose();
     _pinKeyboardFocusNode.dispose();
     _confirmPinKeyboardFocusNode.dispose();
-    _tvInputMethodFocusNode.dispose();
-    _nativeInputMethodFocusNode.dispose();
-    _phoneInputMethodFocusNode.dispose();
-    _backToInputSelectorFocusNode.dispose();
+    _phoneSetupFocusNode.dispose();
+    _passwordRevealFocusNode.dispose();
     for (final focusNode in _pinDigitFocusNodes) {
       focusNode.dispose();
     }
@@ -209,63 +200,52 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                 if (!didPop) _handleBack(context, state);
               },
               child: OnboardingShell(
-                child: !_hasSelectedInputMethod
-                    ? OnboardingInputSelector(
-                        theme: Theme.of(context),
-                        selectedMethod: _inputMethod,
-                        isTvLayout: isTvLayout,
-                        tvFocusNode: _tvInputMethodFocusNode,
-                        nativeFocusNode: _nativeInputMethodFocusNode,
-                        phoneFocusNode: _phoneInputMethodFocusNode,
-                        onMethodSelected: (method) =>
-                            _handleInitialInputMethodSelected(context, method),
-                        onPhoneSetup: () => _showPhoneSetup(context),
-                      )
-                    : OnboardingForm(
-                        theme: Theme.of(context),
-                        state: state,
-                        isTvLayout: isTvLayout,
-                        useMockServices: useMockServices,
-                        serverController: _serverController,
-                        emailController: _emailController,
-                        passwordController: _passwordController,
-                        apiKeyController: _apiKeyController,
-                        pinController: _pinController,
-                        confirmPinController: _confirmPinController,
-                        pinDigitControllers: _pinDigitControllers,
-                        confirmPinDigitControllers: _confirmPinDigitControllers,
-                        pinDigitFocusNodes: _pinDigitFocusNodes,
-                        confirmPinDigitFocusNodes: _confirmPinDigitFocusNodes,
-                        serverFieldFocusNode: _serverFieldFocusNode,
-                        passwordAuthMethodFocusNode:
-                            _passwordAuthMethodFocusNode,
-                        apiKeyAuthMethodFocusNode: _apiKeyAuthMethodFocusNode,
-                        emailFieldFocusNode: _emailFieldFocusNode,
-                        passwordFieldFocusNode: _passwordFieldFocusNode,
-                        apiKeyFieldFocusNode: _apiKeyFieldFocusNode,
-                        apiKeyPasteFocusNode: _apiKeyPasteFocusNode,
-                        pinFieldFocusNode: _pinFieldFocusNode,
-                        confirmPinFieldFocusNode: _confirmPinFieldFocusNode,
-                        serverKeyboardFocusNode: _serverKeyboardFocusNode,
-                        emailKeyboardFocusNode: _emailKeyboardFocusNode,
-                        passwordKeyboardFocusNode: _passwordKeyboardFocusNode,
-                        apiKeyKeyboardFocusNode: _apiKeyKeyboardFocusNode,
-                        pinKeyboardFocusNode: _pinKeyboardFocusNode,
-                        confirmPinKeyboardFocusNode:
-                            _confirmPinKeyboardFocusNode,
-                        backToInputSelectorFocusNode:
-                            _backToInputSelectorFocusNode,
-                        isConfirmingPin: _isConfirmingPin,
-                        activeKeyboardField: _activeKeyboardField,
-                        inputMethod: _inputMethod,
-                        onAuthMethodChanged: (authMethod) =>
-                            _handleAuthMethodChanged(context, authMethod),
-                        onEmailNext: _focusPasswordField,
-                        onPrimaryAction: () =>
-                            _handlePrimaryAction(context, state),
-                        onSkipPin: () => _handleSkipPin(context, state),
-                        onBackToInputSelector: _handleBackToInputSelector,
-                      ),
+                child: OnboardingForm(
+                  theme: Theme.of(context),
+                  state: state,
+                  isTvLayout: isTvLayout,
+                  useMockServices: useMockServices,
+                  serverController: _serverController,
+                  emailController: _emailController,
+                  passwordController: _passwordController,
+                  apiKeyController: _apiKeyController,
+                  pinController: _pinController,
+                  confirmPinController: _confirmPinController,
+                  pinDigitControllers: _pinDigitControllers,
+                  confirmPinDigitControllers: _confirmPinDigitControllers,
+                  pinDigitFocusNodes: _pinDigitFocusNodes,
+                  confirmPinDigitFocusNodes: _confirmPinDigitFocusNodes,
+                  serverFieldFocusNode: _serverFieldFocusNode,
+                  passwordAuthMethodFocusNode: _passwordAuthMethodFocusNode,
+                  apiKeyAuthMethodFocusNode: _apiKeyAuthMethodFocusNode,
+                  emailFieldFocusNode: _emailFieldFocusNode,
+                  passwordFieldFocusNode: _passwordFieldFocusNode,
+                  apiKeyFieldFocusNode: _apiKeyFieldFocusNode,
+                  apiKeyPasteFocusNode: _apiKeyPasteFocusNode,
+                  pinFieldFocusNode: _pinFieldFocusNode,
+                  confirmPinFieldFocusNode: _confirmPinFieldFocusNode,
+                  serverKeyboardFocusNode: _serverKeyboardFocusNode,
+                  emailKeyboardFocusNode: _emailKeyboardFocusNode,
+                  passwordKeyboardFocusNode: _passwordKeyboardFocusNode,
+                  apiKeyKeyboardFocusNode: _apiKeyKeyboardFocusNode,
+                  pinKeyboardFocusNode: _pinKeyboardFocusNode,
+                  confirmPinKeyboardFocusNode: _confirmPinKeyboardFocusNode,
+                  phoneSetupFocusNode: _phoneSetupFocusNode,
+                  passwordRevealFocusNode: _passwordRevealFocusNode,
+                  isConfirmingPin: _isConfirmingPin,
+                  activeKeyboardField: _activeKeyboardField,
+                  inputMethod: _inputMethod,
+                  onAuthMethodChanged: (authMethod) =>
+                      _handleAuthMethodChanged(context, authMethod),
+                  onEmailNext: _focusPasswordField,
+                  onPrimaryAction: () => _handlePrimaryAction(context, state),
+                  onSkipPin: () => _handleSkipPin(context, state),
+                  onPhoneSetup: () => _showPhoneSetup(context),
+                  onToggleInputMethod: _toggleInputMethod,
+                  obscurePassword: _obscurePassword,
+                  onTogglePasswordVisibility: () =>
+                      setState(() => _obscurePassword = !_obscurePassword),
+                ),
               ),
             );
           },
@@ -286,12 +266,6 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         service: service,
         mode: PhonePairingMode.setup,
         onInputReceived: (input) async {
-          // Phone setup can be started from the input-method selector as well
-          // as from the form, so make sure the form is actually shown once the
-          // phone has delivered the details.
-          if (!_hasSelectedInputMethod && mounted) {
-            setState(() => _hasSelectedInputMethod = true);
-          }
           await _applyPhoneOnboardingInput(onboardingViewModel, input);
         },
       ),
@@ -529,23 +503,19 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     });
   }
 
-  /// Back walks the onboarding steps in reverse. Before the first step it
+  /// Back walks the onboarding steps in reverse. From the first step it
   /// returns to the profile picker, or leaves the app on first run.
   void _handleBack(BuildContext context, OnboardingState state) {
     final viewModel = context.read<OnboardingViewModel>();
     if (state.status != OnboardingStatus.idle) return;
-    if (!_hasSelectedInputMethod) {
-      final appFlow = context.read<AppFlowViewModel>();
-      if (appFlow.state.profiles.isNotEmpty) {
-        appFlow.showProfilePicker();
-      } else {
-        SystemNavigator.pop();
-      }
-      return;
-    }
     switch (state.step) {
       case OnboardingStep.server:
-        _handleBackToInputSelector();
+        final appFlow = context.read<AppFlowViewModel>();
+        if (appFlow.state.profiles.isNotEmpty) {
+          appFlow.showProfilePicker();
+        } else {
+          SystemNavigator.pop();
+        }
       case OnboardingStep.authMethod:
         viewModel.returnToServerStep();
       case OnboardingStep.credentials:
@@ -555,57 +525,32 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     }
   }
 
-  void _handleBackToInputSelector() {
-    final targetFocusNode = _focusNodeForInputMethod(_inputMethod);
-    FocusManager.instance.primaryFocus?.unfocus();
+  /// Switches between the on-screen keyboard and the system keyboard, then
+  /// puts focus back on the field being filled. In system-keyboard mode the
+  /// field is editable, so focusing it opens the platform keyboard.
+  void _toggleInputMethod() {
+    final field = _fieldFocusNodeFor(_activeKeyboardField);
     setState(() {
-      _hasSelectedInputMethod = false;
-      _activeKeyboardField = null;
+      _inputMethod = _inputMethod == OnboardingInputMethod.tvKeyboard
+          ? OnboardingInputMethod.nativeKeyboard
+          : OnboardingInputMethod.tvKeyboard;
     });
+    FocusManager.instance.primaryFocus?.unfocus();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) targetFocusNode.requestFocus();
+      if (mounted) (field ?? _phoneSetupFocusNode).requestFocus();
     });
   }
 
-  void _handleInitialInputMethodSelected(
-    BuildContext context,
-    OnboardingInputMethod method,
-  ) {
-    final onboardingState = context.read<OnboardingViewModel>().state;
-    final targetFocusNode = switch (onboardingState.step) {
-      OnboardingStep.server => _serverFieldFocusNode,
-      OnboardingStep.authMethod => _passwordAuthMethodFocusNode,
-      OnboardingStep.credentials => switch (onboardingState.authMethod) {
-        ImmichAuthMethod.password => _emailFieldFocusNode,
-        ImmichAuthMethod.apiKey => _apiKeyFieldFocusNode,
-      },
-      OnboardingStep.pin =>
-        _isConfirmingPin ? _confirmPinFieldFocusNode : _pinFieldFocusNode,
-    };
-    final activeKeyboardField = switch (onboardingState.step) {
-      OnboardingStep.server => OnboardingKeyboardField.server,
-      OnboardingStep.authMethod => null,
-      OnboardingStep.credentials => switch (onboardingState.authMethod) {
-        ImmichAuthMethod.password => OnboardingKeyboardField.email,
-        ImmichAuthMethod.apiKey => OnboardingKeyboardField.apiKey,
-      },
-      OnboardingStep.pin =>
-        _isConfirmingPin
-            ? OnboardingKeyboardField.confirmPin
-            : OnboardingKeyboardField.pin,
-    };
-    setState(() {
-      _inputMethod = method;
-      _hasSelectedInputMethod = true;
-      _activeKeyboardField = activeKeyboardField;
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
-      }
-      targetFocusNode.requestFocus();
-    });
-  }
+  FocusNode? _fieldFocusNodeFor(OnboardingKeyboardField? field) =>
+      switch (field) {
+        OnboardingKeyboardField.server => _serverFieldFocusNode,
+        OnboardingKeyboardField.email => _emailFieldFocusNode,
+        OnboardingKeyboardField.password => _passwordFieldFocusNode,
+        OnboardingKeyboardField.apiKey => _apiKeyFieldFocusNode,
+        OnboardingKeyboardField.pin => _pinFieldFocusNode,
+        OnboardingKeyboardField.confirmPin => _confirmPinFieldFocusNode,
+        null => null,
+      };
 
   OnboardingKeyboardField? get _focusedKeyboardField {
     if (_serverFieldFocusNode.hasFocus) {
@@ -672,13 +617,6 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       TargetPlatform.windows ||
       TargetPlatform.linux => OnboardingInputMethod.nativeKeyboard,
       TargetPlatform.fuchsia => OnboardingInputMethod.tvKeyboard,
-    };
-  }
-
-  FocusNode _focusNodeForInputMethod(OnboardingInputMethod method) {
-    return switch (method) {
-      OnboardingInputMethod.tvKeyboard => _tvInputMethodFocusNode,
-      OnboardingInputMethod.nativeKeyboard => _nativeInputMethodFocusNode,
     };
   }
 }

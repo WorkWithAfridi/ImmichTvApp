@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/domain/entities/immich_auth_method.dart';
-import '../../../../core/design_system/foundations/app_focus_decoration.dart';
+import '../../../../core/design_system/components/zora_buttons.dart';
 import '../../../../core/tv/tv_focusable.dart';
+import '../../../../core/tv/tv_key_map.dart';
 import '../../../../core/design_system/components/on_screen_keyboard/on_screen_keyboard.dart';
 import 'onboarding_input_method.dart';
 import '../view_models/onboarding_state.dart';
@@ -53,7 +54,8 @@ class OnboardingForm extends StatelessWidget {
     required this.apiKeyKeyboardFocusNode,
     required this.pinKeyboardFocusNode,
     required this.confirmPinKeyboardFocusNode,
-    required this.backToInputSelectorFocusNode,
+    required this.phoneSetupFocusNode,
+    required this.passwordRevealFocusNode,
     required this.isConfirmingPin,
     required this.activeKeyboardField,
     required this.inputMethod,
@@ -61,7 +63,10 @@ class OnboardingForm extends StatelessWidget {
     required this.onEmailNext,
     required this.onPrimaryAction,
     required this.onSkipPin,
-    required this.onBackToInputSelector,
+    required this.onPhoneSetup,
+    required this.onToggleInputMethod,
+    required this.obscurePassword,
+    required this.onTogglePasswordVisibility,
   });
 
   final ThemeData theme;
@@ -93,7 +98,8 @@ class OnboardingForm extends StatelessWidget {
   final FocusNode apiKeyKeyboardFocusNode;
   final FocusNode pinKeyboardFocusNode;
   final FocusNode confirmPinKeyboardFocusNode;
-  final FocusNode backToInputSelectorFocusNode;
+  final FocusNode phoneSetupFocusNode;
+  final FocusNode passwordRevealFocusNode;
   final bool isConfirmingPin;
   final OnboardingKeyboardField? activeKeyboardField;
   final OnboardingInputMethod inputMethod;
@@ -101,7 +107,14 @@ class OnboardingForm extends StatelessWidget {
   final VoidCallback onEmailNext;
   final VoidCallback onPrimaryAction;
   final VoidCallback onSkipPin;
-  final VoidCallback onBackToInputSelector;
+
+  /// Opens phone setup: scan a code and type the details on the phone.
+  final VoidCallback onPhoneSetup;
+
+  /// Switches between the on-screen keyboard and the system keyboard.
+  final VoidCallback onToggleInputMethod;
+  final bool obscurePassword;
+  final VoidCallback onTogglePasswordVisibility;
 
   /// Title and one-line guidance for the current step; the PIN step draws
   /// its own.
@@ -128,7 +141,6 @@ class OnboardingForm extends StatelessWidget {
   Widget build(BuildContext context) {
     final typographyScale = 0.9;
     final usesAccessoryInput = inputMethod == OnboardingInputMethod.tvKeyboard;
-    final isSystemKeyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
     final isSubmitting = state.isBusy;
     final isServerStep = state.step == OnboardingStep.server;
     final isAuthMethodStep = state.step == OnboardingStep.authMethod;
@@ -213,18 +225,12 @@ class OnboardingForm extends StatelessWidget {
               SizedBox(height: fieldSpacing),
             ],
             if (isServerStep || isCredentialsStep) ...[
-              _ScaledFieldWidth(
-                widthFactor: fieldWidthFactor,
-                child: _BackToInputSelectorButton(
-                  focusNode: backToInputSelectorFocusNode,
-                  enabled: !isSubmitting,
-                  nextFocusNode: isServerStep
-                      ? serverFieldFocusNode
-                      : isPasswordMode
-                      ? emailFieldFocusNode
-                      : apiKeyFieldFocusNode,
-                  onPressed: onBackToInputSelector,
-                ),
+              _InputAlternatives(
+                phoneFocusNode: phoneSetupFocusNode,
+                enabled: !isSubmitting,
+                usesScreenKeyboard: usesAccessoryInput,
+                onPhoneSetup: onPhoneSetup,
+                onToggleInputMethod: onToggleInputMethod,
               ),
               SizedBox(height: fieldSpacing),
             ],
@@ -234,7 +240,6 @@ class OnboardingForm extends StatelessWidget {
                 child: _OnboardingTextField(
                   controller: serverController,
                   focusNode: serverFieldFocusNode,
-                  previousFocusNode: backToInputSelectorFocusNode,
                   enabled: !isSubmitting,
                   textInputAction: TextInputAction.done,
                   keyboardType: TextInputType.url,
@@ -243,7 +248,6 @@ class OnboardingForm extends StatelessWidget {
                   style: fieldTextStyle,
                   readOnly: usesAccessoryInput,
                   keyboardFocusNode: serverKeyboardFocusNode,
-                  lockDirectionalFocusToKeyboard: isSystemKeyboardVisible,
                   onSubmitted: !isSubmitting ? (_) => onPrimaryAction() : null,
                   decoration: const InputDecoration(
                     labelText: 'Immich server URL',
@@ -260,6 +264,8 @@ class OnboardingForm extends StatelessWidget {
                       controller: serverController,
                       focusNode: serverFieldFocusNode,
                       firstKeyFocusNode: serverKeyboardFocusNode,
+                      type: OnScreenKeyboardType.url,
+                      onUseSystemKeyboard: onToggleInputMethod,
                       enabled: !isSubmitting,
                       doneLabel: 'Next',
                       onDone: onPrimaryAction,
@@ -275,13 +281,6 @@ class OnboardingForm extends StatelessWidget {
                   apiKeyFocusNode: apiKeyAuthMethodFocusNode,
                   enabled: !isSubmitting,
                   onSelected: onAuthMethodChanged,
-                  onMoveDown: () {
-                    if (isPasswordMode) {
-                      emailFieldFocusNode.requestFocus();
-                    } else {
-                      apiKeyFieldFocusNode.requestFocus();
-                    }
-                  },
                 ),
               ),
               SizedBox(height: fieldSpacing),
@@ -301,8 +300,6 @@ class OnboardingForm extends StatelessWidget {
                   child: _OnboardingTextField(
                     controller: emailController,
                     focusNode: emailFieldFocusNode,
-                    previousFocusNode: backToInputSelectorFocusNode,
-                    nextFocusNode: passwordFieldFocusNode,
                     enabled: !isSubmitting,
                     textInputAction: TextInputAction.next,
                     keyboardType: TextInputType.emailAddress,
@@ -311,7 +308,6 @@ class OnboardingForm extends StatelessWidget {
                     style: fieldTextStyle,
                     readOnly: usesAccessoryInput,
                     keyboardFocusNode: emailKeyboardFocusNode,
-                    lockDirectionalFocusToKeyboard: isSystemKeyboardVisible,
                     onSubmitted: (_) => onEmailNext(),
                     decoration: const InputDecoration(labelText: 'Email'),
                   ),
@@ -325,6 +321,8 @@ class OnboardingForm extends StatelessWidget {
                         controller: emailController,
                         focusNode: emailFieldFocusNode,
                         firstKeyFocusNode: emailKeyboardFocusNode,
+                        type: OnScreenKeyboardType.email,
+                        onUseSystemKeyboard: onToggleInputMethod,
                         enabled: !isSubmitting,
                         doneLabel: 'Next',
                         onDone: onEmailNext,
@@ -334,23 +332,42 @@ class OnboardingForm extends StatelessWidget {
                 SizedBox(height: fieldSpacing),
                 _ScaledFieldWidth(
                   widthFactor: fieldWidthFactor,
-                  child: _OnboardingTextField(
-                    controller: passwordController,
-                    focusNode: passwordFieldFocusNode,
-                    previousFocusNode: emailFieldFocusNode,
-                    enabled: !isSubmitting,
-                    obscureText: true,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    style: fieldTextStyle,
-                    textInputAction: TextInputAction.next,
-                    readOnly: usesAccessoryInput,
-                    keyboardFocusNode: passwordKeyboardFocusNode,
-                    lockDirectionalFocusToKeyboard: isSystemKeyboardVisible,
-                    onSubmitted: !isSubmitting
-                        ? (_) => onPrimaryAction()
-                        : null,
-                    decoration: const InputDecoration(labelText: 'Password'),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _OnboardingTextField(
+                          controller: passwordController,
+                          focusNode: passwordFieldFocusNode,
+                          enabled: !isSubmitting,
+                          obscureText: obscurePassword,
+                          autocorrect: false,
+                          enableSuggestions: false,
+                          style: fieldTextStyle,
+                          textInputAction: TextInputAction.done,
+                          readOnly: usesAccessoryInput,
+                          keyboardFocusNode: passwordKeyboardFocusNode,
+                          onSubmitted: !isSubmitting
+                              ? (_) => onPrimaryAction()
+                              : null,
+                          decoration: const InputDecoration(
+                            labelText: 'Password',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: Space.s8),
+                      ZoraIconButton(
+                        focusNode: passwordRevealFocusNode,
+                        icon: obscurePassword
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                        label: obscurePassword
+                            ? 'Show password'
+                            : 'Hide password',
+                        onPressed: isSubmitting
+                            ? null
+                            : onTogglePasswordVisibility,
+                      ),
+                    ],
                   ),
                 ),
                 if (activeKeyboardField ==
@@ -363,6 +380,7 @@ class OnboardingForm extends StatelessWidget {
                         controller: passwordController,
                         focusNode: passwordFieldFocusNode,
                         firstKeyFocusNode: passwordKeyboardFocusNode,
+                        onUseSystemKeyboard: onToggleInputMethod,
                         enabled: !isSubmitting,
                         doneLabel: 'Continue',
                         onDone: onPrimaryAction,
@@ -379,8 +397,6 @@ class OnboardingForm extends StatelessWidget {
                         child: _OnboardingTextField(
                           controller: apiKeyController,
                           focusNode: apiKeyFieldFocusNode,
-                          previousFocusNode: backToInputSelectorFocusNode,
-                          nextFocusNode: apiKeyPasteFocusNode,
                           enabled: !isSubmitting,
                           textInputAction: TextInputAction.done,
                           autocorrect: false,
@@ -388,8 +404,6 @@ class OnboardingForm extends StatelessWidget {
                           style: fieldTextStyle,
                           readOnly: usesAccessoryInput,
                           keyboardFocusNode: apiKeyKeyboardFocusNode,
-                          lockDirectionalFocusToKeyboard:
-                              isSystemKeyboardVisible,
                           onSubmitted: !isSubmitting
                               ? (_) => onPrimaryAction()
                               : null,
@@ -399,29 +413,22 @@ class OnboardingForm extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(width: 8.0),
-                      _ApiKeyPasteButton(
+                      const SizedBox(width: Space.s8),
+                      ZoraIconButton(
                         focusNode: apiKeyPasteFocusNode,
-                        enabled: !isSubmitting,
-                        onPressed: () async {
-                          final data = await Clipboard.getData(
-                            Clipboard.kTextPlain,
-                          );
-                          final text = data?.text?.trim();
-                          if (text == null || text.isEmpty) {
-                            return;
-                          }
-                          apiKeyController.text = text;
-                          apiKeyFieldFocusNode.requestFocus();
-                        },
-                        onMoveLeft: () => apiKeyFieldFocusNode.requestFocus(),
-                        onMoveDown: () {
-                          if (inputMethod == OnboardingInputMethod.tvKeyboard) {
-                            apiKeyKeyboardFocusNode.requestFocus();
-                            return;
-                          }
-                          apiKeyFieldFocusNode.requestFocus();
-                        },
+                        icon: Icons.content_paste_rounded,
+                        label: 'Paste',
+                        onPressed: isSubmitting
+                            ? null
+                            : () async {
+                                final data = await Clipboard.getData(
+                                  Clipboard.kTextPlain,
+                                );
+                                final text = data?.text?.trim();
+                                if (text == null || text.isEmpty) return;
+                                apiKeyController.text = text;
+                                apiKeyFieldFocusNode.requestFocus();
+                              },
                       ),
                     ],
                   ),
@@ -435,6 +442,7 @@ class OnboardingForm extends StatelessWidget {
                         controller: apiKeyController,
                         focusNode: apiKeyFieldFocusNode,
                         firstKeyFocusNode: apiKeyKeyboardFocusNode,
+                        onUseSystemKeyboard: onToggleInputMethod,
                         enabled: !isSubmitting,
                         doneLabel: 'Continue',
                         onDone: onPrimaryAction,
@@ -511,71 +519,59 @@ class OnboardingForm extends StatelessWidget {
   }
 }
 
-class _BackToInputSelectorButton extends StatelessWidget {
-  const _BackToInputSelectorButton({
-    required this.focusNode,
+/// The other ways to enter details: a phone, or the platform keyboard
+/// (voice typing, the Google TV phone keyboard, a USB keyboard's IME).
+class _InputAlternatives extends StatelessWidget {
+  const _InputAlternatives({
+    required this.phoneFocusNode,
     required this.enabled,
-    required this.nextFocusNode,
-    required this.onPressed,
+    required this.usesScreenKeyboard,
+    required this.onPhoneSetup,
+    required this.onToggleInputMethod,
   });
 
-  final FocusNode focusNode;
+  final FocusNode phoneFocusNode;
   final bool enabled;
-  final FocusNode nextFocusNode;
-  final VoidCallback onPressed;
+  final bool usesScreenKeyboard;
+  final VoidCallback onPhoneSetup;
+  final VoidCallback onToggleInputMethod;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Focus(
-      onKeyEvent: (_, event) {
-        if (event is KeyDownEvent &&
-            event.logicalKey == LogicalKeyboardKey.arrowDown) {
-          nextFocusNode.requestFocus();
-          return KeyEventResult.handled;
-        }
-        return KeyEventResult.ignored;
-      },
-      child: TvFocusable(
-        focusNode: focusNode,
-        enabled: enabled,
-        onPressed: enabled ? onPressed : null,
-        builder: (_, state) => AnimatedContainer(
-          duration: ZoraMotion.state,
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-          decoration: AppFocusDecoration.surface(
-            isFocused: state.isFocused,
-            isActive: state.isActive,
-            backgroundColor: ZoraColors.surfaceRaised,
-            activeBackgroundColor: ZoraColors.surfaceSubtle,
-            borderRadius: BorderRadius.circular(Radii.control),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                Icons.arrow_back_rounded,
-                color: ZoraColors.text,
-                size: 18.0,
-              ),
-              SizedBox(width: 8.4),
-              Text(
-                'Back to input method',
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: ZoraColors.text,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14.4,
-                ),
-              ),
-            ],
-          ),
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: Space.s8,
+      runSpacing: Space.s8,
+      children: [
+        ZoraButton(
+          focusNode: phoneFocusNode,
+          variant: ZoraButtonVariant.quiet,
+          icon: Icons.qr_code_2_rounded,
+          label: 'Type on your phone',
+          onPressed: enabled ? onPhoneSetup : null,
         ),
-      ),
+        ZoraButton(
+          variant: ZoraButtonVariant.quiet,
+          icon: usesScreenKeyboard
+              ? Icons.keyboard_alt_outlined
+              : Icons.keyboard_rounded,
+          label: usesScreenKeyboard
+              ? 'Use system keyboard'
+              : 'Use screen keyboard',
+          onPressed: enabled ? onToggleInputMethod : null,
+        ),
+      ],
     );
   }
 }
 
+/// A sign-in field that works with a remote in both input modes.
+///
+/// * Screen keyboard ([readOnly]): Down or OK moves to the keyboard below,
+///   Enter on a hardware keyboard submits, and typed characters are inserted
+///   by the keyboard itself (`OnScreenKeyboard` owns this field's focus).
+/// * System keyboard: the field is editable, Left / Right move the caret, and
+///   Up / Down leave the field so the remote is never trapped in it.
 class _OnboardingTextField extends StatelessWidget {
   const _OnboardingTextField({
     required this.controller,
@@ -586,11 +582,8 @@ class _OnboardingTextField extends StatelessWidget {
     this.keyboardType,
     this.autocorrect = true,
     this.enableSuggestions = true,
-    this.previousFocusNode,
-    this.nextFocusNode,
     this.style,
     this.onSubmitted,
-    this.lockDirectionalFocusToKeyboard = false,
     this.obscureText = false,
     this.readOnly = false,
     this.keyboardFocusNode,
@@ -598,8 +591,6 @@ class _OnboardingTextField extends StatelessWidget {
 
   final TextEditingController controller;
   final FocusNode focusNode;
-  final FocusNode? previousFocusNode;
-  final FocusNode? nextFocusNode;
   final bool enabled;
   final TextInputAction textInputAction;
   final TextInputType? keyboardType;
@@ -608,54 +599,68 @@ class _OnboardingTextField extends StatelessWidget {
   final InputDecoration decoration;
   final TextStyle? style;
   final ValueChanged<String>? onSubmitted;
-  final bool lockDirectionalFocusToKeyboard;
   final bool obscureText;
   final bool readOnly;
   final FocusNode? keyboardFocusNode;
 
+  KeyEventResult _onKey(FocusNode _, KeyEvent event) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    final key = event.logicalKey;
+    if (readOnly) {
+      final isEnter =
+          key == LogicalKeyboardKey.enter ||
+          key == LogicalKeyboardKey.numpadEnter;
+      if (isEnter && onSubmitted != null) {
+        if (event is KeyDownEvent) onSubmitted!(controller.text);
+        return KeyEventResult.handled;
+      }
+      final keyboard = keyboardFocusNode;
+      if (keyboard != null &&
+          (key == LogicalKeyboardKey.arrowDown || isTvSelectKey(key))) {
+        if (event is KeyDownEvent) keyboard.requestFocus();
+        return KeyEventResult.handled;
+      }
+      // There is no caret to move with the remote, so every arrow moves
+      // focus. Left to the text field, arrows would move the caret instead
+      // and focus would never leave.
+      return _moveFocus(key, const {
+        TraversalDirection.up,
+        TraversalDirection.down,
+        TraversalDirection.left,
+        TraversalDirection.right,
+      });
+    }
+    return _moveFocus(key, const {
+      TraversalDirection.up,
+      TraversalDirection.down,
+    });
+  }
+
+  KeyEventResult _moveFocus(
+    LogicalKeyboardKey key,
+    Set<TraversalDirection> allowed,
+  ) {
+    final direction = switch (key) {
+      LogicalKeyboardKey.arrowUp => TraversalDirection.up,
+      LogicalKeyboardKey.arrowDown => TraversalDirection.down,
+      LogicalKeyboardKey.arrowLeft => TraversalDirection.left,
+      LogicalKeyboardKey.arrowRight => TraversalDirection.right,
+      _ => null,
+    };
+    if (direction == null || !allowed.contains(direction)) {
+      return KeyEventResult.ignored;
+    }
+    focusNode.focusInDirection(direction);
+    return KeyEventResult.handled;
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (readOnly && keyboardFocusNode != null) {
-      return Focus(
-        onKeyEvent: (_, event) {
-          if (event is! KeyDownEvent) {
-            return KeyEventResult.ignored;
-          }
-          final targetFocusNode = switch (event.logicalKey) {
-            LogicalKeyboardKey.arrowUp => previousFocusNode,
-            LogicalKeyboardKey.arrowDown => keyboardFocusNode,
-            LogicalKeyboardKey.arrowRight => nextFocusNode,
-            LogicalKeyboardKey.enter => keyboardFocusNode,
-            LogicalKeyboardKey.select => keyboardFocusNode,
-            LogicalKeyboardKey.space => keyboardFocusNode,
-            _ => null,
-          };
-          if (targetFocusNode == null) {
-            return KeyEventResult.ignored;
-          }
-          targetFocusNode.requestFocus();
-          return KeyEventResult.handled;
-        },
-        child: TextField(
-          controller: controller,
-          focusNode: focusNode,
-          enabled: enabled,
-          readOnly: true,
-          showCursor: true,
-          obscureText: obscureText,
-          textInputAction: textInputAction,
-          keyboardType: keyboardType,
-          autocorrect: autocorrect,
-          enableSuggestions: enableSuggestions,
-          style: style,
-          onSubmitted: onSubmitted,
-          decoration: decoration,
-        ),
-      );
-    }
-
-    if (lockDirectionalFocusToKeyboard || readOnly) {
-      return TextField(
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: _onKey,
+      child: TextField(
         controller: controller,
         focusNode: focusNode,
         enabled: enabled,
@@ -669,23 +674,7 @@ class _OnboardingTextField extends StatelessWidget {
         style: style,
         onSubmitted: onSubmitted,
         decoration: decoration,
-      );
-    }
-
-    return TextField(
-      controller: controller,
-      focusNode: focusNode,
-      enabled: enabled,
-      readOnly: readOnly,
-      showCursor: true,
-      obscureText: obscureText,
-      textInputAction: textInputAction,
-      keyboardType: keyboardType,
-      autocorrect: autocorrect,
-      enableSuggestions: enableSuggestions,
-      style: style,
-      onSubmitted: onSubmitted,
-      decoration: decoration,
+      ),
     );
   }
 }
@@ -771,7 +760,6 @@ class _AuthMethodSelector extends StatelessWidget {
     required this.apiKeyFocusNode,
     required this.enabled,
     required this.onSelected,
-    required this.onMoveDown,
   });
 
   final ImmichAuthMethod selectedMethod;
@@ -779,138 +767,29 @@ class _AuthMethodSelector extends StatelessWidget {
   final FocusNode apiKeyFocusNode;
   final bool enabled;
   final ValueChanged<ImmichAuthMethod> onSelected;
-  final VoidCallback onMoveDown;
 
   @override
   Widget build(BuildContext context) {
-    return Focus(
-      onKeyEvent: (_, event) {
-        if (event is! KeyDownEvent) {
-          return KeyEventResult.ignored;
-        }
-        switch (event.logicalKey) {
-          case LogicalKeyboardKey.arrowDown:
-            if (passwordFocusNode.hasFocus) {
-              apiKeyFocusNode.requestFocus();
-            } else if (apiKeyFocusNode.hasFocus) {
-              onMoveDown();
-            } else {
-              passwordFocusNode.requestFocus();
-            }
-            return KeyEventResult.handled;
-          case LogicalKeyboardKey.arrowLeft:
-          case LogicalKeyboardKey.arrowUp:
-            if (apiKeyFocusNode.hasFocus) {
-              passwordFocusNode.requestFocus();
-              return KeyEventResult.handled;
-            }
-            return KeyEventResult.ignored;
-          case LogicalKeyboardKey.arrowRight:
-            if (!passwordFocusNode.hasFocus && !apiKeyFocusNode.hasFocus) {
-              passwordFocusNode.requestFocus();
-              return KeyEventResult.handled;
-            }
-            return KeyEventResult.ignored;
-          default:
-            return KeyEventResult.ignored;
-        }
-      },
-      child: Column(
-        children: [
-          _AuthMethodOption(
-            label: 'Email / Password',
-            subtitle: 'Immich account sign-in',
-            isSelected: selectedMethod == ImmichAuthMethod.password,
-            focusNode: passwordFocusNode,
-            enabled: enabled,
-            onPressed: () => onSelected(ImmichAuthMethod.password),
-          ),
-          const SizedBox(height: Space.s12),
-          _AuthMethodOption(
-            label: 'API Key',
-            subtitle: 'Personal access key',
-            isSelected: selectedMethod == ImmichAuthMethod.apiKey,
-            focusNode: apiKeyFocusNode,
-            enabled: enabled,
-            onPressed: () => onSelected(ImmichAuthMethod.apiKey),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ApiKeyPasteButton extends StatelessWidget {
-  const _ApiKeyPasteButton({
-    required this.focusNode,
-    required this.enabled,
-    required this.onPressed,
-    required this.onMoveLeft,
-    required this.onMoveDown,
-  });
-
-  final FocusNode focusNode;
-  final bool enabled;
-  final VoidCallback onPressed;
-  final VoidCallback onMoveLeft;
-  final VoidCallback onMoveDown;
-
-  @override
-  Widget build(BuildContext context) {
-    return Focus(
-      onKeyEvent: (_, event) {
-        if (event is! KeyDownEvent) {
-          return KeyEventResult.ignored;
-        }
-        switch (event.logicalKey) {
-          case LogicalKeyboardKey.arrowLeft:
-            onMoveLeft();
-            return KeyEventResult.handled;
-          case LogicalKeyboardKey.arrowDown:
-            onMoveDown();
-            return KeyEventResult.handled;
-          default:
-            return KeyEventResult.ignored;
-        }
-      },
-      child: TvFocusable(
-        focusNode: focusNode,
-        enabled: enabled,
-        onPressed: onPressed,
-        builder: (_, focusState) {
-          return AnimatedContainer(
-            duration: ZoraMotion.state,
-            width: 52.0,
-            height: 52.0,
-            decoration: BoxDecoration(
-              color: focusState.isActive
-                  ? ZoraColors.surfaceSubtle
-                  : ZoraColors.surfaceRaised,
-              borderRadius: BorderRadius.circular(Radii.control),
-              border: focusState.isActive
-                  ? Border.all(
-                      color: ZoraColors.focus,
-                      width: focusState.isFocused ? 3.2 : 2.4,
-                    )
-                  : null,
-              boxShadow: focusState.isFocused
-                  ? const [
-                      BoxShadow(
-                        color: ZoraColors.focusHalo,
-                        blurRadius: 24,
-                        spreadRadius: 2,
-                      ),
-                    ]
-                  : null,
-            ),
-            child: Icon(
-              Icons.content_paste_rounded,
-              color: ZoraColors.text,
-              size: 20.2,
-            ),
-          );
-        },
-      ),
+    return Column(
+      children: [
+        _AuthMethodOption(
+          label: 'Email / Password',
+          subtitle: 'Immich account sign-in',
+          isSelected: selectedMethod == ImmichAuthMethod.password,
+          focusNode: passwordFocusNode,
+          enabled: enabled,
+          onPressed: () => onSelected(ImmichAuthMethod.password),
+        ),
+        const SizedBox(height: Space.s12),
+        _AuthMethodOption(
+          label: 'API Key',
+          subtitle: 'Personal access key',
+          isSelected: selectedMethod == ImmichAuthMethod.apiKey,
+          focusNode: apiKeyFocusNode,
+          enabled: enabled,
+          onPressed: () => onSelected(ImmichAuthMethod.apiKey),
+        ),
+      ],
     );
   }
 }

@@ -49,9 +49,33 @@ Back always walks outward and never skips a level:
 - **Home:** content → its rail destination → Timeline → exit the app.
 - **Pushed screens** (collection, viewer, PIN unlock): pop the route; the
   previous screen restores focus.
-- **Onboarding:** credentials → sign-in method → server → input method →
-  profile picker (or exit on first run). Back is ignored while a request is
+- **Onboarding:** credentials → sign-in method → server → profile picker
+  (or exit on first run). Back is ignored while a request is
   running.
+
+## Text entry
+
+Every text source on TV types through one path, so a field's rules (length,
+digits only, auto-submit when a PIN is complete) hold for all of them:
+
+| Source | How it arrives |
+|---|---|
+| On-screen keys | `OnScreenKeyboard` inserts into the shared controller. |
+| Hardware / Bluetooth keyboard, remote number keys | `OnScreenKeyboard` claims printable keys with an early key handler while it or its field has focus. Space types a space; Select and Enter stay with focus. |
+| Paired phone, BLE remote | `FocusRemoteActionHandler` asks `TvTextInput.targetFor()` first, then falls back to the focused `TextField`, applying its formatters. |
+| Platform keyboard (voice, Google TV phone keyboard) | "Use system keyboard" makes the field editable so the IME opens. |
+
+- `OnScreenKeyboardType` picks the layout: `url` adds a digit row and
+  `https://`, `http://`, `:2283`, `.com`, `/`; `email` adds `@` and domain
+  keys; `numeric` is the PIN pad.
+- Keyboard rows wrap at their ends; holding select on Delete repeats
+  (`TvFocusable.onRepeat`). Shift cycles lower → one capital → caps lock.
+- A read-only field sends Down / Select to its keyboard and lets every other
+  arrow move focus. An editable field keeps Left / Right for the caret, and
+  Up / Down leave it, as a single-line field does on Android TV. Flutter's
+  text field would otherwise swallow the arrow and trap the remote.
+- Onboarding opens on the server form; "Type on your phone" and the
+  system-keyboard switch sit above the field. There is no input-method step.
 
 ## Rules for new UI
 
@@ -68,3 +92,6 @@ Back always walks outward and never skips a level:
 - Test remote paths with `test/support/tv_harness.dart`: `pumpTv` (1920 ×
   1080 at DPR 2, a 960 dp window), `press`, and `focusedLabel`. Give focus
   nodes `debugLabel`s so tests can assert where focus is.
+- New text entry uses `OnScreenKeyboard` with a read-only field and the
+  matching `OnScreenKeyboardType`; never leave an editable field without an
+  Up / Down exit.

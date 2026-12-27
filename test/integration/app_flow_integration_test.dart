@@ -43,9 +43,8 @@ void main() {
       await _settle(tester);
 
       // Bootstrap -> onboarding.
-      expect(find.text('Screen keyboard'), findsOneWidget);
-      await tester.tap(find.text('Screen keyboard'));
-      await tester.pumpAndSettle();
+      // Onboarding opens on the server form with the screen keyboard.
+      expect(find.text('Type on your phone'), findsOneWidget);
       expect(
         find.widgetWithText(TextField, 'Immich server URL'),
         findsOneWidget,
