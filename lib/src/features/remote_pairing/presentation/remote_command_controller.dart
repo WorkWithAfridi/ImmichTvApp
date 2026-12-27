@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/tv/tv_text_input.dart';
 import '../domain/pairing_protocol.dart';
 import '../domain/pairing_service.dart';
 import '../domain/remote_command.dart'
@@ -73,10 +74,14 @@ class RemoteCommandController {
   }
 
   void _onFocusChanged() {
-    final context = FocusManager.instance.primaryFocus?.context;
+    final focus = FocusManager.instance.primaryFocus;
+    final context = focus?.context;
+    // A focused on-screen keyboard key counts: the phone should offer typing
+    // while the user is on the TV keyboard, not only on the field itself.
     final hasTextField =
         context != null &&
-        (context.findAncestorWidgetOfExactType<EditableText>() != null ||
+        (TvTextInput.targetFor(focus) != null ||
+            context.findAncestorWidgetOfExactType<EditableText>() != null ||
             context.findAncestorWidgetOfExactType<TextField>() != null);
     service.setTextEntryActive(hasTextField);
   }

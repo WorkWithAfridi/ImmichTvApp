@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/tv/tv_text_input.dart';
 
 import '../domain/remote_command.dart';
 
@@ -116,38 +119,52 @@ class FocusRemoteActionHandler implements RemoteActionHandler {
 
   @override
   bool insertText(String text) {
-    final controller = _textController;
-    if (controller == null) return false;
-    final value = controller.value;
-    final start = value.selection.baseOffset.clamp(0, value.text.length);
-    final end = value.selection.extentOffset.clamp(0, value.text.length);
-    // Never let a phone payload grow a field beyond the app's own limits.
-    const maxLength = 4096;
-    final allowed = maxLength - (value.text.length - (end - start));
-    if (allowed <= 0) return false;
-    final insertion = text.length > allowed ? text.substring(0, allowed) : text;
-    controller.value = TextEditingValue(
-      text:
-          '${value.text.substring(0, start)}$insertion${value.text.substring(end)}',
-      selection: TextSelection.collapsed(offset: start + insertion.length),
+    // An on-screen keyboard (or its field) owns typing while it has focus, so
+    // its length limit, digit filter and PIN auto-submit apply.
+    final target = TvTextInput.targetFor(_focus);
+    if (target != null) return target.insertText(text);
+
+    final field = _textField;
+    if (field == null) return false;
+    final controller = field.controller;
+    final oldValue = controller.value;
+    final (start, end) = _selectionRange(oldValue);
+    final inserted = oldValue.copyWith(
+      text: oldValue.text.replaceRange(start, end, text),
+      selection: TextSelection.collapsed(offset: start + text.length),
+      composing: TextRange.empty,
     );
+    // Run the field's own formatters (digits only, max length) and never let
+    // a phone payload grow a field past the app-wide cap.
+    var newValue = inserted;
+    for (final formatter in field.formatters) {
+      newValue = formatter.formatEditUpdate(oldValue, newValue);
+    }
+    if (newValue.text.length > _maxFieldLength) {
+      newValue = LengthLimitingTextInputFormatter(
+        _maxFieldLength,
+      ).formatEditUpdate(oldValue, newValue);
+    }
+    if (newValue.text == oldValue.text) return false;
+    controller.value = newValue;
     return true;
   }
 
   @override
   bool backspace() {
-    final controller = _textController;
+    final target = TvTextInput.targetFor(_focus);
+    if (target != null) return target.backspace();
+
+    final controller = _textField?.controller;
     if (controller == null) return false;
     final value = controller.value;
-    if (!value.selection.isValid) return false;
-    var start = value.selection.baseOffset.clamp(0, value.text.length);
-    var end = value.selection.extentOffset.clamp(0, value.text.length);
+    var (start, end) = _selectionRange(value);
     if (start == end) {
       if (start == 0) return false;
       start = start - 1;
     }
     controller.value = TextEditingValue(
-      text: '${value.text.substring(0, start)}${value.text.substring(end)}',
+      text: value.text.replaceRange(start, end, ''),
       selection: TextSelection.collapsed(offset: start),
     );
     return true;
@@ -155,7 +172,10 @@ class FocusRemoteActionHandler implements RemoteActionHandler {
 
   @override
   bool clearText() {
-    final controller = _textController;
+    final target = TvTextInput.targetFor(_focus);
+    if (target != null) return target.clear();
+
+    final controller = _textField?.controller;
     if (controller == null || controller.text.isEmpty) return false;
     controller.clear();
     return true;
@@ -163,6 +183,9 @@ class FocusRemoteActionHandler implements RemoteActionHandler {
 
   @override
   bool submitText() {
+    final target = TvTextInput.targetFor(_focus);
+    if (target != null && target.submit()) return true;
+
     final context = _context;
     if (context == null) return false;
     final field = context.findAncestorWidgetOfExactType<TextField>();
@@ -179,11 +202,34 @@ class FocusRemoteActionHandler implements RemoteActionHandler {
   @override
   bool seekBy(int seconds) => _playback.seekBy(Duration(seconds: seconds));
 
-  TextEditingController? get _textController {
+  static const _maxFieldLength = 4096;
+
+  /// The caret range, appending when the field has no selection yet (a value
+  /// set in code clears the selection).
+  static (int, int) _selectionRange(TextEditingValue value) {
+    final length = value.text.length;
+    final selection = value.selection;
+    if (!selection.isValid) return (length, length);
+    return (selection.start.clamp(0, length), selection.end.clamp(0, length));
+  }
+
+  _FocusedField? get _textField {
     final context = _context;
     if (context == null) return null;
     final editable = context.findAncestorWidgetOfExactType<EditableText>();
-    if (editable != null) return editable.controller;
-    return context.findAncestorWidgetOfExactType<TextField>()?.controller;
+    final field = context.findAncestorWidgetOfExactType<TextField>();
+    final controller = editable?.controller ?? field?.controller;
+    if (controller == null) return null;
+    return _FocusedField(
+      controller,
+      editable?.inputFormatters ?? field?.inputFormatters ?? const [],
+    );
   }
+}
+
+class _FocusedField {
+  const _FocusedField(this.controller, this.formatters);
+
+  final TextEditingController controller;
+  final List<TextInputFormatter> formatters;
 }

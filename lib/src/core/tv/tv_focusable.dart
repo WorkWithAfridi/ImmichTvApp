@@ -41,6 +41,7 @@ class TvFocusable extends StatefulWidget {
     required this.builder,
     this.onPressed,
     this.onLongPress,
+    this.onRepeat,
     this.autofocus = false,
     this.enabled = true,
     this.mouseCursor = SystemMouseCursors.click,
@@ -56,6 +57,11 @@ class TvFocusable extends StatefulWidget {
 
   /// Secondary actions: long select, Menu or gamepad Y.
   final VoidCallback? onLongPress;
+
+  /// Runs on every key repeat while select is held, for controls such as
+  /// backspace that repeat on a long press. When it has fired, releasing
+  /// select does not also run [onPressed].
+  final VoidCallback? onRepeat;
   final bool autofocus;
   final bool enabled;
   final MouseCursor mouseCursor;
@@ -81,6 +87,7 @@ class _TvFocusableState extends State<TvFocusable> {
   bool _isHovered = false;
   bool _isPressed = false;
   bool _longFired = false;
+  bool _repeated = false;
   Timer? _longTimer;
 
   bool get _interactive => widget.enabled && widget.onPressed != null;
@@ -106,6 +113,7 @@ class _TvFocusableState extends State<TvFocusable> {
     if (event is KeyDownEvent) {
       _longTimer?.cancel();
       _longFired = false;
+      _repeated = false;
       setState(() => _isPressed = true);
       if (widget.onLongPress != null) {
         _longTimer = Timer(TvMetrics.longSelect, () {
@@ -117,10 +125,18 @@ class _TvFocusableState extends State<TvFocusable> {
       }
       return KeyEventResult.handled;
     }
-    if (event is KeyRepeatEvent) return KeyEventResult.handled;
+    if (event is KeyRepeatEvent) {
+      final onRepeat = widget.onRepeat;
+      if (onRepeat != null && _isPressed && !_longFired) {
+        _repeated = true;
+        onRepeat();
+      }
+      return KeyEventResult.handled;
+    }
     if (event is KeyUpEvent) {
       _longTimer?.cancel();
-      final activate = _isPressed && !_longFired;
+      final activate = _isPressed && !_longFired && !_repeated;
+      _repeated = false;
       _longFired = false;
       if (_isPressed) setState(() => _isPressed = false);
       if (activate) _activate();
