@@ -81,6 +81,33 @@ void main() {
     expect(focused(), contains('serverField'));
   });
 
+  testWidgets('Back walks the onboarding steps instead of leaving the app', (
+    tester,
+  ) async {
+    _useTvView(tester);
+    await tester.pumpWidget(
+      ImmichTvApp(
+        authRepository: FakeAuthRepository(),
+        assetImageRepository: FakeAssetImageRepository(),
+        serverRepository: FakeServerRepository(),
+        mediaRepository: FakeMediaRepository(),
+      ),
+    );
+    await _settleAppFlow(tester);
+    await _advancePastInputSelection(tester);
+    await _tapKeyboardAction(tester, 'Next');
+    expect(find.text('Email / Password'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await _pumpFrames(tester);
+    expect(find.widgetWithText(TextField, 'Immich server URL'), findsOneWidget);
+    expect(find.text('Email / Password'), findsNothing);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await _pumpFrames(tester);
+    expect(find.text('Screen keyboard'), findsOneWidget);
+  });
+
   testWidgets('shows the saved profile picker when profiles exist', (
     tester,
   ) async {

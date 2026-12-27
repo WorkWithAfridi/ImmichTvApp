@@ -10,6 +10,7 @@ import 'onboarding_input_method.dart';
 import '../view_models/onboarding_state.dart';
 import 'onboarding_status_banner.dart';
 import '../../../../core/design_system/foundations/zora_colors.dart';
+import '../../../../core/design_system/foundations/zora_typography.dart';
 import '../../../../core/design_system/foundations/zora_layout.dart';
 
 enum OnboardingKeyboardField {
@@ -103,6 +104,27 @@ class OnboardingForm extends StatelessWidget {
   final VoidCallback onSkipPin;
   final VoidCallback onBackToInputSelector;
 
+  /// Title and one-line guidance for the current step; the PIN step draws
+  /// its own.
+  (String, String)? get _stepHeading => switch (state.step) {
+    OnboardingStep.server => (
+      'Connect to Immich',
+      'Enter the address of your Immich server.',
+    ),
+    OnboardingStep.authMethod => ('Sign in', 'Pick how this profile signs in.'),
+    OnboardingStep.credentials => switch (state.authMethod) {
+      ImmichAuthMethod.password => (
+        'Sign in',
+        'Enter your Immich email and password.',
+      ),
+      ImmichAuthMethod.apiKey => (
+        'Use an API key',
+        'Create a key in Immich under Account settings.',
+      ),
+    },
+    OnboardingStep.pin => null,
+  };
+
   @override
   Widget build(BuildContext context) {
     final scale = AppScale.of(context);
@@ -168,10 +190,22 @@ class OnboardingForm extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            if (_stepHeading case (final title, final message)) ...[
+              Text(title, style: ZoraType.h1, textAlign: TextAlign.center),
+              const SizedBox(height: Space.s8),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: ZoraType.bodyLarge.copyWith(
+                  color: ZoraColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: Space.s24),
+            ],
             if (useMockServices) ...[
               OnboardingStatusBanner(
                 icon: Icons.auto_awesome_outlined,
-                color: const Color(0xFF6FE0DB),
+                color: ZoraColors.text,
                 message:
                     'Demo mode is on. Authentication, library browsing, pagination, and fullscreen viewing are currently backed by mock data so we can polish the UI before real API rollout.',
                 padding: statusPadding,
@@ -183,7 +217,7 @@ class OnboardingForm extends StatelessWidget {
             if (state.errorMessage case final message?) ...[
               OnboardingStatusBanner(
                 icon: Icons.error_outline,
-                color: const Color(0xFFFF907C),
+                color: ZoraColors.negativeText,
                 message: message,
                 padding: statusPadding,
                 isTvLayout: isTvLayout,

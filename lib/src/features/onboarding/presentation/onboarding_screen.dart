@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/config/demo_mode.dart';
@@ -203,62 +204,70 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                 .useMockServices;
             final isTvLayout = AppScale.of(context).isTvLayout;
 
-            return OnboardingShell(
-              child: !_hasSelectedInputMethod
-                  ? OnboardingInputSelector(
-                      theme: Theme.of(context),
-                      selectedMethod: _inputMethod,
-                      isTvLayout: isTvLayout,
-                      tvFocusNode: _tvInputMethodFocusNode,
-                      nativeFocusNode: _nativeInputMethodFocusNode,
-                      phoneFocusNode: _phoneInputMethodFocusNode,
-                      onMethodSelected: (method) =>
-                          _handleInitialInputMethodSelected(context, method),
-                      onPhoneSetup: () => _showPhoneSetup(context),
-                    )
-                  : OnboardingForm(
-                      theme: Theme.of(context),
-                      state: state,
-                      isTvLayout: isTvLayout,
-                      useMockServices: useMockServices,
-                      serverController: _serverController,
-                      emailController: _emailController,
-                      passwordController: _passwordController,
-                      apiKeyController: _apiKeyController,
-                      pinController: _pinController,
-                      confirmPinController: _confirmPinController,
-                      pinDigitControllers: _pinDigitControllers,
-                      confirmPinDigitControllers: _confirmPinDigitControllers,
-                      pinDigitFocusNodes: _pinDigitFocusNodes,
-                      confirmPinDigitFocusNodes: _confirmPinDigitFocusNodes,
-                      serverFieldFocusNode: _serverFieldFocusNode,
-                      passwordAuthMethodFocusNode: _passwordAuthMethodFocusNode,
-                      apiKeyAuthMethodFocusNode: _apiKeyAuthMethodFocusNode,
-                      emailFieldFocusNode: _emailFieldFocusNode,
-                      passwordFieldFocusNode: _passwordFieldFocusNode,
-                      apiKeyFieldFocusNode: _apiKeyFieldFocusNode,
-                      apiKeyPasteFocusNode: _apiKeyPasteFocusNode,
-                      pinFieldFocusNode: _pinFieldFocusNode,
-                      confirmPinFieldFocusNode: _confirmPinFieldFocusNode,
-                      serverKeyboardFocusNode: _serverKeyboardFocusNode,
-                      emailKeyboardFocusNode: _emailKeyboardFocusNode,
-                      passwordKeyboardFocusNode: _passwordKeyboardFocusNode,
-                      apiKeyKeyboardFocusNode: _apiKeyKeyboardFocusNode,
-                      pinKeyboardFocusNode: _pinKeyboardFocusNode,
-                      confirmPinKeyboardFocusNode: _confirmPinKeyboardFocusNode,
-                      backToInputSelectorFocusNode:
-                          _backToInputSelectorFocusNode,
-                      isConfirmingPin: _isConfirmingPin,
-                      activeKeyboardField: _activeKeyboardField,
-                      inputMethod: _inputMethod,
-                      onAuthMethodChanged: (authMethod) =>
-                          _handleAuthMethodChanged(context, authMethod),
-                      onEmailNext: _focusPasswordField,
-                      onPrimaryAction: () =>
-                          _handlePrimaryAction(context, state),
-                      onSkipPin: () => _handleSkipPin(context, state),
-                      onBackToInputSelector: _handleBackToInputSelector,
-                    ),
+            return PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) _handleBack(context, state);
+              },
+              child: OnboardingShell(
+                child: !_hasSelectedInputMethod
+                    ? OnboardingInputSelector(
+                        theme: Theme.of(context),
+                        selectedMethod: _inputMethod,
+                        isTvLayout: isTvLayout,
+                        tvFocusNode: _tvInputMethodFocusNode,
+                        nativeFocusNode: _nativeInputMethodFocusNode,
+                        phoneFocusNode: _phoneInputMethodFocusNode,
+                        onMethodSelected: (method) =>
+                            _handleInitialInputMethodSelected(context, method),
+                        onPhoneSetup: () => _showPhoneSetup(context),
+                      )
+                    : OnboardingForm(
+                        theme: Theme.of(context),
+                        state: state,
+                        isTvLayout: isTvLayout,
+                        useMockServices: useMockServices,
+                        serverController: _serverController,
+                        emailController: _emailController,
+                        passwordController: _passwordController,
+                        apiKeyController: _apiKeyController,
+                        pinController: _pinController,
+                        confirmPinController: _confirmPinController,
+                        pinDigitControllers: _pinDigitControllers,
+                        confirmPinDigitControllers: _confirmPinDigitControllers,
+                        pinDigitFocusNodes: _pinDigitFocusNodes,
+                        confirmPinDigitFocusNodes: _confirmPinDigitFocusNodes,
+                        serverFieldFocusNode: _serverFieldFocusNode,
+                        passwordAuthMethodFocusNode:
+                            _passwordAuthMethodFocusNode,
+                        apiKeyAuthMethodFocusNode: _apiKeyAuthMethodFocusNode,
+                        emailFieldFocusNode: _emailFieldFocusNode,
+                        passwordFieldFocusNode: _passwordFieldFocusNode,
+                        apiKeyFieldFocusNode: _apiKeyFieldFocusNode,
+                        apiKeyPasteFocusNode: _apiKeyPasteFocusNode,
+                        pinFieldFocusNode: _pinFieldFocusNode,
+                        confirmPinFieldFocusNode: _confirmPinFieldFocusNode,
+                        serverKeyboardFocusNode: _serverKeyboardFocusNode,
+                        emailKeyboardFocusNode: _emailKeyboardFocusNode,
+                        passwordKeyboardFocusNode: _passwordKeyboardFocusNode,
+                        apiKeyKeyboardFocusNode: _apiKeyKeyboardFocusNode,
+                        pinKeyboardFocusNode: _pinKeyboardFocusNode,
+                        confirmPinKeyboardFocusNode:
+                            _confirmPinKeyboardFocusNode,
+                        backToInputSelectorFocusNode:
+                            _backToInputSelectorFocusNode,
+                        isConfirmingPin: _isConfirmingPin,
+                        activeKeyboardField: _activeKeyboardField,
+                        inputMethod: _inputMethod,
+                        onAuthMethodChanged: (authMethod) =>
+                            _handleAuthMethodChanged(context, authMethod),
+                        onEmailNext: _focusPasswordField,
+                        onPrimaryAction: () =>
+                            _handlePrimaryAction(context, state),
+                        onSkipPin: () => _handleSkipPin(context, state),
+                        onBackToInputSelector: _handleBackToInputSelector,
+                      ),
+              ),
             );
           },
         ),
@@ -519,6 +528,32 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     setState(() {
       _activeKeyboardField = nextField;
     });
+  }
+
+  /// Back walks the onboarding steps in reverse. Before the first step it
+  /// returns to the profile picker, or leaves the app on first run.
+  void _handleBack(BuildContext context, OnboardingState state) {
+    final viewModel = context.read<OnboardingViewModel>();
+    if (state.status != OnboardingStatus.idle) return;
+    if (!_hasSelectedInputMethod) {
+      final appFlow = context.read<AppFlowViewModel>();
+      if (appFlow.state.profiles.isNotEmpty) {
+        appFlow.showProfilePicker();
+      } else {
+        SystemNavigator.pop();
+      }
+      return;
+    }
+    switch (state.step) {
+      case OnboardingStep.server:
+        _handleBackToInputSelector();
+      case OnboardingStep.authMethod:
+        viewModel.returnToServerStep();
+      case OnboardingStep.credentials:
+        viewModel.returnToAuthMethodStep();
+      case OnboardingStep.pin:
+        viewModel.returnToCredentialsStep();
+    }
   }
 
   void _handleBackToInputSelector() {
