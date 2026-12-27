@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/domain/entities/immich_auth_method.dart';
 import '../../../../core/design_system/foundations/app_focus_decoration.dart';
-import '../../../../core/design_system/foundations/app_scale.dart';
 import '../../../../core/tv/tv_focusable.dart';
 import '../../../../core/design_system/components/on_screen_keyboard/on_screen_keyboard.dart';
 import 'onboarding_input_method.dart';
@@ -127,9 +126,7 @@ class OnboardingForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scale = AppScale.of(context);
-    final typographyScale = scale.typographyScale;
-    final isCompactWidth = scale.isCompactWidth;
+    final typographyScale = 0.9;
     final usesAccessoryInput = inputMethod == OnboardingInputMethod.tvKeyboard;
     final isSystemKeyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
     final isSubmitting = state.isBusy;
@@ -140,51 +137,41 @@ class OnboardingForm extends StatelessWidget {
 
     final fieldTextStyle =
         (isTvLayout ? theme.textTheme.titleMedium : theme.textTheme.bodyLarge)
-            ?.copyWith(fontSize: scale.text(18, min: 15, max: 22));
+            ?.copyWith(fontSize: 16.2);
     final pinPromptStyle =
         (isTvLayout ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)
-            ?.copyWith(
-              fontWeight: FontWeight.w700,
-              fontSize: scale.text(22, min: 18, max: 26),
-            );
+            ?.copyWith(fontWeight: FontWeight.w700, fontSize: 19.8);
     final pinCaptionStyle = theme.textTheme.bodyMedium?.copyWith(
       color: ZoraColors.textSecondary,
-      fontSize: scale.text(15, min: 13, max: 17),
+      fontSize: 13.5,
       height: 1.45,
     );
-    final fieldSpacing = scale.space(14, min: 10, max: 18);
-    final statusPadding = scale.space(16, min: 14, max: 20);
-    final fieldWidthFactor = isTvLayout
-        ? 0.82
-        : isCompactWidth
-        ? 0.94
-        : 0.86;
+    final fieldSpacing = 11.8;
+    final statusPadding = 14.0;
+    const fieldWidthFactor = 1.0;
 
     return Theme(
       data: theme.copyWith(
         inputDecorationTheme: theme.inputDecorationTheme.copyWith(
           contentPadding: EdgeInsets.symmetric(
-            horizontal: scale.space(18, min: 16, max: 22),
-            vertical: scale.space(16, min: 14, max: 18),
+            horizontal: 16.0,
+            vertical: 14.0,
           ),
           labelStyle:
               (isTvLayout
                       ? theme.textTheme.titleSmall
                       : theme.textTheme.bodyLarge)
-                  ?.copyWith(fontSize: scale.text(16, min: 14, max: 18)),
+                  ?.copyWith(fontSize: 14.4),
           hintStyle:
               (isTvLayout
                       ? theme.textTheme.titleSmall
                       : theme.textTheme.bodyLarge)
-                  ?.copyWith(
-                    color: ZoraColors.textMuted,
-                    fontSize: scale.text(16, min: 14, max: 18),
-                  ),
+                  ?.copyWith(color: ZoraColors.textMuted, fontSize: 14.4),
         ),
       ),
       child: DefaultTextStyle.merge(
         style: (theme.textTheme.bodyLarge ?? const TextStyle()).copyWith(
-          fontSize: scale.text(16, min: 14, max: 18),
+          fontSize: 14.4,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -303,7 +290,7 @@ class OnboardingForm extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: ZoraColors.textSecondary,
-                  fontSize: scale.text(14, min: 12, max: 16),
+                  fontSize: 12.6,
                   height: 1.45,
                 ),
               ),
@@ -412,7 +399,7 @@ class OnboardingForm extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(width: scale.space(Space.s8, min: 8, max: 8)),
+                      SizedBox(width: 8.0),
                       _ApiKeyPasteButton(
                         focusNode: apiKeyPasteFocusNode,
                         enabled: !isSubmitting,
@@ -540,7 +527,6 @@ class _BackToInputSelectorButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scale = AppScale.of(context);
 
     return Focus(
       onKeyEvent: (_, event) {
@@ -558,33 +544,28 @@ class _BackToInputSelectorButton extends StatelessWidget {
         builder: (_, state) => AnimatedContainer(
           duration: ZoraMotion.state,
           width: double.infinity,
-          padding: EdgeInsets.symmetric(
-            horizontal: scale.space(18, min: 16, max: 22),
-            vertical: scale.space(14, min: 12, max: 18),
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
           decoration: AppFocusDecoration.surface(
             isFocused: state.isFocused,
             isActive: state.isActive,
             backgroundColor: ZoraColors.surfaceRaised,
             activeBackgroundColor: ZoraColors.surfaceSubtle,
-            borderRadius: BorderRadius.circular(
-              scale.radius(Radii.control, min: 12, max: 18),
-            ),
+            borderRadius: BorderRadius.circular(Radii.control),
           ),
           child: Row(
             children: [
               Icon(
                 Icons.arrow_back_rounded,
                 color: ZoraColors.text,
-                size: scale.sizeOf(20, min: 18, max: 22),
+                size: 18.0,
               ),
-              SizedBox(width: scale.space(10, min: 8, max: 12)),
+              SizedBox(width: 8.4),
               Text(
                 'Back to input method',
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: ZoraColors.text,
                   fontWeight: FontWeight.w700,
-                  fontSize: scale.text(16, min: 14, max: 18),
+                  fontSize: 14.4,
                 ),
               ),
             ],
@@ -876,8 +857,6 @@ class _ApiKeyPasteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scale = AppScale.of(context);
-
     return Focus(
       onKeyEvent: (_, event) {
         if (event is! KeyDownEvent) {
@@ -901,15 +880,13 @@ class _ApiKeyPasteButton extends StatelessWidget {
         builder: (_, focusState) {
           return AnimatedContainer(
             duration: ZoraMotion.state,
-            width: scale.sizeOf(56, min: 52, max: 60),
-            height: scale.sizeOf(56, min: 52, max: 60),
+            width: 52.0,
+            height: 52.0,
             decoration: BoxDecoration(
               color: focusState.isActive
                   ? ZoraColors.surfaceSubtle
                   : ZoraColors.surfaceRaised,
-              borderRadius: BorderRadius.circular(
-                scale.radius(Radii.control, min: 14, max: 16),
-              ),
+              borderRadius: BorderRadius.circular(Radii.control),
               border: focusState.isActive
                   ? Border.all(
                       color: ZoraColors.focus,
@@ -929,7 +906,7 @@ class _ApiKeyPasteButton extends StatelessWidget {
             child: Icon(
               Icons.content_paste_rounded,
               color: ZoraColors.text,
-              size: scale.sizeOf(24, min: 20, max: 24),
+              size: 20.2,
             ),
           );
         },
@@ -958,7 +935,6 @@ class _AuthMethodOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scale = AppScale.of(context);
 
     return Align(
       alignment: Alignment.center,
@@ -973,17 +949,12 @@ class _AuthMethodOption extends StatelessWidget {
 
             return AnimatedContainer(
               duration: ZoraMotion.state,
-              padding: EdgeInsets.symmetric(
-                horizontal: scale.space(16, min: 14, max: 18),
-                vertical: scale.space(14, min: 12, max: 16),
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 14.0, vertical: 12.0),
               decoration: BoxDecoration(
                 color: isHighlighted
                     ? ZoraColors.surfaceSubtle
                     : ZoraColors.surfaceRaised,
-                borderRadius: BorderRadius.circular(
-                  scale.radius(Radii.control, min: 14, max: 16),
-                ),
+                borderRadius: BorderRadius.circular(Radii.control),
                 border: focusState.isActive
                     ? Border.all(
                         color: ZoraColors.focus,

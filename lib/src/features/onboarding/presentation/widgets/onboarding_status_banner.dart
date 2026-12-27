@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/design_system/foundations/app_scale.dart';
 import '../../../../core/design_system/foundations/zora_colors.dart';
 
 class OnboardingStatusBanner extends StatelessWidget {
@@ -23,7 +22,6 @@ class OnboardingStatusBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scale = AppScale.of(context);
     return Container(
       padding: EdgeInsets.symmetric(vertical: padding * 0.75),
       child: Row(
@@ -31,25 +29,18 @@ class OnboardingStatusBanner extends StatelessWidget {
         children: [
           Container(
             width: 3,
-            height: scale.sizeOf(isTvLayout ? 28 : 24, min: 20, max: 28),
-            margin: EdgeInsets.only(
-              top: 2,
-              right: scale.space(12, min: 10, max: 14),
-            ),
+            height: 23.5,
+            margin: EdgeInsets.only(top: 2, right: 10.1),
             color: color,
           ),
-          Icon(
-            icon,
-            color: color,
-            size: scale.sizeOf(isTvLayout ? 28 : 24, min: 20, max: 28),
-          ),
-          SizedBox(width: scale.space(10, min: 8, max: 12)),
+          Icon(icon, color: color, size: 23.5),
+          SizedBox(width: 8.4),
           Expanded(
             child: Text(
               message,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: ZoraColors.textSecondary,
-                fontSize: scale.text(16, min: 14, max: 17),
+                fontSize: 14.4,
                 height: 1.5,
               ),
             ),

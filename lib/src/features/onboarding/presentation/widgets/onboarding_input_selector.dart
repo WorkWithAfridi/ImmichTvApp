@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/design_system/foundations/app_focus_decoration.dart';
-import '../../../../core/design_system/foundations/app_scale.dart';
 import '../../../../core/tv/tv_focusable.dart';
 import 'onboarding_input_method.dart';
 import '../../../../core/design_system/foundations/zora_colors.dart';
@@ -32,8 +31,6 @@ class OnboardingInputSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scale = AppScale.of(context);
-
     return Shortcuts(
       shortcuts: const <ShortcutActivator, Intent>{
         SingleActivator(LogicalKeyboardKey.arrowLeft):
@@ -92,22 +89,22 @@ class OnboardingInputSelector extends StatelessWidget {
               style: theme.textTheme.headlineSmall?.copyWith(
                 color: ZoraColors.text,
                 fontWeight: FontWeight.w800,
-                fontSize: scale.text(26, min: 22, max: 30),
+                fontSize: 23.4,
               ),
             ),
-            SizedBox(height: scale.space(8, min: 6, max: 10)),
+            SizedBox(height: 6.7),
             Text(
               'Choose how you want to enter your server details.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: ZoraColors.textSecondary,
-                fontSize: scale.text(14, min: 12, max: 16),
+                fontSize: 12.6,
               ),
             ),
-            SizedBox(height: scale.space(24, min: 16, max: 30)),
+            SizedBox(height: 20.2),
             LayoutBuilder(
               builder: (context, constraints) {
-                final spacing = scale.space(12, min: 10, max: 16);
+                final spacing = 10.1;
                 final isStacked = !isTvLayout && constraints.maxWidth < 880;
                 final cardWidth = isTvLayout
                     ? ((constraints.maxWidth - spacing * 2) / 3)
@@ -224,7 +221,6 @@ class _InputMethodCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scale = AppScale.of(context);
 
     return Focus(
       onKeyEvent: (_, event) {
@@ -264,7 +260,7 @@ class _InputMethodCard extends StatelessWidget {
 
           return AnimatedContainer(
             duration: ZoraMotion.state,
-            padding: EdgeInsets.all(scale.space(12, min: 10, max: 14)),
+            padding: EdgeInsets.all(10.1),
             decoration: AppFocusDecoration.surface(
               isFocused: focusState.isFocused,
               isActive: isActive,
@@ -272,9 +268,7 @@ class _InputMethodCard extends StatelessWidget {
               backgroundColor: ZoraColors.surfaceRaised,
               activeBackgroundColor: ZoraColors.surfaceSubtle,
               selectedBackgroundColor: ZoraColors.surfaceSubtle,
-              borderRadius: BorderRadius.circular(
-                scale.radius(Radii.card, min: 16, max: 20),
-              ),
+              borderRadius: BorderRadius.circular(Radii.card),
             ),
             child: Stack(
               children: [
@@ -286,39 +280,33 @@ class _InputMethodCard extends StatelessWidget {
                       scale: focusState.isFocused ? 1.08 : 1,
                       child: AnimatedContainer(
                         duration: ZoraMotion.state,
-                        width: scale.sizeOf(48, min: 42, max: 54),
-                        height: scale.sizeOf(48, min: 42, max: 54),
+                        width: 42.0,
+                        height: 42.0,
                         decoration: BoxDecoration(
                           color: focusState.isFocused || selected
                               ? ZoraColors.focus.withValues(alpha: 0.2)
                               : ZoraColors.surfaceSubtle,
-                          borderRadius: BorderRadius.circular(
-                            scale.radius(Radii.control, min: 12, max: 16),
-                          ),
+                          borderRadius: BorderRadius.circular(Radii.control),
                         ),
-                        child: Icon(
-                          icon,
-                          color: ZoraColors.text,
-                          size: scale.sizeOf(27, min: 23, max: 31),
-                        ),
+                        child: Icon(icon, color: ZoraColors.text, size: 23.0),
                       ),
                     ),
-                    SizedBox(height: scale.space(12, min: 8, max: 14)),
+                    SizedBox(height: 10.1),
                     Text(
                       title,
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: ZoraColors.text,
                         fontWeight: FontWeight.w800,
-                        fontSize: scale.text(16, min: 14, max: 17),
+                        fontSize: 14.4,
                       ),
                     ),
-                    SizedBox(height: scale.space(5, min: 3, max: 7)),
+                    SizedBox(height: 4.2),
                     Text(
                       description,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: ZoraColors.textSecondary,
                         height: 1.25,
-                        fontSize: scale.text(11.5, min: 10, max: 12),
+                        fontSize: 10.3,
                       ),
                     ),
                   ],
@@ -328,8 +316,8 @@ class _InputMethodCard extends StatelessWidget {
                     top: 0,
                     right: 0,
                     child: Container(
-                      width: scale.sizeOf(24, min: 20, max: 26),
-                      height: scale.sizeOf(24, min: 20, max: 26),
+                      width: 20.2,
+                      height: 20.2,
                       decoration: const BoxDecoration(
                         color: ZoraColors.focus,
                         shape: BoxShape.circle,
@@ -337,7 +325,7 @@ class _InputMethodCard extends StatelessWidget {
                       child: Icon(
                         Icons.check_rounded,
                         color: ZoraColors.text,
-                        size: scale.sizeOf(16, min: 14, max: 18),
+                        size: 14.0,
                       ),
                     ),
                   ),

@@ -10,7 +10,6 @@ import '../../../core/domain/entities/authenticated_session.dart';
 import '../../../core/domain/entities/immich_auth_method.dart';
 import '../../../core/domain/repositories/auth_repository.dart';
 import '../../../core/domain/repositories/server_repository.dart';
-import '../../../core/design_system/foundations/app_scale.dart';
 import '../../app_flow/presentation/view_models/app_flow_view_model.dart';
 import 'view_models/onboarding_view_model.dart';
 import 'view_models/onboarding_state.dart';
@@ -202,7 +201,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
             final useMockServices = context
                 .read<AppEnvironment>()
                 .useMockServices;
-            final isTvLayout = AppScale.of(context).isTvLayout;
+            final isTvLayout = true;
 
             return PopScope(
               canPop: false,
@@ -667,10 +666,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
 
     final platform = defaultTargetPlatform;
     return switch (platform) {
-      TargetPlatform.android =>
-        AppScale.of(context).isTvLayout
-            ? OnboardingInputMethod.tvKeyboard
-            : OnboardingInputMethod.nativeKeyboard,
+      TargetPlatform.android => OnboardingInputMethod.tvKeyboard,
       TargetPlatform.iOS ||
       TargetPlatform.macOS ||
       TargetPlatform.windows ||

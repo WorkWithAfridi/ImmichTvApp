@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/design_system/foundations/app_breakpoints.dart';
-import '../../../../core/design_system/foundations/app_scale.dart';
 import '../../../../core/design_system/foundations/zora_colors.dart';
+import '../../../../core/design_system/foundations/zora_layout.dart';
 
 class OnboardingShell extends StatefulWidget {
   const OnboardingShell({super.key, required this.child});
@@ -64,70 +63,25 @@ class _OnboardingShellState extends State<OnboardingShell> {
 
   @override
   Widget build(BuildContext context) {
-    final mediaQuery = MediaQuery.of(context);
-
+    final viewInsets = MediaQuery.viewInsetsOf(context);
     return Scaffold(
       backgroundColor: ZoraColors.canvas,
       resizeToAvoidBottomInset: true,
-      body: ColoredBox(
-        color: ZoraColors.canvas,
-        child: LayoutBuilder(
-          builder: (context, viewportConstraints) {
-            final viewportWidth = viewportConstraints.maxWidth;
-            final isTvLayout = AppScale.of(context).isTvLayout;
-            final horizontalPadding = isTvLayout
-                ? 40.0
-                : viewportWidth < AppBreakpoints.tablet
-                ? 24.0
-                : 32.0;
-            final panelWidthFactor = isTvLayout
-                ? viewportWidth < AppBreakpoints.tv
-                      ? 0.72
-                      : 0.42
-                : viewportWidth < AppBreakpoints.tablet
-                ? 0.94
-                : 0.62;
-            final panelMaxWidth = (viewportWidth * panelWidthFactor).clamp(
-              360.0,
-              760.0,
-            );
-            final panelPadding = (viewportWidth * (isTvLayout ? 0.018 : 0.03))
-                .clamp(24.0, 36.0);
-            final safeTop = isTvLayout ? 0.0 : mediaQuery.padding.top;
-            final safeBottom = isTvLayout ? 0.0 : mediaQuery.padding.bottom;
-
-            return Padding(
+      body: Padding(
+        padding: TvMetrics.safe,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              clipBehavior: Clip.none,
               padding: EdgeInsets.only(
-                left: horizontalPadding + mediaQuery.padding.left,
-                right: horizontalPadding + mediaQuery.padding.right,
-                top: (isTvLayout ? 20.0 : 24.0) + safeTop,
-                bottom: (isTvLayout ? 20.0 : 24.0) + safeBottom,
+                top: Space.s12,
+                bottom: Space.s12 + viewInsets.bottom,
               ),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: panelMaxWidth),
-                        child: Padding(
-                          padding: EdgeInsets.all(panelPadding),
-                          child: SingleChildScrollView(
-                            controller: _scrollController,
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                bottom: mediaQuery.viewInsets.bottom,
-                              ),
-                              child: widget.child,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
+              child: widget.child,
+            ),
+          ),
         ),
       ),
     );
