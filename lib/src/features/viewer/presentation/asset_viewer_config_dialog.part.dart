@@ -22,11 +22,9 @@ class _SlideshowConfigDialog extends StatefulWidget {
 class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
   late int _selectedSeconds;
   late final List<FocusNode> _focusNodes;
-  static const _durationItemExtent = 124.0;
 
   late final FocusNode _closeFocusNode;
   late final FocusNode _cancelFocusNode;
-  late final ScrollController _durationScrollController;
 
   @override
   void initState() {
@@ -41,7 +39,6 @@ class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
     );
     _closeFocusNode = FocusNode(debugLabel: 'slideshow-close');
     _cancelFocusNode = FocusNode(debugLabel: 'slideshow-cancel');
-    _durationScrollController = ScrollController();
   }
 
   @override
@@ -51,7 +48,6 @@ class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
     }
     _closeFocusNode.dispose();
     _cancelFocusNode.dispose();
-    _durationScrollController.dispose();
     super.dispose();
   }
 
@@ -73,7 +69,6 @@ class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
     }
     final target = index.clamp(0, count - 1);
     _focusNodes[target].requestFocus();
-    _scrollDurationIntoView(target);
   }
 
   /// Left/right stay inside the duration row.
@@ -110,19 +105,6 @@ class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
   int get _selectedDurationIndex {
     final index = widget.durationOptions.indexOf(_selectedSeconds);
     return index < 0 ? 0 : index;
-  }
-
-  void _scrollDurationIntoView(int index) {
-    if (!_durationScrollController.hasClients) {
-      return;
-    }
-    final maxScroll = _durationScrollController.position.maxScrollExtent;
-    final target = (index * _durationItemExtent).clamp(0.0, maxScroll);
-    _durationScrollController.animateTo(
-      target.toDouble(),
-      duration: const Duration(milliseconds: 180),
-      curve: Curves.easeOutCubic,
-    );
   }
 
   @override
@@ -207,30 +189,33 @@ class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
                     ),
                   ),
                   const SizedBox(height: Space.s16),
-                  SizedBox(
-                    height: 104,
-                    child: ListView.builder(
-                      controller: _durationScrollController,
-                      scrollDirection: Axis.horizontal,
-                      clipBehavior: Clip.none,
-                      padding: const EdgeInsets.symmetric(vertical: Space.s8),
-                      itemCount: widget.durationOptions.length,
-                      itemBuilder: (context, index) {
-                        return Padding(
-                          padding: const EdgeInsets.only(right: Space.s12),
-                          child: _SlideshowDurationOption(
-                            seconds: widget.durationOptions[index],
-                            isSelected:
-                                widget.durationOptions[index] ==
-                                _selectedSeconds,
-                            focusNode: _focusNodes[index],
-                            autofocus: index == 0,
-                            onPressed: () => Navigator.of(
-                              context,
-                            ).pop(widget.durationOptions[index]),
+                  // Every interval fits in one row: no scrolling, and the
+                  // focused option's scale has room inside the dialog.
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Space.s8),
+                    child: Row(
+                      children: [
+                        for (
+                          var index = 0;
+                          index < widget.durationOptions.length;
+                          index++
+                        ) ...[
+                          if (index > 0) const SizedBox(width: Space.s8),
+                          Expanded(
+                            child: _SlideshowDurationOption(
+                              seconds: widget.durationOptions[index],
+                              isSelected:
+                                  widget.durationOptions[index] ==
+                                  _selectedSeconds,
+                              focusNode: _focusNodes[index],
+                              autofocus: index == 0,
+                              onPressed: () => Navigator.of(
+                                context,
+                              ).pop(widget.durationOptions[index]),
+                            ),
                           ),
-                        );
-                      },
+                        ],
+                      ],
                     ),
                   ),
                   const SizedBox(height: Space.s16),

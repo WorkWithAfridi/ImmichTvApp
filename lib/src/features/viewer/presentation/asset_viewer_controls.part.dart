@@ -53,85 +53,69 @@ class _ViewerIconActionButtonState extends State<_ViewerIconActionButton> {
       onPressed: widget.enabled ? widget.onPressed : () {},
       onFocusChange: widget.onFocusChange,
       builder: (context, focusState) {
-        final isFocused = focusState.isFocused;
-        final isEnabled = focusState.enabled;
+        final focused = focusState.isActive;
+        final enabled = focusState.enabled;
+        // Over media: a scrim fill at rest, the inverted white fill on focus.
+        final colors = !enabled
+            ? const ZoraControlColors(
+                fill: ZoraColors.mediaScrim,
+                ink: ZoraColors.textDisabled,
+                border: ZoraColors.transparent,
+              )
+            : focused
+            ? ZoraControlColors.resolve(focused: true)
+            : ZoraControlColors(
+                fill: ZoraColors.mediaScrim,
+                ink: ZoraColors.onMedia,
+                border: widget.selected
+                    ? ZoraColors.onMedia
+                    : ZoraColors.transparent,
+              );
 
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: !isEnabled
-                ? ZoraColors.media.withValues(alpha: 0.08)
-                : isFocused
-                ? ZoraColors.focus.withValues(alpha: 0.24)
-                : widget.selected
-                ? ZoraColors.textSecondary.withValues(alpha: 0.42)
-                : ZoraColors.media.withValues(alpha: 0.18),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: isFocused
-                  ? ZoraColors.focus
-                  : ZoraColors.text.withValues(alpha: isEnabled ? 0.14 : 0.06),
-              width: isFocused ? 2.4 : 1.2,
-            ),
-            boxShadow: isFocused
-                ? [
-                    BoxShadow(
-                      color: ZoraColors.focusHalo,
-                      blurRadius: 22,
-                      spreadRadius: 2,
-                    ),
-                  ]
-                : const [],
-          ),
+        return ZoraControlSurface(
+          colors: colors,
+          focused: focused,
+          radius: Radii.pill,
+          width: TvMetrics.controlHeight,
+          height: TvMetrics.controlHeight,
           child: Semantics(
             button: true,
-            enabled: isEnabled,
+            enabled: enabled,
             selected: widget.selected,
             label: widget.semanticsLabel,
             child: ExcludeSemantics(
-              child: widget.label == null
-                  ? Icon(
-                      widget.icon,
-                      size: 18,
-                      color: isEnabled
-                          ? ZoraColors.text
-                          : ZoraColors.text.withValues(alpha: 0.36),
-                    )
-                  : Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Text(
-                          widget.label!,
-                          style: TextStyle(
-                            color: isEnabled
-                                ? ZoraColors.text
-                                : ZoraColors.text.withValues(alpha: 0.36),
-                            fontSize: 10,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.3,
+              child: Center(
+                child: widget.label == null
+                    ? Icon(
+                        widget.icon,
+                        size: TvMetrics.iconSize,
+                        color: colors.ink,
+                      )
+                    : Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Text(
+                            widget.label!,
+                            style: ZoraType.label.copyWith(color: colors.ink),
                           ),
-                        ),
-                        if (widget.crossedOut)
-                          Transform.rotate(
-                            angle: -0.58,
-                            child: Container(
-                              key: const ValueKey<String>(
-                                'hdr-playback-disabled-slash',
-                              ),
-                              width: 27,
-                              height: 1.8,
-                              decoration: BoxDecoration(
-                                color: isEnabled
-                                    ? ZoraColors.text
-                                    : ZoraColors.text.withValues(alpha: 0.36),
-                                borderRadius: BorderRadius.circular(2),
+                          if (widget.crossedOut)
+                            Transform.rotate(
+                              angle: -0.58,
+                              child: Container(
+                                key: const ValueKey<String>(
+                                  'hdr-playback-disabled-slash',
+                                ),
+                                width: 30,
+                                height: 2,
+                                decoration: BoxDecoration(
+                                  color: colors.ink,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
                               ),
                             ),
-                          ),
-                      ],
-                    ),
+                        ],
+                      ),
+              ),
             ),
           ),
         );
@@ -235,7 +219,6 @@ class _SlideshowDurationOptionState extends State<_SlideshowDurationOption> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 112,
       height: 88,
       child: TvFocusable(
         focusNode: widget.focusNode,
@@ -259,7 +242,8 @@ class _SlideshowDurationOptionState extends State<_SlideshowDurationOption> {
                   style: ZoraType.h2.copyWith(color: colors.ink, height: 1.1),
                 ),
                 Text(
-                  'seconds',
+                  'sec',
+                  maxLines: 1,
                   style: ZoraType.label.copyWith(color: colors.ink),
                 ),
               ],
@@ -289,8 +273,8 @@ class _ViewerArrow extends StatelessWidget {
         onPressed: enabled ? onPressed : null,
         iconSize: 28,
         style: IconButton.styleFrom(
-          backgroundColor: const Color(0xB30C151A),
-          disabledBackgroundColor: const Color(0x400C151A),
+          backgroundColor: ZoraColors.mediaScrim,
+          disabledBackgroundColor: ZoraColors.transparent,
           foregroundColor: ZoraColors.text,
           disabledForegroundColor: ZoraColors.textMuted,
           minimumSize: const Size(48, 48),

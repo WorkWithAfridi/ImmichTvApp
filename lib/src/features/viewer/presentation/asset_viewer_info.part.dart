@@ -25,7 +25,7 @@ class _AssetInfoPanel extends StatelessWidget {
         child: Container(
           width: 360,
           decoration: BoxDecoration(
-            color: const Color(0xE6111820),
+            color: ZoraColors.surfaceRaised.withValues(alpha: 0.94),
             borderRadius: BorderRadius.circular(Radii.card),
             border: Border.all(color: ZoraColors.borderStrong),
           ),

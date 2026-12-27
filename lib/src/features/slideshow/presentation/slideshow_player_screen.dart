@@ -13,6 +13,8 @@ import '../../remote_pairing/presentation/tv_remote_actions.dart';
 import '../domain/slideshow_page_loader.dart';
 import '../../../core/design_system/foundations/zora_colors.dart';
 import '../../../core/design_system/foundations/zora_layout.dart';
+import '../../../core/design_system/foundations/zora_typography.dart';
+import '../../../core/design_system/components/zora_focus_frame.dart';
 
 class SlideshowPlayerScreen extends StatefulWidget {
   const SlideshowPlayerScreen({
@@ -209,27 +211,26 @@ class _SlideshowPlayerScreenState extends State<SlideshowPlayerScreen>
                   ),
                 ),
                 Positioned(
-                  top: 48,
+                  top: TvMetrics.safeVertical + Space.s12,
                   left: 0,
                   right: 0,
                   child: Align(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: ZoraColors.media.withValues(alpha: 0.14),
+                        color: ZoraColors.mediaScrim,
                         borderRadius: BorderRadius.circular(Radii.pill),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: Space.s24,
-                          vertical: Space.s12,
+                          horizontal: Space.s20,
+                          vertical: Space.s8,
                         ),
                         child: Text(
                           _formatDate(asset.createdAt),
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                color: ZoraColors.text,
-                                fontWeight: FontWeight.w800,
-                              ),
+                          style: ZoraType.title.copyWith(
+                            color: ZoraColors.onMedia,
+                            fontFeatures: ZoraType.figures,
+                          ),
                         ),
                       ),
                     ),
@@ -238,7 +239,7 @@ class _SlideshowPlayerScreenState extends State<SlideshowPlayerScreen>
                 Positioned(
                   left: Space.s32,
                   right: Space.s32,
-                  bottom: 48,
+                  bottom: TvMetrics.safeVertical + Space.s12,
                   child: Align(
                     child: SafeArea(
                       top: false,
@@ -460,8 +461,8 @@ class _SlideshowLoadingPlaceholder extends StatelessWidget {
               width: 136,
               height: 8,
               borderRadius: 999,
-              baseColor: Color(0xFF111111),
-              highlightColor: Color(0xFF262626),
+              baseColor: ZoraColors.surface,
+              highlightColor: ZoraColors.surfaceStrong,
             ),
           ],
         ),
@@ -492,59 +493,39 @@ class _SlideshowActionButton extends StatefulWidget {
 class _SlideshowActionButtonState extends State<_SlideshowActionButton> {
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return SizedBox(
-      width: widget.width,
+    // A minimum width keeps the pair even; longer labels may grow it.
+    return ConstrainedBox(
+      constraints: BoxConstraints(minWidth: widget.width),
       child: TvFocusable(
         focusNode: widget.focusNode,
         onPressed: widget.onPressed,
         builder: (context, focusState) {
-          final isFocused = focusState.isFocused;
-
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.s24,
-              vertical: Space.s16,
-            ),
-            decoration: BoxDecoration(
-              color: isFocused
-                  ? ZoraColors.focus.withValues(alpha: 0.24)
-                  : ZoraColors.media.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(Radii.pill),
-              border: Border.all(
-                color: isFocused
-                    ? ZoraColors.focus
-                    : ZoraColors.text.withValues(alpha: 0.14),
-                width: isFocused ? 2.4 : 1.2,
-              ),
-              boxShadow: isFocused
-                  ? [
-                      BoxShadow(
-                        color: ZoraColors.focusHalo,
-                        blurRadius: 22,
-                        spreadRadius: 2,
-                      ),
-                    ]
-                  : const [],
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(widget.icon, size: 18, color: ZoraColors.text),
-                  const SizedBox(width: Space.s12),
-                  Text(
-                    widget.label,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: ZoraColors.text,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
+          final focused = focusState.isActive;
+          // Over media: a scrim fill at rest, the inverted white fill on focus.
+          final colors = focused
+              ? ZoraControlColors.resolve(focused: true)
+              : const ZoraControlColors(
+                  fill: ZoraColors.mediaScrim,
+                  ink: ZoraColors.onMedia,
+                  border: ZoraColors.transparent,
+                );
+          return ZoraControlSurface(
+            colors: colors,
+            focused: focused,
+            radius: Radii.pill,
+            height: TvMetrics.controlHeight,
+            padding: const EdgeInsets.symmetric(horizontal: Space.s20),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(widget.icon, size: TvMetrics.iconSize, color: colors.ink),
+                const SizedBox(width: Space.s8),
+                Text(
+                  widget.label,
+                  style: ZoraType.control.copyWith(color: colors.ink),
+                ),
+              ],
             ),
           );
         },

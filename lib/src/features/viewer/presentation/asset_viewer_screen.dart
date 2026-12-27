@@ -405,7 +405,9 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
                           child: AnimatedOpacity(
                             opacity: showWallpaperOverlay ? 1 : 0,
                             duration: const Duration(milliseconds: 180),
-                            child: const ColoredBox(color: Color(0x4D000000)),
+                            child: ColoredBox(
+                              color: ZoraColors.media.withValues(alpha: 0.3),
+                            ),
                           ),
                         ),
                       ),
@@ -449,7 +451,7 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
                         ),
                       ),
                       Positioned(
-                        bottom: 16,
+                        bottom: TvMetrics.safeVertical,
                         right: 0,
                         left: 0,
                         child: _ChromeVisibility(
@@ -608,11 +610,15 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
                         ),
                       ),
                       Positioned(
+                        // Drift is +/- its maximum; offset by that so the clock
+                        // never leaves the TV safe area.
                         left:
-                            Space.s16 +
+                            TvMetrics.safeHorizontal +
+                            WallpaperClockPolicy.maxHorizontalDrift +
                             WallpaperClockPolicy.drift(_wallpaperClockNow).dx,
                         bottom:
-                            Space.s16 +
+                            TvMetrics.safeVertical +
+                            WallpaperClockPolicy.maxVerticalDrift +
                             WallpaperClockPolicy.drift(_wallpaperClockNow).dy,
                         child: _ChromeVisibility(
                           visible: _showWallpaperClock,
