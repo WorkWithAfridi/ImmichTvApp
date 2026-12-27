@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import '../../../core/design_system/foundations/app_breakpoints.dart';
-import '../../../core/design_system/foundations/app_focus_decoration.dart';
-import '../../../core/tv/tv_focusable.dart';
+import '../../../core/design_system/components/zora_buttons.dart';
+import '../../../core/design_system/foundations/zora_typography.dart';
+import '../../../core/tv/tv_traversal_policy.dart';
 import '../domain/pairing_protocol.dart';
 import '../domain/pairing_service.dart';
 import '../../../core/design_system/foundations/zora_colors.dart';
@@ -134,46 +134,27 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final viewport = MediaQuery.sizeOf(context);
-    final isWide = viewport.width >= AppBreakpoints.tablet;
-    final dialogWidth = (viewport.width - (isWide ? 96 : 40))
-        .clamp(360.0, isWide ? 1180.0 : 720.0)
-        .toDouble();
-    final qrSize = isWide
-        ? (viewport.height * 0.42).clamp(240.0, 420.0).toDouble()
-        : (viewport.width * 0.52).clamp(200.0, 300.0).toDouble();
+    final qrSize = (viewport.height * 0.42).clamp(200.0, 320.0).toDouble();
 
-    final content = isWide
-        ? Row(
+    return Dialog(
+      backgroundColor: ZoraColors.surfaceRaised,
+      insetPadding: TvMetrics.safe,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.card),
+        side: const BorderSide(color: ZoraColors.borderSubtle),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 820),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(Space.s32),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(child: _buildQrPanel(theme, qrSize)),
-              SizedBox(width: Space.s32),
+              const SizedBox(width: Space.s32),
               Expanded(child: _buildDetails(theme)),
             ],
-          )
-        : Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildQrPanel(theme, qrSize),
-              const SizedBox(height: Space.s24),
-              _buildDetails(theme),
-            ],
-          );
-
-    return Dialog(
-      backgroundColor: ZoraColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.card),
-        side: const BorderSide(color: ZoraColors.borderStrong),
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: dialogWidth,
-          maxHeight: viewport.height * 0.92,
-        ),
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(isWide ? Space.s32 : Space.s24),
-          child: content,
+          ),
         ),
       ),
     );
@@ -185,7 +166,7 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
         padding: const EdgeInsets.all(Space.s32),
         child: Center(
           child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(ZoraColors.focus),
+            valueColor: const AlwaysStoppedAnimation<Color>(ZoraColors.text),
           ),
         ),
       );
@@ -219,24 +200,33 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         if (widget.mode == PhonePairingMode.remote) ...[
-          SegmentedButton<PhoneRemoteTransport>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(
-                value: PhoneRemoteTransport.wifiServer,
-                icon: Icon(Icons.wifi_rounded),
-                label: Text('TV Server'),
-              ),
-              ButtonSegment(
-                value: PhoneRemoteTransport.bluetooth,
-                icon: Icon(Icons.bluetooth_rounded),
-                label: Text('Bluetooth'),
-              ),
-            ],
-            selected: {_transport},
-            onSelectionChanged: (selection) {
-              unawaited(_selectTransport(selection.first));
-            },
+          TvRegion(
+            debugLabel: 'pairing-transport',
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: Space.s12,
+              runSpacing: Space.s8,
+              children: [
+                ZoraChip(
+                  label: 'TV Server',
+                  icon: Icons.wifi_rounded,
+                  selected: _transport == PhoneRemoteTransport.wifiServer,
+                  autofocus: _transport == PhoneRemoteTransport.wifiServer,
+                  onPressed: () => unawaited(
+                    _selectTransport(PhoneRemoteTransport.wifiServer),
+                  ),
+                ),
+                ZoraChip(
+                  label: 'Bluetooth',
+                  icon: Icons.bluetooth_rounded,
+                  selected: _transport == PhoneRemoteTransport.bluetooth,
+                  autofocus: _transport == PhoneRemoteTransport.bluetooth,
+                  onPressed: () => unawaited(
+                    _selectTransport(PhoneRemoteTransport.bluetooth),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: Space.s24),
         ],
@@ -244,9 +234,7 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
           widget.mode == PhonePairingMode.remote
               ? 'Phone remote'
               : 'Set up with your phone',
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
+          style: ZoraType.h2,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: Space.s12),
@@ -277,9 +265,10 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
           ),
         ),
         const SizedBox(height: Space.s24),
-        _PairingButton(
+        ZoraButton(
           label: 'Close',
           icon: Icons.close_rounded,
+          autofocus: widget.mode != PhonePairingMode.remote,
           onPressed: () => Navigator.of(context).pop(false),
         ),
       ],
@@ -296,37 +285,40 @@ class _PairingStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final phase = snapshot?.phase;
-    final (message, color) = switch (phase) {
-      PairingPhase.waitingForPhone => (
+    // Status reads from a glyph and words, never colour alone.
+    final (message, icon) = switch (phase) {
+      PairingPhase.waitingForPhone || PairingPhase.approvalPending => (
         'Waiting for your phone…',
-        ZoraColors.textSecondary,
-      ),
-      PairingPhase.approvalPending => (
-        'Waiting for your phone…',
-        ZoraColors.textSecondary,
+        Icons.hourglass_empty_rounded,
       ),
       PairingPhase.active => (
         'Connected. Continue on the TV.',
-        const Color(0xFF80E0B8),
+        Icons.check_circle_outline_rounded,
       ),
       PairingPhase.expired => (
         'Session expired. Scan a new QR code.',
-        const Color(0xFFFFB36E),
+        Icons.schedule_rounded,
       ),
-      PairingPhase.revoked => ('Session closed.', ZoraColors.textSecondary),
+      PairingPhase.revoked => ('Session closed.', Icons.link_off_rounded),
       PairingPhase.stopped ||
-      null => ('Session stopped.', ZoraColors.textSecondary),
+      null => ('Session stopped.', Icons.stop_circle_outlined),
     };
 
     return Column(
       children: [
-        Text(
-          message,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: color,
-            fontWeight: FontWeight.w700,
-          ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: TvMetrics.iconSizeSmall, color: ZoraColors.text),
+            const SizedBox(width: Space.s8),
+            Flexible(
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style: ZoraType.title,
+              ),
+            ),
+          ],
         ),
         if (snapshot?.verificationCode case final code?) ...[
           const SizedBox(height: Space.s8),
@@ -377,54 +369,6 @@ class _PairingFailureMessage extends StatelessWidget {
           context,
         ).textTheme.bodyLarge?.copyWith(color: ZoraColors.textSecondary),
       ),
-    );
-  }
-}
-
-class _PairingButton extends StatelessWidget {
-  const _PairingButton({
-    required this.label,
-    required this.icon,
-    required this.onPressed,
-  });
-
-  final String label;
-  final IconData icon;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return TvFocusable(
-      onPressed: onPressed,
-      builder: (_, state) {
-        return AnimatedContainer(
-          duration: ZoraMotion.state,
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.s24,
-            vertical: Space.s16,
-          ),
-          decoration: AppFocusDecoration.surface(
-            isFocused: state.isFocused,
-            isActive: state.isActive,
-            backgroundColor: ZoraColors.surfaceRaised,
-            activeBackgroundColor: ZoraColors.surfaceSubtle,
-            borderRadius: BorderRadius.circular(Radii.control),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 20, color: ZoraColors.text),
-              const SizedBox(width: Space.s12),
-              Text(
-                label,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelLarge?.copyWith(color: ZoraColors.text),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 }
