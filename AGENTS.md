@@ -15,11 +15,13 @@ feature notes, platform guidance, or release guidance are indexed in
 
 ## Source conventions
 
-- Keep app-wide models, errors, repository interfaces, config, network setup,
-  and services under `lib/src/core/`.
-- Keep feature UI, Cubits, and feature-specific data implementations under
-  `lib/src/features/<feature>/`.
-- Keep cross-feature tokens and widgets under `lib/src/shared/presentation/`.
+- Keep shared entities and repository contracts in `lib/src/core/domain/`, and
+  errors, config, network setup and services elsewhere under `lib/src/core/`.
+- Keep features in `lib/src/features/<feature>/` as `presentation/` (screens,
+  widgets, `view_models/`), `domain/` and `data/`. ViewModels are Cubits with
+  immutable state; keep business logic out of widgets.
+- Keep the ZORA design system in `lib/src/core/design_system/` and TV focus
+  infrastructure in `lib/src/core/tv/`.
 - Keep platform-specific adapters under `lib/src/platform/<capability>/`.
 - Mirror source domains under `test/`; use `test/integration/` for flows across
   app stages.
@@ -28,8 +30,14 @@ feature notes, platform guidance, or release guidance are indexed in
 
 ## Product invariants
 
-- Preserve TV remote and keyboard navigation, clear focus states, and pointer
-  support. Reuse the shared focus widgets and design tokens.
+- Every feature must work with a D-pad remote alone, with visible focus;
+  keep pointer support. Follow
+  [docs/architecture/tv-focus.md](docs/architecture/tv-focus.md) (regions,
+  initial focus, Back walks outward).
+- Build UI with ZORA tokens and components (dark only, grayscale, one TV
+  layout on a 960 × 540 dp canvas); no raw colours or sizes in features. See
+  [docs/design/DESIGN_SYSTEM.md](docs/design/DESIGN_SYSTEM.md) and the
+  `zora-studio` skill.
 - Keep library operations read-only. Authentication and media access stay
   behind repositories and Immich server APIs.
 - Keep profile metadata in `SharedPreferences` and secrets in platform secure

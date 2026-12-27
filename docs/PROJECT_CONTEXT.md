@@ -15,35 +15,40 @@ account.
 
 ## Runtime flow
 
-`AppFlowCubit` owns the top-level app stage:
+`AppFlowViewModel` owns the top-level app stage:
 
 ```text
 bootstrap -> saved-profile picker OR onboarding -> authenticated home
 ```
 
-`AppShell` renders the current stage. `MobileExperienceShell` wraps it on compact
-native Android/iOS viewports and adds a TV / Remote switch. TV-sized Android,
-tablets, web, and desktop keep the regular stage. The phone remote never
-replaces the TV onboarding or library routes.
+`AppShell` renders the current stage. Every screen uses one TV layout on a
+960 × 540 dp canvas that `TvCanvas` scales to the display. On compact native
+Android/iOS viewports `MobileExperienceShell` adds a TV / Remote switch: in
+landscape the phone shows the TV layout, in portrait it offers the remote. The
+phone remote never replaces the TV onboarding or library routes.
 
-The authenticated home is TV-first and composes feature surfaces for timeline,
-albums, people, favorites, memories, places, slideshow, viewer, and settings.
-Repositories mediate server access; Cubits own screen state and asynchronous
-loading. Saved profile metadata and saved secrets use separate storage paths.
+The authenticated home has a navigation rail (Timeline, Favorites, Albums,
+People, Places, Memories, Settings). Albums, people, places and memory years
+open a shared collection screen; photos open the fullscreen viewer and
+slideshow. Profile switching and sign-out live in Settings. Repositories
+mediate server access; ViewModels (Cubits) own immutable screen state and
+asynchronous loading. Saved profile metadata and saved secrets use separate
+storage paths. Design and focus rules: [design/DESIGN_SYSTEM.md](design/DESIGN_SYSTEM.md)
+and [architecture/tv-focus.md](architecture/tv-focus.md).
 
 ## Architecture boundaries
 
 - `lib/main.dart` configures app startup and image-cache limits.
 - `lib/app.dart` constructs theme, repositories, storage, and dependency
   injection.
-- `lib/src/app_shell.dart` maps `AppFlowState` to bootstrap, onboarding, profile
-  picker, or home.
-- `lib/src/core/` owns cross-feature models, errors, configuration, repositories,
-  HTTP setup, retry behavior, logging, and services.
-- `lib/src/features/<feature>/` owns feature UI, Cubits, and API-backed data
-  implementations.
-- `lib/src/shared/presentation/` owns tokens, responsive helpers, focus widgets,
-  and reusable visual components.
+- `lib/src/app/app_shell.dart` maps `AppFlowState` to bootstrap, onboarding,
+  profile picker, or home.
+- `lib/src/core/` owns cross-feature entities and repository contracts
+  (`domain/`), the ZORA design system (`design_system/`), TV focus
+  infrastructure (`tv/`), errors, configuration, HTTP setup, retry behavior,
+  logging, and services.
+- `lib/src/features/<feature>/` owns feature `presentation/` (screens,
+  widgets, ViewModels), `domain/` rules, and API-backed `data/`.
 - `lib/src/platform/<capability>/` owns web/native storage, auth, and media
   adapters.
 - `phone_companion/` is a static, no-build-step web page bundled and served by

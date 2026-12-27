@@ -5,12 +5,17 @@ description: Use when changing TV focus, keyboard or remote navigation, dialogs,
 
 # TV Navigation Changes
 
-1. Reuse `TvFocusable`, `FocusableSurface`, and the related widgets under
-   `lib/src/shared/presentation/widgets/`.
-2. Preserve arrows, Enter/Select, Back, and pointer activation where applicable.
-3. Make focused state obvious at TV viewing distance and use shared design
-   tokens instead of one-off colors, radii, or spacing.
-4. Keep focused items visible when scrolling; test that navigation can leave
-   each scrollable surface.
-5. For widget tests, use a deterministic TV viewport (typically 1280x720) and
-   device pixel ratio 1.0. Add remote-style navigation assertions.
+1. Read `docs/architecture/tv-focus.md`. Build controls from the ZORA
+   components in `lib/src/core/design_system/components/` or `TvFocusable`
+   from `lib/src/core/tv/`.
+2. Wrap each list, grid or button group in a `TvRegion`; mark the page's main
+   content `primary: true` and give the screen one clear initial focus.
+3. Preserve arrows, Select/Enter, Back and pointer activation. Back must walk
+   outward one level (route pop or `PopScope`), never exit early.
+4. Use ZORA focus states (controls invert, media get the ring) and tokens
+   instead of one-off colours, radii or spacing.
+5. Keep focused items visible when scrolling, and check that focus can leave
+   every scrollable surface.
+6. Test with `test/support/tv_harness.dart` (`pumpTv`, `press`,
+   `focusedLabel`) and give focus nodes `debugLabel`s. Check new screens on the
+   Google TV emulator; widget tests do not catch overscan or focus drift.

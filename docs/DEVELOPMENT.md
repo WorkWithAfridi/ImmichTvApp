@@ -34,8 +34,10 @@ registrants, or native configuration.
 ## Test patterns
 
 - Widget tests should set a deterministic viewport and device-pixel ratio.
-- Use a TV-class viewport such as `1280x720` for TV flows. Add phone and tablet
-  sizes when adaptive behavior changes.
+- For TV flows use `test/support/tv_harness.dart` (`pumpTv`: 1920 × 1080 at
+  DPR 2, the 960 × 540 dp canvas) and assert focus with `focusedLabel`. Add
+  phone portrait/landscape sizes when `MobileExperienceShell` behavior
+  changes.
 - Inject fake repositories/services; tests must not use a live Immich server.
 - Cover arrows, Enter/Select, Back, pointer, and focus visibility when changing
   TV navigation.

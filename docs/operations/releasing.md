@@ -41,7 +41,7 @@ of truth for exact CI behavior.
   each phone/TV transport intended for release.
 - [ ] Verify TV navigation, on-screen keyboard, playback, HLS fallback,
   slideshow, sign-out, and recovery on constrained networks.
-- [ ] Capture TV screenshots at 1280x720 for onboarding, profile picker,
+- [ ] Capture TV screenshots at 1920x1080 for onboarding, profile picker,
   timeline, browsing views, viewer, slideshow, settings, and offline state.
 - [ ] Capture a phone screenshot where the release listing requires one.
 - [ ] Confirm privacy policy and Play Store disclosure match actual permissions
