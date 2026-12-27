@@ -1,5 +1,5 @@
 import '../errors/app_exception.dart';
-import '../models/server_config.dart';
+import '../domain/entities/server_config.dart';
 
 class ServerUrlNormalizer {
   const ServerUrlNormalizer();

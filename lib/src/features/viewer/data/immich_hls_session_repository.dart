@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 
-import '../../../core/repositories/hls_session_repository.dart';
+import '../../../core/domain/repositories/hls_session_repository.dart';
 
 class ImmichHlsSessionRepository implements HlsSessionRepository {
   ImmichHlsSessionRepository({required Dio dio}) : _dio = dio;

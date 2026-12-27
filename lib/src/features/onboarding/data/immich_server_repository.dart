@@ -3,9 +3,9 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/config/demo_mode.dart';
 import '../../../core/errors/app_exception.dart';
-import '../../../core/models/server_config.dart';
-import '../../../core/models/server_validation_result.dart';
-import '../../../core/repositories/server_repository.dart';
+import '../../../core/domain/entities/server_config.dart';
+import '../../../core/domain/entities/server_validation_result.dart';
+import '../../../core/domain/repositories/server_repository.dart';
 import '../../../core/services/server_url_normalizer.dart';
 
 class ImmichServerRepository implements ServerRepository {

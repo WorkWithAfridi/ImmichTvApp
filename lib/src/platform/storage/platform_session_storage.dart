@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/models/authenticated_session.dart';
+import '../../core/domain/entities/authenticated_session.dart';
 import 'session_storage.dart';
 
 class PlatformSessionStorage implements SessionStorage {

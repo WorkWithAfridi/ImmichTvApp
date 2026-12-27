@@ -1,6 +1,6 @@
 import '../../../core/errors/app_exception.dart';
-import '../../../core/models/server_validation_result.dart';
-import '../../../core/repositories/server_repository.dart';
+import '../../../core/domain/entities/server_validation_result.dart';
+import '../../../core/domain/repositories/server_repository.dart';
 import '../../../core/services/server_url_normalizer.dart';
 
 class MockServerRepository implements ServerRepository {

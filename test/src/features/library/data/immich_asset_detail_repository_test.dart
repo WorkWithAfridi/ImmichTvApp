@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:immichtv/src/core/models/authenticated_session.dart';
-import 'package:immichtv/src/core/models/server_capabilities.dart';
-import 'package:immichtv/src/core/models/server_config.dart';
-import 'package:immichtv/src/core/models/user_profile.dart';
+import 'package:immichtv/src/core/domain/entities/authenticated_session.dart';
+import 'package:immichtv/src/core/domain/entities/server_capabilities.dart';
+import 'package:immichtv/src/core/domain/entities/server_config.dart';
+import 'package:immichtv/src/core/domain/entities/user_profile.dart';
 import 'package:immichtv/src/features/library/data/immich_asset_detail_repository.dart';
 
 void main() {

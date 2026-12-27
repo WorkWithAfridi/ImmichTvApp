@@ -1,7 +1,7 @@
 import 'package:dio/browser.dart';
 import 'package:dio/dio.dart';
 
-import '../../core/models/server_config.dart';
+import '../../core/domain/entities/server_config.dart';
 import '../../core/network/immich_dio_factory.dart';
 
 final Map<String, bool> _originSessionReadiness = <String, bool>{};

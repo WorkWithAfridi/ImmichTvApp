@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:immichtv/src/core/models/server_config.dart';
+import 'package:immichtv/src/core/domain/entities/server_config.dart';
 import 'package:immichtv/src/core/services/server_url_normalizer.dart';
 
 void main() {

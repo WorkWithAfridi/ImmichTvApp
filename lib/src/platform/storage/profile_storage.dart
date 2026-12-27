@@ -1,5 +1,5 @@
-import '../../core/models/saved_profile.dart';
-import '../../core/models/saved_profile_secret.dart';
+import '../../core/domain/entities/saved_profile.dart';
+import '../../core/domain/entities/saved_profile_secret.dart';
 
 abstract class ProfileStorage {
   Future<List<SavedProfile>> readProfiles();

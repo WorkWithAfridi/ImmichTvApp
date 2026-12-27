@@ -1,6 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/repositories/playback_preferences.dart';
+import '../../core/domain/repositories/playback_preferences.dart';
 
 class PlatformPlaybackPreferences implements PlaybackPreferences {
   PlatformPlaybackPreferences();

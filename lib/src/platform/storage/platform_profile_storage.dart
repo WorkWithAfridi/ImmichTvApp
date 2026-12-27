@@ -1,5 +1,5 @@
-import '../../core/models/saved_profile.dart';
-import '../../core/models/saved_profile_secret.dart';
+import '../../core/domain/entities/saved_profile.dart';
+import '../../core/domain/entities/saved_profile_secret.dart';
 import 'profile_storage.dart';
 import 'platform_profile_storage_io.dart'
     if (dart.library.js_interop) 'platform_profile_storage_web.dart' as impl;

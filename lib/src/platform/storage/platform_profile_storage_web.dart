@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/models/saved_profile.dart';
-import '../../core/models/saved_profile_secret.dart';
+import '../../core/domain/entities/saved_profile.dart';
+import '../../core/domain/entities/saved_profile_secret.dart';
 import 'profile_storage.dart';
 
 ProfileStorage createPlatformProfileStorage() => _WebProfileStorage();

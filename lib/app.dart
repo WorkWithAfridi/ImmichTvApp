@@ -4,20 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'src/app_shell.dart';
+import 'src/app/app_shell.dart';
 import 'src/core/config/app_environment.dart';
 import 'src/core/network/immich_dio_factory.dart';
 import 'src/core/performance/rebuild_metrics.dart';
-import 'src/core/repositories/asset_detail_repository.dart';
-import 'src/core/repositories/asset_image_repository.dart';
-import 'src/core/repositories/auth_repository.dart';
-import 'src/core/repositories/hls_session_repository.dart';
-import 'src/core/repositories/media_repository.dart';
-import 'src/core/repositories/playback_preferences.dart';
-import 'src/core/repositories/server_repository.dart';
+import 'src/core/domain/repositories/asset_detail_repository.dart';
+import 'src/core/domain/repositories/asset_image_repository.dart';
+import 'src/core/domain/repositories/auth_repository.dart';
+import 'src/core/domain/repositories/hls_session_repository.dart';
+import 'src/core/domain/repositories/media_repository.dart';
+import 'src/core/domain/repositories/playback_preferences.dart';
+import 'src/core/domain/repositories/server_repository.dart';
 import 'src/core/services/server_url_normalizer.dart';
-import 'src/features/app_flow/cubit/app_flow_cubit.dart';
-import 'src/features/app_flow/cubit/app_flow_state.dart';
+import 'src/features/app_flow/presentation/view_models/app_flow_view_model.dart';
+import 'src/features/app_flow/presentation/view_models/app_flow_state.dart';
 import 'src/features/auth/data/immich_auth_repository.dart';
 import 'src/features/library/data/immich_asset_detail_repository.dart';
 import 'src/features/library/data/immich_asset_image_repository.dart';
@@ -29,15 +29,15 @@ import 'src/features/mock/data/mock_media_repository.dart';
 import 'src/features/mock/data/mock_server_repository.dart';
 import 'src/features/onboarding/data/immich_server_capabilities_repository.dart';
 import 'src/features/onboarding/data/immich_server_repository.dart';
-import 'src/features/remote_pairing/pairing_service.dart';
-import 'src/features/remote_pairing/pairing_service_factory.dart';
-import 'src/features/remote_pairing/remote_command_controller.dart';
-import 'src/features/remote_pairing/tv_remote_actions.dart';
+import 'src/features/remote_pairing/domain/pairing_service.dart';
+import 'src/features/remote_pairing/data/pairing_service_factory.dart';
+import 'src/features/remote_pairing/presentation/remote_command_controller.dart';
+import 'src/features/remote_pairing/presentation/tv_remote_actions.dart';
 import 'src/platform/storage/platform_playback_preferences.dart';
 import 'src/platform/storage/platform_profile_storage.dart';
-import 'src/shared/presentation/app_colors.dart';
-import 'src/shared/presentation/widgets/performance_overlay.dart';
-import 'src/shared/presentation/app_radii.dart';
+import 'src/core/design_system/foundations/app_colors.dart';
+import 'src/core/design_system/components/performance_overlay.dart';
+import 'src/core/design_system/foundations/app_radii.dart';
 
 void runImmichTvApp() {
   runApp(ImmichTvApp());
@@ -410,8 +410,8 @@ class _AdaptiveViewportGateState extends State<_AdaptiveViewportGate>
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => AppFlowCubit(widget.authRepository)..initialize(),
-      child: BlocListener<AppFlowCubit, AppFlowState>(
+      create: (_) => AppFlowViewModel(widget.authRepository)..initialize(),
+      child: BlocListener<AppFlowViewModel, AppFlowState>(
         listener: (context, state) {
           _remoteController.setSurface(
             switch (state.stage) {

@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
-import '../../core/models/immich_auth_method.dart';
+import '../../core/domain/entities/immich_auth_method.dart';
 import '../../core/network/immich_dio_factory.dart';
 import '../../core/network/immich_headers.dart';
 import 'browser_blob_url.dart';

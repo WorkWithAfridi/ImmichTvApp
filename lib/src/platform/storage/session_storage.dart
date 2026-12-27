@@ -1,4 +1,4 @@
-import '../../core/models/authenticated_session.dart';
+import '../../core/domain/entities/authenticated_session.dart';
 
 abstract class SessionStorage {
   Future<void> saveSession(AuthenticatedSession session);

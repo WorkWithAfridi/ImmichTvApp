@@ -1,6 +1,6 @@
-import '../../../core/models/asset_detail.dart';
-import '../../../core/models/authenticated_session.dart';
-import '../../../core/repositories/asset_detail_repository.dart';
+import '../../../core/domain/entities/asset_detail.dart';
+import '../../../core/domain/entities/authenticated_session.dart';
+import '../../../core/domain/repositories/asset_detail_repository.dart';
 
 class MockAssetDetailRepository implements AssetDetailRepository {
   const MockAssetDetailRepository();

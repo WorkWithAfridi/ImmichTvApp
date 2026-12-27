@@ -1,4 +1,4 @@
-import '../../core/models/server_config.dart';
+import '../../core/domain/entities/server_config.dart';
 
 Future<void> primeBrowserImmichSession({
   required ServerConfig serverConfig,

@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/config/demo_mode.dart';
-import '../../../core/models/asset_detail.dart';
-import '../../../core/models/authenticated_session.dart';
-import '../../../core/models/server_capabilities.dart';
+import '../../../core/domain/entities/asset_detail.dart';
+import '../../../core/domain/entities/authenticated_session.dart';
+import '../../../core/domain/entities/server_capabilities.dart';
 import '../../../core/network/immich_headers.dart';
-import '../../../core/repositories/asset_detail_repository.dart';
+import '../../../core/domain/repositories/asset_detail_repository.dart';
 import '../../mock/data/mock_asset_detail_repository.dart';
 
 class ImmichAssetDetailRepository implements AssetDetailRepository {
