@@ -329,7 +329,8 @@ class _OnScreenKeyboardState extends State<OnScreenKeyboard> {
     final onPrimary = theme.colorScheme.onPrimary;
 
     return _ResolvedKeyboardPalette(
-      background: ZoraColors.canvas,
+      // Sits on whatever surface hosts it: a dialog, a page, a panel.
+      background: ZoraColors.transparent,
       key: ZoraColors.surface,
       specialKey: ZoraColors.surfaceSubtle,
       activeKey: primary,
@@ -693,10 +694,6 @@ class _KeyboardKeyButton extends StatelessWidget {
     final foregroundColor = spec.isActive
         ? palette.activeText
         : (isSpecial ? palette.mutedText : palette.text);
-    final focusedBackgroundColor = Color.alphaBlend(
-      palette.activeKey.withValues(alpha: spec.isActive ? 0.2 : 0.12),
-      backgroundColor,
-    );
 
     VoidCallback? onTap;
     switch (spec.kind) {
@@ -720,7 +717,6 @@ class _KeyboardKeyButton extends StatelessWidget {
         child: _RepeatableKeySurface(
           borderRadius: borderRadius,
           backgroundColor: backgroundColor,
-          focusedBackgroundColor: focusedBackgroundColor,
           foregroundColor: foregroundColor,
           onTap: onTap,
           focusNode: focusNode,
@@ -775,7 +771,6 @@ class _RepeatableKeySurface extends StatefulWidget {
     required this.child,
     required this.borderRadius,
     required this.backgroundColor,
-    required this.focusedBackgroundColor,
     required this.foregroundColor,
     required this.onTap,
     this.focusNode,
@@ -786,7 +781,6 @@ class _RepeatableKeySurface extends StatefulWidget {
   final Widget child;
   final double borderRadius;
   final Color backgroundColor;
-  final Color focusedBackgroundColor;
   final Color foregroundColor;
   final VoidCallback? onTap;
   final FocusNode? focusNode;
@@ -837,27 +831,14 @@ class _RepeatableKeySurfaceState extends State<_RepeatableKeySurface> {
         onPressed: widget.onTap,
         builder: (context, focusState) {
           final isFocused = focusState.isFocused;
+          // ZORA control focus: the key inverts to a white fill and its label
+          // or icon is tinted to the dark ink.
           return AnimatedContainer(
-            duration: const Duration(milliseconds: 140),
+            duration: const Duration(milliseconds: 120),
             curve: Curves.easeOutCubic,
             decoration: BoxDecoration(
-              color: isFocused
-                  ? widget.focusedBackgroundColor
-                  : widget.backgroundColor,
+              color: isFocused ? ZoraColors.primary : widget.backgroundColor,
               borderRadius: BorderRadius.circular(widget.borderRadius),
-              border: Border.all(
-                color: isFocused ? ZoraColors.focus : ZoraColors.transparent,
-                width: isFocused ? 2 : 0,
-              ),
-              boxShadow: isFocused
-                  ? [
-                      BoxShadow(
-                        color: ZoraColors.focusHalo,
-                        blurRadius: 18,
-                        spreadRadius: 1,
-                      ),
-                    ]
-                  : const [],
             ),
             child: Material(
               color: ZoraColors.transparent,
@@ -867,7 +848,17 @@ class _RepeatableKeySurfaceState extends State<_RepeatableKeySurface> {
                 borderRadius: BorderRadius.circular(widget.borderRadius),
                 splashColor: widget.foregroundColor.withValues(alpha: 0.08),
                 highlightColor: widget.foregroundColor.withValues(alpha: 0.06),
-                child: Center(child: widget.child),
+                child: Center(
+                  child: isFocused
+                      ? ColorFiltered(
+                          colorFilter: const ColorFilter.mode(
+                            ZoraColors.onPrimary,
+                            BlendMode.srcIn,
+                          ),
+                          child: widget.child,
+                        )
+                      : widget.child,
+                ),
               ),
             ),
           );
