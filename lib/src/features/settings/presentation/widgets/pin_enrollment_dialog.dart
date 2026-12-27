@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/design_system/components/on_screen_keyboard/on_screen_keyboard.dart';
 import '../../../../core/design_system/components/zora_buttons.dart';
 import '../../../../core/design_system/components/zora_dialog.dart';
-import '../../../../core/design_system/foundations/zora_colors.dart';
+import '../../../../core/design_system/components/zora_pin_slots.dart';
 import '../../../../core/design_system/foundations/zora_layout.dart';
-import '../../../../core/design_system/foundations/zora_typography.dart';
 
 /// Asks for a new 4-digit profile PIN on the TV number pad. [onSave] returns
 /// whether the PIN was stored; the dialog closes with `true` once it was.
@@ -89,28 +88,11 @@ class _PinEnrollmentDialogState extends State<PinEnrollmentDialog> {
                 ValueListenableBuilder<TextEditingValue>(
                   valueListenable: _controller,
                   builder: (context, value, _) =>
-                      _PinSlots(filled: value.text.length),
+                      ZoraPinSlots(filled: value.text.length),
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: Space.s12),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.error_outline_rounded,
-                        size: TvMetrics.iconSizeSmall,
-                        color: ZoraColors.negativeText,
-                      ),
-                      const SizedBox(width: Space.s8),
-                      Flexible(
-                        child: Text(
-                          _error!,
-                          style: ZoraType.secondary.copyWith(
-                            color: ZoraColors.negativeText,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  ZoraInlineError(_error!),
                 ],
               ],
             ),
@@ -147,43 +129,6 @@ class _PinEnrollmentDialogState extends State<PinEnrollmentDialog> {
           onPressed: _saving ? null : _save,
         ),
       ],
-    );
-  }
-}
-
-class _PinSlots extends StatelessWidget {
-  const _PinSlots({required this.filled});
-
-  final int filled;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: '$filled of ${PinEnrollmentDialog.length} digits entered',
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < PinEnrollmentDialog.length; i++)
-            Container(
-              width: 44,
-              height: 52,
-              margin: const EdgeInsets.symmetric(horizontal: Space.s4),
-              decoration: BoxDecoration(
-                color: ZoraColors.surfaceSubtle,
-                borderRadius: BorderRadius.circular(Radii.compact),
-                border: Border.all(
-                  color: i == filled
-                      ? ZoraColors.borderStrong
-                      : ZoraColors.borderSubtle,
-                ),
-              ),
-              alignment: Alignment.center,
-              child: i < filled
-                  ? const Icon(Icons.circle, size: 12, color: ZoraColors.text)
-                  : null,
-            ),
-        ],
-      ),
     );
   }
 }

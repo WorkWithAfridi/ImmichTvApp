@@ -1,17 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/domain/entities/saved_profile.dart';
 import '../../../../core/domain/repositories/auth_repository.dart';
-import '../../../../core/design_system/foundations/app_scale.dart';
 import '../../../../core/design_system/components/on_screen_keyboard/on_screen_keyboard.dart';
-import 'profile_avatar_color.dart';
+import '../../../../core/design_system/components/zora_buttons.dart';
+import '../../../../core/design_system/components/zora_pin_slots.dart';
 import '../../../../core/design_system/foundations/zora_colors.dart';
 import '../../../../core/design_system/foundations/zora_layout.dart';
+import '../../../../core/design_system/foundations/zora_typography.dart';
+import 'profile_tile.dart';
 
 class PinUnlockScreen extends StatefulWidget {
   const PinUnlockScreen({super.key, required this.profile});
@@ -24,7 +25,6 @@ class PinUnlockScreen extends StatefulWidget {
 
 class _PinUnlockScreenState extends State<PinUnlockScreen> {
   final TextEditingController _pinController = TextEditingController();
-  final FocusNode _pinFieldFocusNode = FocusNode(debugLabel: 'pin.field');
   final FocusNode _pinKeyboardFocusNode = FocusNode(debugLabel: 'pin.keyboard');
   bool _isSubmitting = false;
   String? _errorMessage;
@@ -35,7 +35,7 @@ class _PinUnlockScreenState extends State<PinUnlockScreen> {
     _pinController.addListener(_handlePinTextChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        _pinFieldFocusNode.requestFocus();
+        _pinKeyboardFocusNode.requestFocus();
       }
     });
   }
@@ -44,136 +44,97 @@ class _PinUnlockScreenState extends State<PinUnlockScreen> {
   void dispose() {
     _pinController.removeListener(_handlePinTextChanged);
     _pinController.dispose();
-    _pinFieldFocusNode.dispose();
     _pinKeyboardFocusNode.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scale = AppScale.of(context);
-    final fieldSpacing = scale.space(14, min: 10, max: 18);
-    final profileColor = profileAvatarColor(widget.profile);
-
     return Scaffold(
       backgroundColor: ZoraColors.canvas,
-      body: ColoredBox(
-        color: ZoraColors.canvas,
-        child: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    CircleAvatar(
-                      radius: 40,
-                      backgroundColor: profileColor,
-                      foregroundColor: ZoraColors.text,
-                      child: Text(
-                        widget.profile.initials,
-                        style:
-                            (theme.textTheme.headlineSmall ??
-                                    theme.textTheme.titleLarge)
-                                ?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    const SizedBox(height: Space.s24),
-                    Text(
-                      widget.profile.name,
-                      textAlign: TextAlign.center,
-                      style:
-                          (theme.textTheme.headlineMedium ??
-                                  theme.textTheme.headlineSmall)
-                              ?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                fontSize: scale.text(24, min: 19, max: 24),
-                              ),
-                    ),
-                    const SizedBox(height: Space.s12),
-                    Text(
-                      'Enter your 4-digit PIN',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: ZoraColors.textSecondary,
-                        fontSize: scale.text(13, min: 11, max: 14),
-                        height: 1.45,
-                      ),
-                    ),
-                    SizedBox(height: fieldSpacing),
-                    Focus(
-                      onKeyEvent: (_, event) {
-                        if (event is KeyDownEvent &&
-                            event.logicalKey == LogicalKeyboardKey.arrowDown) {
-                          _pinKeyboardFocusNode.requestFocus();
-                          return KeyEventResult.handled;
-                        }
-                        return KeyEventResult.ignored;
-                      },
-                      child: TextField(
-                        controller: _pinController,
-                        focusNode: _pinFieldFocusNode,
-                        enabled: !_isSubmitting,
-                        readOnly: true,
-                        showCursor: true,
-                        textAlign: TextAlign.center,
-                        obscureText: true,
-                        obscuringCharacter: '*',
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(4),
-                        ],
-                        style:
-                            (theme.textTheme.titleMedium ??
-                                    theme.textTheme.bodyLarge)
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: scale.text(22, min: 18, max: 26),
-                                  letterSpacing: 6,
-                                ),
-                        decoration: const InputDecoration(
-                          labelText: 'PIN',
-                          hintText: '0000',
-                          counterText: '',
+      body: Padding(
+        padding: TvMetrics.safe,
+        child: Stack(
+          children: [
+            Align(
+              alignment: Alignment.topLeft,
+              child: ZoraIconButton(
+                icon: Icons.arrow_back_rounded,
+                label: 'Back',
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+            ),
+            Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 320,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ProfileAvatar(
+                          initials: widget.profile.initials,
+                          size: 88,
                         ),
-                      ),
+                        const SizedBox(height: Space.s16),
+                        Text(
+                          widget.profile.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: ZoraType.h2,
+                        ),
+                        const SizedBox(height: Space.s4),
+                        Text(
+                          'Enter your 4-digit PIN',
+                          style: ZoraType.bodyLarge.copyWith(
+                            color: ZoraColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: Space.s24),
+                        ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: _pinController,
+                          builder: (context, value, _) =>
+                              ZoraPinSlots(filled: value.text.length),
+                        ),
+                        SizedBox(
+                          height: 40,
+                          child: Center(
+                            child: _isSubmitting
+                                ? const SizedBox.square(
+                                    dimension: TvMetrics.iconSizeSmall,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : _errorMessage != null
+                                ? ZoraInlineError(_errorMessage!)
+                                : null,
+                          ),
+                        ),
+                      ],
                     ),
-                    SizedBox(height: fieldSpacing),
-                    OnScreenKeyboard(
+                  ),
+                  const SizedBox(width: Space.s48),
+                  SizedBox(
+                    width: 280,
+                    child: OnScreenKeyboard(
                       controller: _pinController,
-                      focusNode: _pinFieldFocusNode,
                       firstKeyFocusNode: _pinKeyboardFocusNode,
                       type: OnScreenKeyboardType.numeric,
                       enabled: !_isSubmitting,
                       allowDecimal: false,
                       showDecimalButton: false,
                       showDoneButton: false,
+                      includeSafeAreaBottomPadding: false,
                       maxLength: 4,
-                      onMaxLengthReached: _isSubmitting ? null : _submit,
-                      doneLabel: 'Unlock',
                       onChanged: (_) => _handleDigitChanged(),
-                      onDone: _isSubmitting ? null : _submit,
                     ),
-                    if (_errorMessage != null) ...[
-                      const SizedBox(height: Space.s24),
-                      Text(
-                        _errorMessage!,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: ZoraColors.negativeText,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -224,7 +185,10 @@ class _PinUnlockScreenState extends State<PinUnlockScreen> {
             ? error.message
             : 'We could not unlock that profile right now.';
       });
-      _pinFieldFocusNode.requestFocus();
+      // The keys were disabled while checking; focus them once re-enabled.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _pinKeyboardFocusNode.requestFocus();
+      });
     }
   }
 }

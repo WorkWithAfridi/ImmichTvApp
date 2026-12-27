@@ -37,8 +37,10 @@ class AppFlowViewModel extends Cubit<AppFlowState> {
     emit(AppFlowState.onboarding(profiles: state.profiles));
   }
 
-  void showProfilePicker() {
-    emit(AppFlowState.profilePicker(state.profiles));
+  /// Reloads the saved profiles first: a PIN turned on or off since sign-in
+  /// must decide whether the picker asks for it.
+  Future<void> showProfilePicker() async {
+    emit(AppFlowState.profilePicker(await _loadProfilesOrFallback()));
   }
 
   Future<void> refreshProfiles() async {
