@@ -97,7 +97,11 @@ void main() {
             'id': 'city-asset',
             'type': 'IMAGE',
             'fileCreatedAt': '2025-06-01T12:00:00.000Z',
-            'exifInfo': {'city': 'Lisbon', 'state': 'Lisbon', 'country': 'Portugal'},
+            'exifInfo': {
+              'city': 'Lisbon',
+              'state': 'Lisbon',
+              'country': 'Portugal',
+            },
           },
         ]),
       ],
@@ -113,13 +117,19 @@ void main() {
     expect(places, hasLength(1));
     expect(places.single.city, 'Lisbon');
     expect(places.single.country, 'Portugal');
-    expect(adapter.requests.single.uri.toString(),
-        'https://photos.example.com/api/search/cities');
+    expect(
+      adapter.requests.single.uri.toString(),
+      'https://photos.example.com/api/search/cities',
+    );
   });
 
   test('place assets are searched by city with the map gate applied', () async {
     final adapter = _RecordingHttpClientAdapter(
-      responses: [_jsonResponse({'assets': {'items': [], 'count': 0}})],
+      responses: [
+        _jsonResponse({
+          'assets': {'items': [], 'count': 0},
+        }),
+      ],
     );
     final repository = ImmichMediaRepository(
       dio: Dio()..httpClientAdapter = adapter,
@@ -217,7 +227,9 @@ void main() {
         ]),
       ],
     );
-    final repository = ImmichMediaRepository(dio: Dio()..httpClientAdapter = adapter);
+    final repository = ImmichMediaRepository(
+      dio: Dio()..httpClientAdapter = adapter,
+    );
 
     final memories = await repository.fetchMemories(_session());
 

@@ -107,7 +107,9 @@ class FocusRemoteActionHandler implements RemoteActionHandler {
     final context = _context;
     if (context == null) return false;
     final navigator = Navigator.maybeOf(context);
-    if (navigator == null || !navigator.canPop()) return false;
+    if (navigator == null) return false;
+    // maybePop, not pop: screens such as Home handle Back with PopScope
+    // (content -> rail -> Timeline -> exit), exactly as for the TV remote.
     unawaited(navigator.maybePop());
     return true;
   }
@@ -125,7 +127,8 @@ class FocusRemoteActionHandler implements RemoteActionHandler {
     if (allowed <= 0) return false;
     final insertion = text.length > allowed ? text.substring(0, allowed) : text;
     controller.value = TextEditingValue(
-      text: '${value.text.substring(0, start)}$insertion${value.text.substring(end)}',
+      text:
+          '${value.text.substring(0, start)}$insertion${value.text.substring(end)}',
       selection: TextSelection.collapsed(offset: start + insertion.length),
     );
     return true;

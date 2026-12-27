@@ -8,7 +8,8 @@ import 'app_flow_state.dart';
 class AppFlowViewModel extends Cubit<AppFlowState> {
   static const _minimumBootstrapDuration = Duration(milliseconds: 1500);
 
-  AppFlowViewModel(this._authRepository) : super(const AppFlowState.bootstrap());
+  AppFlowViewModel(this._authRepository)
+    : super(const AppFlowState.bootstrap());
 
   final AuthRepository _authRepository;
 

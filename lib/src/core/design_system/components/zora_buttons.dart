@@ -160,7 +160,10 @@ class ZoraIconButton extends StatelessWidget {
               Icon(icon, size: TvMetrics.iconSize, color: colors.ink),
               if (expanded) ...[
                 const SizedBox(width: Space.s8),
-                Text(label, style: ZoraType.control.copyWith(color: colors.ink)),
+                Text(
+                  label,
+                  style: ZoraType.control.copyWith(color: colors.ink),
+                ),
               ],
             ],
           ),
@@ -216,16 +219,22 @@ class ZoraChip extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: Space.s16),
             child: Row(
               mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (glyph != null) ...[
                   Icon(glyph, size: 18, color: colors.ink),
                   const SizedBox(width: Space.s8),
                 ],
-                Text(
-                  label,
-                  style: ZoraType.control.copyWith(
-                    color: colors.ink,
-                    fontFeatures: ZoraType.figures,
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.fade,
+                    style: ZoraType.control.copyWith(
+                      color: colors.ink,
+                      fontFeatures: ZoraType.figures,
+                    ),
                   ),
                 ),
               ],

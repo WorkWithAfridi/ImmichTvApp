@@ -23,12 +23,35 @@ void main() {
       ),
     );
 
-    expect(find.text('Onboarding'), findsOneWidget);
+    // Portrait cannot fit the TV layout, so it offers the remote instead.
+    expect(find.text('Onboarding'), findsNothing);
+    expect(find.text('Turn your phone sideways'), findsOneWidget);
     await tester.tap(find.text('Remote'));
     await tester.pumpAndSettle();
 
     expect(find.text('Connect to your TV'), findsOneWidget);
     expect(find.text('Scan TV QR code'), findsOneWidget);
+  });
+
+  testWidgets('phone shows the TV layout in landscape', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.view.physicalSize = const Size(844, 390);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      tester.view.reset();
+    });
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MobileExperienceShell(
+          tvExperience: Scaffold(body: Text('Onboarding')),
+        ),
+      ),
+    );
+
+    expect(find.text('Onboarding'), findsOneWidget);
+    expect(find.text('Remote'), findsOneWidget);
   });
 
   testWidgets('phone toggle is not shown on TV sized Android layouts', (

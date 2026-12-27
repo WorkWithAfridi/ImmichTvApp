@@ -93,33 +93,39 @@ void main() {
     },
   );
 
-  test('updateFavoritesSortOrder refetches favorites with requested order', () async {
-    final repository = _FakeMediaRepository();
-    final cubit = LibraryViewModel(repository, _session());
-    addTearDown(cubit.close);
+  test(
+    'updateFavoritesSortOrder refetches favorites with requested order',
+    () async {
+      final repository = _FakeMediaRepository();
+      final cubit = LibraryViewModel(repository, _session());
+      addTearDown(cubit.close);
 
-    await cubit.loadInitial();
-    await cubit.updateFavoritesSortOrder(AssetSortOrder.oldestFirst);
+      await cubit.loadInitial();
+      await cubit.updateFavoritesSortOrder(AssetSortOrder.oldestFirst);
 
-    expect(cubit.state.favoritesSortOrder, AssetSortOrder.oldestFirst);
-    expect(repository.lastFavoritesSortOrder, AssetSortOrder.oldestFirst);
-  });
+      expect(cubit.state.favoritesSortOrder, AssetSortOrder.oldestFirst);
+      expect(repository.lastFavoritesSortOrder, AssetSortOrder.oldestFirst);
+    },
+  );
 
-  test('fetchMoreForSlideshow appends and returns the next timeline page',
-      () async {
-    final cubit = LibraryViewModel(_FakeMediaRepository(), _session());
-    addTearDown(cubit.close);
+  test(
+    'fetchMoreForSlideshow appends and returns the next timeline page',
+    () async {
+      final cubit = LibraryViewModel(_FakeMediaRepository(), _session());
+      addTearDown(cubit.close);
 
-    await cubit.loadInitial();
-    final page = await cubit.fetchMoreForSlideshow();
+      await cubit.loadInitial();
+      final page = await cubit.fetchMoreForSlideshow();
 
-    expect(page.items.map((asset) => asset.id), ['asset-3']);
-    expect(page.hasMore, isFalse);
-    expect(
-      cubit.state.timeline.map((asset) => asset.id),
-      ['asset-1', 'asset-2', 'asset-3'],
-    );
-  });
+      expect(page.items.map((asset) => asset.id), ['asset-3']);
+      expect(page.hasMore, isFalse);
+      expect(cubit.state.timeline.map((asset) => asset.id), [
+        'asset-1',
+        'asset-2',
+        'asset-3',
+      ]);
+    },
+  );
 
   test('successful load records when the library was last refreshed', () async {
     final cubit = LibraryViewModel(_FakeMediaRepository(), _session());
@@ -131,41 +137,45 @@ void main() {
     expect(cubit.state.isOffline, isFalse);
   });
 
-  test('connectivity failure during initial load marks the library offline',
-      () async {
-    final repository = _FakeMediaRepository()
-      ..throwConnectivityOnTimelineRefresh = true;
-    final cubit = LibraryViewModel(repository, _session());
-    addTearDown(cubit.close);
+  test(
+    'connectivity failure during initial load marks the library offline',
+    () async {
+      final repository = _FakeMediaRepository()
+        ..throwConnectivityOnTimelineRefresh = true;
+      final cubit = LibraryViewModel(repository, _session());
+      addTearDown(cubit.close);
 
-    await cubit.loadInitial();
+      await cubit.loadInitial();
 
-    expect(cubit.state.status, LibraryLoadStatus.failure);
-    expect(cubit.state.isOffline, isTrue);
-  });
+      expect(cubit.state.status, LibraryLoadStatus.failure);
+      expect(cubit.state.isOffline, isTrue);
+    },
+  );
 
-  test('background refresh failure keeps cached items and shows offline state',
-      () async {
-    final repository = _FakeMediaRepository();
-    final cubit = LibraryViewModel(repository, _session());
-    addTearDown(cubit.close);
+  test(
+    'background refresh failure keeps cached items and shows offline state',
+    () async {
+      final repository = _FakeMediaRepository();
+      final cubit = LibraryViewModel(repository, _session());
+      addTearDown(cubit.close);
 
-    await cubit.loadInitial();
-    final cachedTimeline = cubit.state.timeline;
-    repository.throwConnectivityOnTimelineRefresh = true;
+      await cubit.loadInitial();
+      final cachedTimeline = cubit.state.timeline;
+      repository.throwConnectivityOnTimelineRefresh = true;
 
-    await cubit.refreshContent();
+      await cubit.refreshContent();
 
-    expect(cubit.state.status, LibraryLoadStatus.success);
-    expect(cubit.state.timeline, cachedTimeline);
-    expect(cubit.state.isOffline, isTrue);
+      expect(cubit.state.status, LibraryLoadStatus.success);
+      expect(cubit.state.timeline, cachedTimeline);
+      expect(cubit.state.isOffline, isTrue);
 
-    repository.throwConnectivityOnTimelineRefresh = false;
-    await cubit.retry();
+      repository.throwConnectivityOnTimelineRefresh = false;
+      await cubit.retry();
 
-    expect(cubit.state.isOffline, isFalse);
-    expect(cubit.state.lastUpdatedAt, isNotNull);
-  });
+      expect(cubit.state.isOffline, isFalse);
+      expect(cubit.state.lastUpdatedAt, isNotNull);
+    },
+  );
 }
 
 class _FakeMediaRepository implements MediaRepository {
@@ -210,8 +220,9 @@ class _FakeMediaRepository implements MediaRepository {
   }
 
   @override
-  Future<List<MemorySummary>> fetchMemories(AuthenticatedSession session) async =>
-      const <MemorySummary>[];
+  Future<List<MemorySummary>> fetchMemories(
+    AuthenticatedSession session,
+  ) async => const <MemorySummary>[];
 
   @override
   Future<List<PersonSummary>> fetchPeople(AuthenticatedSession session) async {

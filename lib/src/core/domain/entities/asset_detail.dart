@@ -24,7 +24,8 @@ class AssetDetail extends Equatable {
     final exif = asset['exifInfo'];
     final exifMap = exif is Map ? Map<String, dynamic>.from(exif) : null;
     final takenAt = DateTime.tryParse(
-      (exifMap?['dateTimeOriginal'] ?? asset['fileCreatedAt'])?.toString() ?? '',
+      (exifMap?['dateTimeOriginal'] ?? asset['fileCreatedAt'])?.toString() ??
+          '',
     );
 
     String field(String key) {
@@ -70,7 +71,8 @@ class AssetDetail extends Equatable {
     return parts.join(', ');
   }
 
-  String get camera => [make, model].where((part) => part.isNotEmpty).join(' ').trim();
+  String get camera =>
+      [make, model].where((part) => part.isNotEmpty).join(' ').trim();
 
   @override
   List<Object?> get props => [

@@ -44,21 +44,27 @@ void main() {
       preferHls: true,
     );
 
-    expect(urls.first, 'https://photos.example.com/api/assets/id/video/stream/main.m3u8');
+    expect(
+      urls.first,
+      'https://photos.example.com/api/assets/id/video/stream/main.m3u8',
+    );
     expect(urls, hasLength(3));
   });
 
   test('HLS is not prioritized without an explicit opt-in', () {
-    final urls = resolvePlayableVideoUrls(
-      [
-        'https://photos.example.com/api/assets/id/video/playback',
-        'https://photos.example.com/api/assets/id/video/stream/main.m3u8',
-      ],
-      hdrEnabled: false,
-    );
+    final urls = resolvePlayableVideoUrls([
+      'https://photos.example.com/api/assets/id/video/playback',
+      'https://photos.example.com/api/assets/id/video/stream/main.m3u8',
+    ], hdrEnabled: false);
 
-    expect(urls.first, 'https://photos.example.com/api/assets/id/video/playback');
-    expect(urls.last, 'https://photos.example.com/api/assets/id/video/stream/main.m3u8');
+    expect(
+      urls.first,
+      'https://photos.example.com/api/assets/id/video/playback',
+    );
+    expect(
+      urls.last,
+      'https://photos.example.com/api/assets/id/video/stream/main.m3u8',
+    );
   });
 
   test('only uses the SurfaceView-backed Android player for HDR', () {

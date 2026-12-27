@@ -9,10 +9,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         home: Center(
-          child: ImmichLogo(
-            size: 160,
-            duration: Duration(milliseconds: 200),
-          ),
+          child: ImmichLogo(size: 160, duration: Duration(milliseconds: 200)),
         ),
       ),
     );

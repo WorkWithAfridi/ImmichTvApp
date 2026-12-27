@@ -71,8 +71,9 @@ class _FakeMediaRepository implements MediaRepository {
   }
 
   @override
-  Future<List<MemorySummary>> fetchMemories(AuthenticatedSession session) async =>
-      const <MemorySummary>[];
+  Future<List<MemorySummary>> fetchMemories(
+    AuthenticatedSession session,
+  ) async => const <MemorySummary>[];
 
   @override
   Future<List<PersonSummary>> fetchPeople(AuthenticatedSession session) async =>

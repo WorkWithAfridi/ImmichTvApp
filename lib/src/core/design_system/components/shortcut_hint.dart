@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../foundations/zora_colors.dart';
 import '../foundations/zora_layout.dart';
 
-
 class ShortcutHint extends StatelessWidget {
   const ShortcutHint({
     super.key,

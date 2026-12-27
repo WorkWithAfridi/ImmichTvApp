@@ -102,7 +102,9 @@ class ImmichMediaRepository implements MediaRepository {
   }
 
   @override
-  Future<List<MemorySummary>> fetchMemories(AuthenticatedSession session) async {
+  Future<List<MemorySummary>> fetchMemories(
+    AuthenticatedSession session,
+  ) async {
     if (DemoMode.matchesServerUrl(session.serverConfig.serverUrl)) {
       return _mockMediaRepository.fetchMemories(session);
     }
@@ -663,12 +665,13 @@ class ImmichMediaRepository implements MediaRepository {
       displayUrls: _buildDisplayUrls(session, id, type),
       type: type,
       createdAt: createdAt ?? DateTime.fromMillisecondsSinceEpoch(0),
-      hlsUrl: _playbackPreferences.hlsEnabled &&
+      hlsUrl:
+          _playbackPreferences.hlsEnabled &&
               session.capabilities.supports(ServerFeature.hlsVideo) &&
               type.toUpperCase().contains('VIDEO')
           ? session.serverConfig
-              .apiEndpoint('assets/$id/video/stream/main.m3u8')
-              .toString()
+                .apiEndpoint('assets/$id/video/stream/main.m3u8')
+                .toString()
           : null,
       city: _locationField(item, 'city'),
       state: _locationField(item, 'state'),

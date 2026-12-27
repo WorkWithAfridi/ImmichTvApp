@@ -195,46 +195,49 @@ void main() {
     );
   });
 
-  test('sign-in attaches discovered server capabilities to the session', () async {
-    final capabilities = ServerCapabilities.fromProbe(
-      version: const {'major': 3, 'minor': 3, 'patch': 0},
-    );
-    final repository = ImmichAuthRepository(
-      dio: Dio()
-        ..httpClientAdapter = _RecordingHttpClientAdapter(
-          responses: {
-            'GET https://photos.example.com/api/users/me':
-                ResponseBody.fromString(
-                  jsonEncode({
-                    'id': 'api-user',
-                    'email': 'apikey@example.com',
-                    'name': 'API Living Room',
-                  }),
-                  200,
-                  headers: {
-                    Headers.contentTypeHeader: ['application/json'],
-                  },
-                ),
-          },
+  test(
+    'sign-in attaches discovered server capabilities to the session',
+    () async {
+      final capabilities = ServerCapabilities.fromProbe(
+        version: const {'major': 3, 'minor': 3, 'patch': 0},
+      );
+      final repository = ImmichAuthRepository(
+        dio: Dio()
+          ..httpClientAdapter = _RecordingHttpClientAdapter(
+            responses: {
+              'GET https://photos.example.com/api/users/me':
+                  ResponseBody.fromString(
+                    jsonEncode({
+                      'id': 'api-user',
+                      'email': 'apikey@example.com',
+                      'name': 'API Living Room',
+                    }),
+                    200,
+                    headers: {
+                      Headers.contentTypeHeader: ['application/json'],
+                    },
+                  ),
+            },
+          ),
+        profileStorage: _InMemoryProfileStorage(
+          profiles: const [],
+          secrets: const {},
         ),
-      profileStorage: _InMemoryProfileStorage(
-        profiles: const [],
-        secrets: const {},
-      ),
-      capabilitiesRepository: _FakeCapabilitiesRepository(capabilities),
-    );
+        capabilitiesRepository: _FakeCapabilitiesRepository(capabilities),
+      );
 
-    final session = await repository.signInWithApiKey(
-      serverConfig: ServerConfig(
-        rawInput: 'https://photos.example.com',
-        serverUrl: Uri.parse('https://photos.example.com'),
-        apiUrl: Uri.parse('https://photos.example.com/api'),
-      ),
-      apiKey: 'key',
-    );
+      final session = await repository.signInWithApiKey(
+        serverConfig: ServerConfig(
+          rawInput: 'https://photos.example.com',
+          serverUrl: Uri.parse('https://photos.example.com'),
+          apiUrl: Uri.parse('https://photos.example.com/api'),
+        ),
+        apiKey: 'key',
+      );
 
-    expect(session.capabilities, capabilities);
-  });
+      expect(session.capabilities, capabilities);
+    },
+  );
 
   test(
     'saved API key profiles re-authenticate through users/me only',

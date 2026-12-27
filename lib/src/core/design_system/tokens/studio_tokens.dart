@@ -5,7 +5,39 @@ import 'package:flutter/painting.dart';
 
 /// Semantic colour roles for one theme.
 class StudioColorRoles {
-  const StudioColorRoles({required this.canvas, required this.surface, required this.surfaceRaised, required this.surfaceSubtle, required this.surfaceStrong, required this.text, required this.textSecondary, required this.textMuted, required this.textDisabled, required this.borderSubtle, required this.borderStrong, required this.primary, required this.primaryHover, required this.onPrimary, required this.focus, required this.selection, required this.scrim, required this.onMedia, required this.skeleton, required this.positiveFill, required this.positiveText, required this.positiveSoft, required this.negativeFill, required this.negativeText, required this.negativeSoft, required this.warningFill, required this.warningText, required this.warningSoft, required this.infoFill, required this.infoText, required this.infoSoft});
+  const StudioColorRoles({
+    required this.canvas,
+    required this.surface,
+    required this.surfaceRaised,
+    required this.surfaceSubtle,
+    required this.surfaceStrong,
+    required this.text,
+    required this.textSecondary,
+    required this.textMuted,
+    required this.textDisabled,
+    required this.borderSubtle,
+    required this.borderStrong,
+    required this.primary,
+    required this.primaryHover,
+    required this.onPrimary,
+    required this.focus,
+    required this.selection,
+    required this.scrim,
+    required this.onMedia,
+    required this.skeleton,
+    required this.positiveFill,
+    required this.positiveText,
+    required this.positiveSoft,
+    required this.negativeFill,
+    required this.negativeText,
+    required this.negativeSoft,
+    required this.warningFill,
+    required this.warningText,
+    required this.warningSoft,
+    required this.infoFill,
+    required this.infoText,
+    required this.infoSoft,
+  });
   final Color canvas;
   final Color surface;
   final Color surfaceRaised;
@@ -111,19 +143,40 @@ abstract final class StudioPalette {
 abstract final class StudioFonts {
   static const display = 'Manrope';
   static const body = 'Inter';
-  static const fallback = <String>['Noto Sans', 'Noto Sans Bengali', 'system-ui', 'Segoe UI', 'Roboto'];
+  static const fallback = <String>[
+    'Noto Sans',
+    'Noto Sans Bengali',
+    'system-ui',
+    'Segoe UI',
+    'Roboto',
+  ];
 }
 
 /// Size / line height in logical pixels.
 abstract final class StudioType {
-  static const display = (size: 48.0, height: 1.1667, weight: 700, display: true);
+  static const display = (
+    size: 48.0,
+    height: 1.1667,
+    weight: 700,
+    display: true,
+  );
   static const h1 = (size: 36.0, height: 1.2222, weight: 700, display: true);
   static const h2 = (size: 28.0, height: 1.2857, weight: 700, display: true);
   static const h3 = (size: 22.0, height: 1.3636, weight: 700, display: true);
   static const title = (size: 18.0, height: 1.4444, weight: 700, display: true);
   static const body = (size: 16.0, height: 1.5000, weight: 400, display: false);
-  static const secondary = (size: 14.0, height: 1.4286, weight: 400, display: false);
-  static const label = (size: 12.0, height: 1.3333, weight: 600, display: false);
+  static const secondary = (
+    size: 14.0,
+    height: 1.4286,
+    weight: 400,
+    display: false,
+  );
+  static const label = (
+    size: 12.0,
+    height: 1.3333,
+    weight: 600,
+    display: false,
+  );
 }
 
 abstract final class Space {

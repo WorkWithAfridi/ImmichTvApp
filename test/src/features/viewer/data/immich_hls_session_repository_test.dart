@@ -94,10 +94,7 @@ class _RecordingAdapter implements HttpClientAdapter {
       throw DioException(
         requestOptions: options,
         type: DioExceptionType.badResponse,
-        response: Response<int>(
-          requestOptions: options,
-          statusCode: 500,
-        ),
+        response: Response<int>(requestOptions: options, statusCode: 500),
       );
     }
     return ResponseBody.fromString(playlist, 200);

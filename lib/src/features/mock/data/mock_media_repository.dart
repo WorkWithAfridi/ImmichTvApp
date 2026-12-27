@@ -39,7 +39,9 @@ class MockMediaRepository implements MediaRepository {
   }
 
   @override
-  Future<List<MemorySummary>> fetchMemories(AuthenticatedSession session) async {
+  Future<List<MemorySummary>> fetchMemories(
+    AuthenticatedSession session,
+  ) async {
     await Future<void>.delayed(const Duration(milliseconds: 280));
     return _memories;
   }
@@ -61,8 +63,7 @@ class MockMediaRepository implements MediaRepository {
     await Future<void>.delayed(const Duration(milliseconds: 280));
     final assets = _timeline
         .where(
-          (asset) =>
-              asset.city == place.city && asset.country == place.country,
+          (asset) => asset.city == place.city && asset.country == place.country,
         )
         .toList(growable: false);
     return _pageAssets(

@@ -51,10 +51,9 @@ class AuthenticatedSession extends Equatable {
       authMethod: ImmichAuthMethod.fromStorageValue(
         json['authMethod'] as String?,
       ),
-      capabilities:
-          rawCapabilities is Map<String, dynamic>
-              ? ServerCapabilities.fromJson(rawCapabilities)
-              : const ServerCapabilities(),
+      capabilities: rawCapabilities is Map<String, dynamic>
+          ? ServerCapabilities.fromJson(rawCapabilities)
+          : const ServerCapabilities(),
     );
   }
 

@@ -22,7 +22,9 @@ class NoopMediaRepository implements MediaRepository {
   }
 
   @override
-  Future<List<MemorySummary>> fetchMemories(AuthenticatedSession session) async {
+  Future<List<MemorySummary>> fetchMemories(
+    AuthenticatedSession session,
+  ) async {
     await Future<void>.delayed(const Duration(milliseconds: 220));
     return const [];
   }

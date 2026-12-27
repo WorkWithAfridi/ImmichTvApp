@@ -49,7 +49,11 @@ class ServerCapabilities extends Equatable {
     ocrEnabled: true,
     clipEnabled: true,
     duplicateDetectionEnabled: true,
-    videoMimeTypes: <String>['video/mp4', 'video/quicktime', 'video/x-matroska'],
+    videoMimeTypes: <String>[
+      'video/mp4',
+      'video/quicktime',
+      'video/x-matroska',
+    ],
   );
 
   factory ServerCapabilities.fromProbe({
@@ -108,25 +112,20 @@ class ServerCapabilities extends Equatable {
     final detectedMajor = major;
 
     return switch (feature) {
-      ServerFeature.memories =>
-        detectedMajor == null || detectedMajor >= 2,
+      ServerFeature.memories => detectedMajor == null || detectedMajor >= 2,
       ServerFeature.hlsVideo => _atLeast(3, 0),
-      ServerFeature.map =>
-        detectedMajor != null && (mapEnabled ?? false),
+      ServerFeature.map => detectedMajor != null && (mapEnabled ?? false),
       ServerFeature.people => facialRecognitionEnabled ?? true,
       ServerFeature.ocr =>
-        (detectedMajor == null || detectedMajor >= 2) &&
-        (ocrEnabled ?? false),
+        (detectedMajor == null || detectedMajor >= 2) && (ocrEnabled ?? false),
       ServerFeature.smartSearch =>
-        (detectedMajor == null || detectedMajor >= 2) &&
-        (clipEnabled ?? true),
-      ServerFeature.randomAssets =>
-        detectedMajor == null || detectedMajor >= 2,
+        (detectedMajor == null || detectedMajor >= 2) && (clipEnabled ?? true),
+      ServerFeature.randomAssets => detectedMajor == null || detectedMajor >= 2,
       ServerFeature.calendarHeatmap => _atLeast(3, 0),
       ServerFeature.stacks => detectedMajor == null || detectedMajor >= 2,
       ServerFeature.duplicates =>
         (detectedMajor == null || detectedMajor >= 2) &&
-        (duplicateDetectionEnabled ?? true),
+            (duplicateDetectionEnabled ?? true),
       ServerFeature.tags => detectedMajor == null || detectedMajor >= 2,
       ServerFeature.sharedPeople => _atLeast(3, 3),
     };

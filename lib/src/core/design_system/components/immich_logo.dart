@@ -61,7 +61,8 @@ class _ImmichLogoState extends State<ImmichLogo>
                 curve: Curves.easeOutBack,
               ).transform(((value - start) / (1 - start)).clamp(0, 1));
             });
-            final rotation = -0.35 + 0.35 * Curves.easeOutCubic.transform(value);
+            final rotation =
+                -0.35 + 0.35 * Curves.easeOutCubic.transform(value);
             final centerScale = const Interval(
               0.42,
               0.78,
@@ -142,11 +143,7 @@ class ImmichFlowerPainter extends CustomPainter {
       final centerPaint = Paint()
         ..color = ZoraColors.text
         ..style = PaintingStyle.fill;
-      canvas.drawCircle(
-        center,
-        size.width * 0.105 * centerScale,
-        centerPaint,
-      );
+      canvas.drawCircle(center, size.width * 0.105 * centerScale, centerPaint);
     }
   }
 

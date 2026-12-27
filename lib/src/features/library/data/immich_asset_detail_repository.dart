@@ -39,11 +39,7 @@ class ImmichAssetDetailRepository implements AssetDetailRepository {
           ? await _fetchOcr(session, assetId, headers)
           : const <String>[];
 
-      return AssetDetail.fromJson(
-        asset,
-        metadata: metadata,
-        ocrTexts: ocr,
-      );
+      return AssetDetail.fromJson(asset, metadata: metadata, ocrTexts: ocr);
     } catch (_) {
       return null;
     }
@@ -56,9 +52,7 @@ class ImmichAssetDetailRepository implements AssetDetailRepository {
   ) async {
     try {
       final response = await _dio.get<dynamic>(
-        session.serverConfig
-            .apiEndpoint('assets/$assetId/metadata')
-            .toString(),
+        session.serverConfig.apiEndpoint('assets/$assetId/metadata').toString(),
         options: Options(headers: headers),
       );
       final data = response.data;

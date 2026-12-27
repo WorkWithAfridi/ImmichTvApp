@@ -9,13 +9,10 @@ void main() {
   group('fromProbe', () {
     test('reads version, media types, and user config flags', () {
       final capabilities = ServerCapabilities.fromProbe(
-        version: const {
-          'major': 3,
-          'minor': 2,
-          'patch': 1,
-          'featureLevel': 7,
+        version: const {'major': 3, 'minor': 2, 'patch': 1, 'featureLevel': 7},
+        mediaTypes: const {
+          'video': ['video/mp4', 'video/quicktime'],
         },
-        mediaTypes: const {'video': ['video/mp4', 'video/quicktime']},
         userConfig: const {
           'map': {'enabled': true},
           'machineLearning': {
@@ -57,18 +54,21 @@ void main() {
   });
 
   group('supports', () {
-    test('unknown servers keep the current feature set but gate newer APIs', () {
-      final capabilities = ServerCapabilities.unknown();
+    test(
+      'unknown servers keep the current feature set but gate newer APIs',
+      () {
+        final capabilities = ServerCapabilities.unknown();
 
-      expect(capabilities.isKnown, isFalse);
-      expect(capabilities.supports(ServerFeature.people), isTrue);
-      expect(capabilities.supports(ServerFeature.memories), isTrue);
-      expect(capabilities.supports(ServerFeature.tags), isTrue);
-      expect(capabilities.supports(ServerFeature.map), isFalse);
-      expect(capabilities.supports(ServerFeature.hlsVideo), isFalse);
-      expect(capabilities.supports(ServerFeature.calendarHeatmap), isFalse);
-      expect(capabilities.supports(ServerFeature.sharedPeople), isFalse);
-    });
+        expect(capabilities.isKnown, isFalse);
+        expect(capabilities.supports(ServerFeature.people), isTrue);
+        expect(capabilities.supports(ServerFeature.memories), isTrue);
+        expect(capabilities.supports(ServerFeature.tags), isTrue);
+        expect(capabilities.supports(ServerFeature.map), isFalse);
+        expect(capabilities.supports(ServerFeature.hlsVideo), isFalse);
+        expect(capabilities.supports(ServerFeature.calendarHeatmap), isFalse);
+        expect(capabilities.supports(ServerFeature.sharedPeople), isFalse);
+      },
+    );
 
     test('gates HLS and calendar APIs on v3 and shared people on v3.3', () {
       const v3_0 = ServerCapabilities(major: 3, minor: 0, patch: 0);
@@ -93,7 +93,9 @@ void main() {
   test('survives a JSON round trip', () {
     final original = ServerCapabilities.fromProbe(
       version: const {'major': 3, 'minor': 3, 'patch': 0},
-      mediaTypes: const {'video': ['video/mp4']},
+      mediaTypes: const {
+        'video': ['video/mp4'],
+      },
       userConfig: const {
         'map': {'enabled': true},
       },
@@ -110,7 +112,11 @@ void main() {
         apiUrl: Uri.parse('https://photos.example.com/api'),
       ),
       accessToken: 'token',
-      user: const UserProfile(id: 'id', email: 'user@example.com', name: 'User'),
+      user: const UserProfile(
+        id: 'id',
+        email: 'user@example.com',
+        name: 'User',
+      ),
       authMethod: ImmichAuthMethod.apiKey,
     );
 

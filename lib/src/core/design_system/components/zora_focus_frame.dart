@@ -55,10 +55,7 @@ class ZoraFocusFrame extends StatelessWidget {
                       width: TvMetrics.focusRing,
                     ),
                     boxShadow: const [
-                      BoxShadow(
-                        color: ZoraColors.focusHalo,
-                        blurRadius: 12,
-                      ),
+                      BoxShadow(color: ZoraColors.focusHalo, blurRadius: 12),
                     ],
                   ),
                 ),

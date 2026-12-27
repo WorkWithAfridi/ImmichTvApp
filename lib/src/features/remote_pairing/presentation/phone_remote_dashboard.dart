@@ -165,7 +165,9 @@ class _ConnectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isConnected ? ZoraColors.positiveText : ZoraColors.warningText;
+    final color = isConnected
+        ? ZoraColors.positiveText
+        : ZoraColors.warningText;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: Space.s16,

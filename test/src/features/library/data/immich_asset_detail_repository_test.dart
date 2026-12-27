@@ -35,12 +35,13 @@ void main() {
       },
     );
 
-    final detail = await ImmichAssetDetailRepository(
-      dio: Dio()..httpClientAdapter = adapter,
-    ).fetchDetail(
-      _session(const ServerCapabilities(major: 3, ocrEnabled: true)),
-      'asset-1',
-    );
+    final detail =
+        await ImmichAssetDetailRepository(
+          dio: Dio()..httpClientAdapter = adapter,
+        ).fetchDetail(
+          _session(const ServerCapabilities(major: 3, ocrEnabled: true)),
+          'asset-1',
+        );
 
     expect(detail, isNotNull);
     expect(detail!.description, 'A sunset');
@@ -69,10 +70,7 @@ void main() {
       'asset-1',
     );
 
-    expect(
-      adapter.requests.any((url) => url.endsWith('/ocr')),
-      isFalse,
-    );
+    expect(adapter.requests.any((url) => url.endsWith('/ocr')), isFalse);
   });
 }
 
@@ -114,7 +112,9 @@ class _Adapter implements HttpClientAdapter {
     return ResponseBody.fromString(
       jsonEncode(body),
       200,
-      headers: {Headers.contentTypeHeader: ['application/json']},
+      headers: {
+        Headers.contentTypeHeader: ['application/json'],
+      },
     );
   }
 

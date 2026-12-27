@@ -48,9 +48,9 @@ class _ImmichPerformanceOverlayState extends State<ImmichPerformanceOverlay> {
     final cache = PaintingBinding.instance.imageCache;
     final entries = _counts.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    final summary = entries.take(_expanded ? 12 : 4).map(
-      (entry) => '${entry.key}: ${entry.value}',
-    );
+    final summary = entries
+        .take(_expanded ? 12 : 4)
+        .map((entry) => '${entry.key}: ${entry.value}');
 
     return Stack(
       children: [

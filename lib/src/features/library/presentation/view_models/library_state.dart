@@ -22,7 +22,7 @@ enum LibraryLoadStatus { idle, loading, success, failure }
 class LibraryState extends Equatable {
   const LibraryState({
     this.selectedTab = LibraryTab.timeline,
-    this.selectedTimelineYear = 0,
+    this.selectedTimelineYear = allTimelineYears,
     this.favoritesSortOrder = AssetSortOrder.newestFirst,
     this.status = LibraryLoadStatus.idle,
     this.timeline = const [],
@@ -45,8 +45,17 @@ class LibraryState extends Equatable {
     this.lastUpdatedAt,
   });
 
+  /// [selectedTimelineYear] value that shows every year.
+  static const allTimelineYears = 0;
+
   final LibraryTab selectedTab;
+
+  /// A calendar year, or [allTimelineYears].
   final int selectedTimelineYear;
+
+  /// The year to request from the server; null means every year.
+  int? get timelineYearFilter =>
+      selectedTimelineYear == allTimelineYears ? null : selectedTimelineYear;
   final AssetSortOrder favoritesSortOrder;
   final LibraryLoadStatus status;
   final List<AssetSummary> timeline;

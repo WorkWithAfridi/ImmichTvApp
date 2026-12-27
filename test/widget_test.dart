@@ -48,12 +48,10 @@ void main() {
     expect(find.text('Use phone'), findsOneWidget);
   });
 
-  testWidgets('phone setup button is reachable with the remote on the server step', (
+  testWidgets('phone setup is reachable with the remote before the form', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1280, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     await tester.pumpWidget(
       ImmichTvApp(
@@ -64,20 +62,23 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
+
+    expect(find.text('Use phone'), findsOneWidget);
+    String? focused() => FocusManager.instance.primaryFocus?.debugLabel;
+    for (final key in [
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.arrowDown,
+    ]) {
+      if (focused()?.contains('inputMethod.phone') ?? false) break;
+      await tester.sendKeyEvent(key);
+      await _pumpFrames(tester, 3);
+    }
+    expect(focused(), contains('inputMethod.phone'));
+
     await _advancePastInputSelection(tester);
-
-    expect(find.text('Set up with your phone'), findsOneWidget);
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('serverField'),
-    );
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('form.phoneSetup'),
-    );
+    expect(focused(), contains('serverField'));
   });
 
   testWidgets('shows the saved profile picker when profiles exist', (
@@ -107,9 +108,7 @@ void main() {
   testWidgets('walks through validation and sign-in into home shell', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     await tester.pumpWidget(
       ImmichTvApp(
@@ -148,15 +147,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Timeline'), findsWidgets);
+    await _openSection(tester, 'settings');
     expect(find.textContaining('family@example.com'), findsOneWidget);
   });
 
   testWidgets('supports keyboard-style submit flow on onboarding', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     await tester.pumpWidget(
       ImmichTvApp(
@@ -190,13 +188,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Timeline'), findsWidgets);
+    await _openSection(tester, 'settings');
     expect(find.textContaining('keyboard@example.com'), findsOneWidget);
   });
 
   testWidgets('supports API key onboarding flow', (tester) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     await tester.pumpWidget(
       ImmichTvApp(
@@ -226,6 +223,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Timeline'), findsWidgets);
+    await _openSection(tester, 'settings');
     expect(find.textContaining('apikey@example.com'), findsOneWidget);
   });
 
@@ -797,149 +795,52 @@ void main() {
     },
   );
 
-  testWidgets('supports remote-style navigation in the sidebar', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
+  testWidgets('opens an album from the rail with the remote', (tester) async {
+    _useTvView(tester);
     await _pumpSignedInApp(tester, mediaRepository: FakeMediaRepository());
 
-    await tester.tap(find.byTooltip('Show menu'));
-    await tester.pumpAndSettle();
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    await _openSection(tester, 'albums');
+    expect(find.text('Summer Trip'), findsOneWidget);
+    expect(find.text('42 photos'), findsOneWidget);
 
+    // The first album card has focus; Select opens the collection.
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await _pumpFrames(tester);
     expect(find.text('Summer Trip'), findsWidgets);
-    expect(find.text('42 assets'), findsOneWidget);
+    expect(_findAssetThumbnail('asset-1'), findsOneWidget);
   });
 
   testWidgets('switches between library sections and shows empty states', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
+    _useTvView(tester);
     await _pumpSignedInApp(tester, mediaRepository: FakeMediaRepository());
-
     expect(_findAssetThumbnail('asset-1'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Show menu'));
-    await tester.pumpAndSettle();
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    expect(find.text('Summer Trip'), findsWidgets);
-    expect(find.text('42 assets'), findsOneWidget);
-    expect(_findAssetThumbnail('asset-1'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Show menu'));
-    await tester.pumpAndSettle();
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    await _openSection(tester, 'favorites');
     expect(_findAssetThumbnail('favorite-1'), findsOneWidget);
+
+    await _openSection(tester, 'memories');
+    expect(find.text('No memories yet'), findsOneWidget);
   });
 
-  testWidgets('switches to the people tab and shows person assets', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
+  testWidgets('opens a person and shows their assets', (tester) async {
+    _useTvView(tester);
     await _pumpSignedInApp(tester, mediaRepository: FakeMediaRepository());
 
-    await tester.tap(find.byTooltip('Show menu'));
-    await tester.pumpAndSettle();
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    await _openSection(tester, 'people');
+    expect(find.text('Avery'), findsOneWidget);
 
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await _pumpFrames(tester);
     expect(find.text('Avery'), findsWidgets);
-    expect(find.text('3 assets'), findsWidgets);
     expect(_findAssetThumbnail('person-asset-1'), findsOneWidget);
   });
 
-  testWidgets('shows memories and opens them in the fullscreen viewer', (
+  testWidgets('groups memories by year and opens them in the viewer', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
-    final memory = MemorySummary(
-      id: 'memory-1',
-      title: '2023',
-      subtitle: '3 years ago',
-      memoryAt: DateTime.utc(2023, 11, 19),
-      assets: [
-        AssetSummary(
-          id: 'memory-asset-1',
-          thumbnailUrls: [
-            'https://photos.example.com/api/assets/memory-asset-1/thumbnail?size=preview',
-          ],
-          displayUrls: [
-            'https://photos.example.com/api/assets/memory-asset-1/original',
-          ],
-          type: 'IMAGE',
-          createdAt: DateTime.utc(2023, 11, 19),
-        ),
-      ],
-    );
-
-    await _pumpSignedInApp(
-      tester,
-      mediaRepository: FakeMediaRepository(memories: [memory]),
-    );
-
-    await tester.tap(find.byTooltip('Show menu'));
-    await tester.pumpAndSettle();
-    await tester.pumpAndSettle();
-    for (var index = 0; index < 4; index++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pumpAndSettle();
-    }
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(find.text('2023'), findsWidgets);
-    expect(find.text('November 19, 2023'), findsWidgets);
-    expect(find.textContaining('1 memory'), findsOneWidget);
-    expect(_findAssetThumbnail('memory-asset-1'), findsOneWidget);
-
-    final thumbnailFinder = _findAssetThumbnail('memory-asset-1').first;
-    await tester.ensureVisible(thumbnailFinder);
-    await tester.tap(thumbnailFinder, warnIfMissed: false);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byIcon(Icons.close_rounded), findsWidgets);
-  });
-
-  testWidgets('groups memories from the same year into one folder', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     MemorySummary buildMemory(String id, DateTime date) {
       return MemorySummary(
@@ -973,28 +874,23 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byTooltip('Show menu'));
-    await tester.pumpAndSettle();
-    await tester.pumpAndSettle();
-    for (var index = 0; index < 4; index++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pumpAndSettle();
-    }
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await _openSection(tester, 'memories');
+    // One card for the year, not one per memory.
+    expect(find.text('2023'), findsOneWidget);
+    expect(find.text('1 year'), findsOneWidget);
 
-    // One rail folder plus one grid heading, not one folder per memory.
-    expect(find.text('2023'), findsNWidgets(2));
-    expect(find.textContaining('2 memories'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await _pumpFrames(tester);
     expect(_findAssetThumbnail('memory-a-asset'), findsOneWidget);
     expect(_findAssetThumbnail('memory-b-asset'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await _pumpFrames(tester);
+    expect(find.byIcon(Icons.close_rounded), findsWidgets);
   });
 
-  testWidgets('shows places grouped by city with a photo grid', (tester) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+  testWidgets('shows places by city and opens a place', (tester) async {
+    _useTvView(tester);
 
     final preview = AssetSummary(
       id: 'place-asset-1',
@@ -1022,50 +918,33 @@ void main() {
       mediaRepository: FakeMediaRepository(places: [place]),
     );
 
-    await tester.tap(find.byTooltip('Show menu'));
-    await tester.pumpAndSettle();
-    await tester.pumpAndSettle();
-    for (var index = 0; index < 5; index++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pumpAndSettle();
-    }
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await _openSection(tester, 'places');
+    expect(find.text('Lisbon'), findsOneWidget);
+    expect(find.text('Portugal'), findsOneWidget);
 
-    expect(find.text('Lisbon'), findsWidgets);
-    expect(find.text('Portugal'), findsWidgets);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await _pumpFrames(tester);
     expect(_findAssetThumbnail('place-asset-1'), findsWidgets);
   });
 
-  testWidgets('loads the next timeline page as the grid scrolls', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
+  testWidgets('loads the next timeline page', (tester) async {
+    _useTvView(tester);
     await _pumpSignedInApp(
       tester,
       mediaRepository: FakeMediaRepository(paginatedTimeline: true),
     );
+    await _pumpFrames(tester);
 
+    // The first page is shorter than the screen, so the grid asks for the
+    // next page without waiting for a scroll.
     expect(_findAssetThumbnail('asset-1'), findsOneWidget);
-    expect(_findAssetThumbnail('asset-3'), findsNothing);
-
-    await tester.drag(find.byType(GridView).first, const Offset(0, -1200));
-    await tester.pump();
-    await tester.pumpAndSettle();
-
     expect(_findAssetThumbnail('asset-3'), findsOneWidget);
   });
 
   testWidgets('opens the fullscreen asset viewer and navigates forward', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     await _pumpSignedInApp(tester, mediaRepository: FakeMediaRepository());
 
@@ -1091,9 +970,7 @@ void main() {
   testWidgets('shows a video scrubber action instead of slideshow for videos', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     await _pumpSignedInApp(
       tester,
@@ -1127,9 +1004,7 @@ void main() {
   });
 
   testWidgets('starts a slideshow with playback controls', (tester) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     await _pumpSignedInApp(tester, mediaRepository: FakeMediaRepository());
 
@@ -1151,9 +1026,7 @@ void main() {
   });
 
   testWidgets('slideshow setup is navigable with arrow keys', (tester) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     await _pumpSignedInApp(tester, mediaRepository: FakeMediaRepository());
 
@@ -1304,6 +1177,35 @@ Future<void> _pumpSignedInApp(
   await tester.pumpAndSettle();
 }
 
+void _useTvView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1920, 1080);
+  tester.view.devicePixelRatio = 2.0;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> _pumpFrames(WidgetTester tester, [int count = 8]) async {
+  for (var i = 0; i < count; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// Moves focus to a rail destination and selects it, the way a remote does.
+Future<void> _openSection(WidgetTester tester, String tab) async {
+  final node = FocusManager.instance.rootScope.descendants.firstWhere(
+    (node) => node.debugLabel == 'rail-$tab',
+  );
+  // Entering the rail lands on the open destination; walk down from there.
+  node.requestFocus();
+  await _pumpFrames(tester, 3);
+  for (var i = 0; i < 8 && !node.hasPrimaryFocus; i++) {
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await _pumpFrames(tester, 3);
+  }
+  expect(node.hasPrimaryFocus, isTrue, reason: 'rail-$tab not reachable');
+  await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+  await _pumpFrames(tester);
+}
+
 Finder _findAssetThumbnail(String assetId) {
   return find.byWidgetPredicate((widget) {
     return widget is AuthenticatedAssetImage &&
@@ -1425,8 +1327,9 @@ class FakeMediaRepository implements MediaRepository {
       [const AlbumSummary(id: 'album-1', name: 'Summer Trip', assetCount: 42)];
 
   @override
-  Future<List<MemorySummary>> fetchMemories(AuthenticatedSession session) async =>
-      memories;
+  Future<List<MemorySummary>> fetchMemories(
+    AuthenticatedSession session,
+  ) async => memories;
 
   @override
   Future<List<PersonSummary>> fetchPeople(AuthenticatedSession session) async =>

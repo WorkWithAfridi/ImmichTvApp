@@ -29,6 +29,9 @@ import '../domain/video_playback_policy.dart';
 import '../domain/wallpaper_clock_policy.dart';
 import '../../../core/design_system/foundations/zora_colors.dart';
 import '../../../core/design_system/foundations/zora_layout.dart';
+import '../../../core/design_system/foundations/zora_typography.dart';
+import '../../../core/design_system/components/zora_focus_frame.dart';
+import '../../../core/design_system/components/zora_buttons.dart';
 
 part 'asset_viewer_config_dialog.part.dart';
 part 'asset_viewer_controls.part.dart';
@@ -227,7 +230,10 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
   @override
   void initState() {
     super.initState();
-    final initialIndex = context.read<AssetViewerViewModel>().state.currentIndex;
+    final initialIndex = context
+        .read<AssetViewerViewModel>()
+        .state
+        .currentIndex;
     _pageController = PageController(initialPage: initialIndex);
     _viewerFocusNode = FocusNode(debugLabel: 'viewer-surface');
     _slideshowButtonFocusNode = FocusNode(debugLabel: 'viewer-slideshow');
@@ -602,9 +608,11 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
                         ),
                       ),
                       Positioned(
-                        left: Space.s16 +
+                        left:
+                            Space.s16 +
                             WallpaperClockPolicy.drift(_wallpaperClockNow).dx,
-                        bottom: Space.s16 +
+                        bottom:
+                            Space.s16 +
                             WallpaperClockPolicy.drift(_wallpaperClockNow).dy,
                         child: _ChromeVisibility(
                           visible: _showWallpaperClock,

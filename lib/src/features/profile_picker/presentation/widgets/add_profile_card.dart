@@ -75,11 +75,7 @@ class AddProfileCard extends StatelessWidget {
                   ),
                 ),
                 SizedBox(
-                  height: scale.space(
-                    isTvLayout ? 18 : 14,
-                    min: 12,
-                    max: 18,
-                  ),
+                  height: scale.space(isTvLayout ? 18 : 14, min: 12, max: 18),
                 ),
                 Text(
                   'Add profile',

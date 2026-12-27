@@ -31,9 +31,8 @@ class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
   @override
   void initState() {
     super.initState();
-    _selectedSeconds = widget.durationOptions.contains(
-      widget.initialDurationSeconds,
-    )
+    _selectedSeconds =
+        widget.durationOptions.contains(widget.initialDurationSeconds)
         ? widget.initialDurationSeconds
         : widget.durationOptions.first;
     _focusNodes = List<FocusNode>.generate(
@@ -117,8 +116,7 @@ class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
     if (!_durationScrollController.hasClients) {
       return;
     }
-    final maxScroll =
-        _durationScrollController.position.maxScrollExtent;
+    final maxScroll = _durationScrollController.position.maxScrollExtent;
     final target = (index * _durationItemExtent).clamp(0.0, maxScroll);
     _durationScrollController.animateTo(
       target.toDouble(),
@@ -129,8 +127,6 @@ class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Shortcuts(
       shortcuts: <ShortcutActivator, Intent>{
         const SingleActivator(LogicalKeyboardKey.arrowLeft):
@@ -165,11 +161,8 @@ class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
           ),
         },
         child: Dialog(
-          backgroundColor: ZoraColors.surface,
-          insetPadding: const EdgeInsets.symmetric(
-            horizontal: Space.s32,
-            vertical: Space.s32,
-          ),
+          backgroundColor: ZoraColors.surfaceRaised,
+          insetPadding: const EdgeInsets.all(Space.s32),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(Radii.card),
             side: const BorderSide(color: ZoraColors.borderSubtle),
@@ -177,86 +170,50 @@ class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Padding(
-              padding: const EdgeInsets.all(Space.s32),
+              padding: const EdgeInsets.all(Space.s24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Expanded(
-                        child: Text(
-                          'Start slideshow',
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: ZoraColors.text,
-                          ),
-                        ),
+                      const Expanded(
+                        child: Text('Start slideshow', style: ZoraType.h2),
                       ),
-                      TvFocusable(
+                      ZoraIconButton(
+                        icon: Icons.close_rounded,
+                        label: 'Close',
+                        showLabelOnFocus: false,
                         focusNode: _closeFocusNode,
                         onPressed: () => Navigator.of(context).pop(),
-                        builder: (context, focusState) {
-                          return DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: focusState.isFocused
-                                  ? ZoraColors.focus.withValues(alpha: 0.24)
-                                  : ZoraColors.text.withValues(alpha: 0.06),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: focusState.isFocused
-                                    ? ZoraColors.focus
-                                    : ZoraColors.transparent,
-                                width: 2,
-                              ),
-                            ),
-                            child: const Padding(
-                              padding: EdgeInsets.all(Space.s12),
-                              child: Icon(
-                                Icons.close_rounded,
-                                color: ZoraColors.text,
-                                size: 20,
-                              ),
-                            ),
-                          );
-                        },
                       ),
                     ],
                   ),
-                  const SizedBox(height: Space.s12),
+                  const SizedBox(height: Space.s8),
                   Text(
                     widget.currentAssetIsVideo
-                        ? 'Videos are skipped. Playback starts from the first photo in this set.'
-                        : 'Choose how long each photo stays on screen. Selecting an interval starts playback immediately.',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: ZoraColors.text.withValues(alpha: 0.82),
-                      height: 1.5,
+                        ? 'Videos are skipped. Playback starts from the first '
+                              'photo in this set.'
+                        : 'Choose how long each photo stays on screen.',
+                    style: ZoraType.bodyLarge.copyWith(
+                      color: ZoraColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: Space.s12),
+                  const SizedBox(height: Space.s4),
                   Text(
                     '$photoLabel · ${widget.totalAssetCount} items in this view',
-                    style: theme.textTheme.bodySmall?.copyWith(
+                    style: ZoraType.secondary.copyWith(
                       color: ZoraColors.textMuted,
                     ),
                   ),
-                  const SizedBox(height: Space.s24),
-                  Text(
-                    'Interval',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: ZoraColors.text,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: Space.s12),
+                  const SizedBox(height: Space.s16),
                   SizedBox(
                     height: 104,
                     child: ListView.builder(
                       controller: _durationScrollController,
                       scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: Space.s8,
-                      ),
+                      clipBehavior: Clip.none,
+                      padding: const EdgeInsets.symmetric(vertical: Space.s8),
                       itemCount: widget.durationOptions.length,
                       itemBuilder: (context, index) {
                         return Padding(
@@ -276,20 +233,12 @@ class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
                       },
                     ),
                   ),
-                  const SizedBox(height: Space.s24),
-                  _SlideshowDialogButton(
+                  const SizedBox(height: Space.s16),
+                  ZoraButton(
                     label: 'Cancel',
                     focusNode: _cancelFocusNode,
-                    expanded: true,
+                    expand: true,
                     onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  const SizedBox(height: Space.s12),
-                  Text(
-                    'Left/Right: interval · Up/Down: buttons · Enter: select · Esc: cancel',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: ZoraColors.textMuted,
-                      fontSize: 11,
-                    ),
                   ),
                 ],
               ),
@@ -314,60 +263,4 @@ class _DialogVerticalIntent extends Intent {
   const _DialogVerticalIntent(this.delta);
 
   final int delta;
-}
-
-class _SlideshowDialogButton extends StatelessWidget {
-  const _SlideshowDialogButton({
-    required this.label,
-    required this.focusNode,
-    required this.onPressed,
-    this.expanded = false,
-  });
-
-  final String label;
-  final FocusNode focusNode;
-  final VoidCallback onPressed;
-  final bool expanded;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return SizedBox(
-      width: expanded ? double.infinity : null,
-      child: TvFocusable(
-        focusNode: focusNode,
-        onPressed: onPressed,
-        builder: (context, focusState) {
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.s24,
-              vertical: Space.s16,
-            ),
-            decoration: BoxDecoration(
-              color: focusState.isFocused
-                  ? ZoraColors.focus.withValues(alpha: 0.28)
-                  : ZoraColors.text.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(Radii.control),
-              border: Border.all(
-                color: focusState.isFocused
-                    ? ZoraColors.focus
-                    : ZoraColors.text.withValues(alpha: 0.14),
-                width: focusState.isFocused ? 2.4 : 1.2,
-              ),
-            ),
-            child: Center(
-              child: Text(
-                label,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: ZoraColors.text,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
 }

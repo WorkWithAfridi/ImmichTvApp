@@ -378,9 +378,7 @@ class OnboardingForm extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(
-                        width: scale.space(Space.s8, min: 8, max: 8),
-                      ),
+                      SizedBox(width: scale.space(Space.s8, min: 8, max: 8)),
                       _ApiKeyPasteButton(
                         focusNode: apiKeyPasteFocusNode,
                         enabled: !isSubmitting,

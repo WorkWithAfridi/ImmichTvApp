@@ -222,3 +222,68 @@ class _ZoraSwitchGlyph extends StatelessWidget {
   static Color _inverse(Color ink) =>
       ink.computeLuminance() > 0.5 ? ZoraColors.onPrimary : ZoraColors.text;
 }
+
+/// A read-only row: a label and its value. It can take focus so a remote
+/// can scroll to it and screen readers announce it, but it does nothing.
+class ZoraInfoRow extends StatelessWidget {
+  const ZoraInfoRow({
+    super.key,
+    required this.label,
+    required this.value,
+    this.leading,
+  });
+
+  final String label;
+  final String value;
+  final IconData? leading;
+
+  @override
+  Widget build(BuildContext context) {
+    return TvFocusable(
+      semanticLabel: '$label, $value',
+      builder: (context, state) {
+        final colors = ZoraControlColors.resolve(
+          focused: state.isFocused,
+          quiet: true,
+        );
+        final secondary = state.isFocused
+            ? ZoraColors.onPrimary.withValues(alpha: 0.72)
+            : ZoraColors.textSecondary;
+        return ZoraControlSurface(
+          colors: colors,
+          focused: state.isFocused,
+          scale: 1.02,
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.s16,
+            vertical: Space.s12,
+          ),
+          child: Row(
+            children: [
+              if (leading != null) ...[
+                Icon(leading, size: TvMetrics.iconSize, color: colors.ink),
+                const SizedBox(width: Space.s16),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      label,
+                      style: ZoraType.secondary.copyWith(color: secondary),
+                    ),
+                    const SizedBox(height: Space.s4),
+                    Text(
+                      value,
+                      style: ZoraType.title.copyWith(color: colors.ink),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

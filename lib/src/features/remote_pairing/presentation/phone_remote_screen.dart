@@ -375,9 +375,9 @@ class _PhoneRemoteScreenState extends State<PhoneRemoteScreen> {
                     ? 'Keep the TV pairing screen open. The QR selects Wi‑Fi or Bluetooth.'
                     : 'Open Settings on the TV, choose TV Server or Bluetooth, then scan its QR code here.',
                 textAlign: TextAlign.center,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(color: ZoraColors.textSecondary),
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: ZoraColors.textSecondary,
+                ),
               ),
               if (_isScanning || _isConnecting) ...[
                 const SizedBox(height: Space.s24),
@@ -388,9 +388,9 @@ class _PhoneRemoteScreenState extends State<PhoneRemoteScreen> {
                 Text(
                   error,
                   textAlign: TextAlign.center,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: ZoraColors.negativeText),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: ZoraColors.negativeText,
+                  ),
                 ),
               ],
               const SizedBox(height: Space.s32),

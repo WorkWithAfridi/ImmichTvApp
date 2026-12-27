@@ -130,7 +130,7 @@ class _TvShelfState extends State<TvShelf> {
           child: ListView.builder(
             controller: _controller,
             scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
+            clipBehavior: Clip.hardEdge,
             padding: widget.padding,
             itemExtent: _stride,
             itemCount: widget.itemCount,

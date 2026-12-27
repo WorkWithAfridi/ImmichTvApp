@@ -1,10 +1,7 @@
 part of 'asset_viewer_screen.dart';
 
 class _ChromeVisibility extends StatelessWidget {
-  const _ChromeVisibility({
-    required this.visible,
-    required this.child,
-  });
+  const _ChromeVisibility({required this.visible, required this.child});
 
   final bool visible;
   final Widget child;
@@ -14,10 +11,7 @@ class _ChromeVisibility extends StatelessWidget {
     return AnimatedOpacity(
       opacity: visible ? 1 : 0,
       duration: const Duration(milliseconds: 180),
-      child: IgnorePointer(
-        ignoring: !visible,
-        child: child,
-      ),
+      child: IgnorePointer(ignoring: !visible, child: child),
     );
   }
 }
@@ -46,7 +40,8 @@ class _ViewerIconActionButton extends StatefulWidget {
   final String? semanticsLabel;
 
   @override
-  State<_ViewerIconActionButton> createState() => _ViewerIconActionButtonState();
+  State<_ViewerIconActionButton> createState() =>
+      _ViewerIconActionButtonState();
 }
 
 class _ViewerIconActionButtonState extends State<_ViewerIconActionButton> {
@@ -199,7 +194,20 @@ String _formatWallpaperTime(DateTime value) {
 
 String _formatWallpaperDate(DateTime value) {
   const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
   return '${weekdays[value.weekday - 1]} ${value.day} ${months[value.month - 1]}';
 }
 
@@ -226,8 +234,6 @@ class _SlideshowDurationOption extends StatefulWidget {
 class _SlideshowDurationOptionState extends State<_SlideshowDurationOption> {
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return SizedBox(
       width: 112,
       height: 88,
@@ -236,54 +242,25 @@ class _SlideshowDurationOptionState extends State<_SlideshowDurationOption> {
         autofocus: widget.autofocus,
         onPressed: widget.onPressed,
         builder: (context, focusState) {
-          final isFocused = focusState.isFocused;
-          final isSelected = widget.isSelected;
-
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.s16,
-              vertical: Space.s12,
-            ),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? ZoraColors.focus.withValues(alpha: 0.18)
-                  : ZoraColors.text.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(Radii.card),
-              border: Border.all(
-                color: isFocused || isSelected
-                    ? ZoraColors.focus
-                    : ZoraColors.text.withValues(alpha: 0.1),
-                width: isFocused ? 2.4 : (isSelected ? 1.8 : 1),
-              ),
-              boxShadow: isFocused
-                  ? [
-                      BoxShadow(
-                        color: ZoraColors.focusHalo,
-                        blurRadius: 22,
-                        spreadRadius: 2,
-                      ),
-                    ]
-                  : const [],
-            ),
+          final colors = ZoraControlColors.resolve(
+            focused: focusState.isFocused,
+            selected: widget.isSelected,
+          );
+          return ZoraControlSurface(
+            colors: colors,
+            focused: focusState.isFocused,
+            radius: Radii.card,
+            scale: TvMetrics.focusScale,
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   '${widget.seconds}',
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: ZoraColors.text,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: ZoraType.h2.copyWith(color: colors.ink, height: 1.1),
                 ),
-                const SizedBox(height: 4),
                 Text(
                   'seconds',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: ZoraColors.text.withValues(alpha: 0.72),
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: ZoraType.label.copyWith(color: colors.ink),
                 ),
               ],
             ),

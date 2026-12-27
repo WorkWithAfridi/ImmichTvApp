@@ -264,10 +264,7 @@ class _ViewerVideoPlayerState extends State<_ViewerVideoPlayer>
 
   @override
   Widget build(BuildContext context) {
-    return RebuildTracker(
-      surface: 'viewer.video',
-      child: _buildVideoSurface(),
-    );
+    return RebuildTracker(surface: 'viewer.video', child: _buildVideoSurface());
   }
 
   Widget _buildVideoSurface() {
@@ -1142,8 +1139,7 @@ class _ViewerVideoScrubActionButtonState
               children: [
                 if (widget.icon != null) ...[
                   Icon(widget.icon, color: ZoraColors.text, size: 18),
-                  if (widget.label != null)
-                    const SizedBox(width: Space.s8),
+                  if (widget.label != null) const SizedBox(width: Space.s8),
                 ],
                 if (widget.label != null)
                   Text(
@@ -1184,7 +1180,11 @@ class _VideoPlayerError extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.smart_display_outlined, size: 40, color: ZoraColors.text),
+            Icon(
+              Icons.smart_display_outlined,
+              size: 40,
+              color: ZoraColors.text,
+            ),
             SizedBox(height: Space.s16),
             Text(
               'This video could not be played',

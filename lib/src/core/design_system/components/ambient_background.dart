@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../foundations/zora_colors.dart';
 
-
 /// A very subtle, static brand glow behind dark surfaces.
 ///
 /// Painted once (no animation) so it adds depth without driving rebuilds or
@@ -18,10 +17,7 @@ class AmbientBackground extends StatelessWidget {
         gradient: RadialGradient(
           center: Alignment(0, -0.2),
           radius: 1.15,
-          colors: [
-            ZoraColors.canvas,
-            ZoraColors.canvas,
-          ],
+          colors: [ZoraColors.canvas, ZoraColors.canvas],
         ),
       ),
       child: child,

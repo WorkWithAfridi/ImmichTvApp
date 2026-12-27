@@ -52,10 +52,7 @@ class ImmichHlsSessionRepository implements HlsSessionRepository {
     }
 
     final endUrl = uri.replace(
-      pathSegments: [
-        ...segments.take(streamIndex + 1),
-        sessionId,
-      ],
+      pathSegments: [...segments.take(streamIndex + 1), sessionId],
       query: null,
       fragment: null,
     );
@@ -63,10 +60,7 @@ class ImmichHlsSessionRepository implements HlsSessionRepository {
     try {
       await _dio.delete<void>(
         endUrl.toString(),
-        options: Options(
-          headers: headers,
-          extra: const {'skipRetry': true},
-        ),
+        options: Options(headers: headers, extra: const {'skipRetry': true}),
       );
     } catch (_) {
       // Session teardown is best-effort; the server expires abandoned ones.

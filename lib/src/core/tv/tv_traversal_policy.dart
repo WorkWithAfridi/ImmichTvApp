@@ -7,10 +7,20 @@ import 'package:flutter/widgets.dart';
 ///
 /// Adapted from ARIA's TV focus system (StillWave `tv_focus.dart`).
 class TvRegion extends StatefulWidget {
-  const TvRegion({super.key, required this.child, this.debugLabel});
+  const TvRegion({
+    super.key,
+    required this.child,
+    this.debugLabel,
+    this.primary = false,
+  });
 
   final Widget child;
   final String? debugLabel;
+
+  /// Marks the main content of a page (its grid or list). When focus enters
+  /// an enclosing region with nothing remembered, it lands here first rather
+  /// than on header chips above it.
+  final bool primary;
 
   /// The region around [context], if any.
   static TvRegionState? maybeOf(BuildContext context) =>
@@ -44,20 +54,37 @@ class TvRegionState extends State<TvRegion> {
     }
   }
 
+  /// Whether [node] belongs to a mounted widget (and can take focus). A
+  /// node can briefly outlive its element while a section is swapped.
+  static bool _isLive(FocusNode node, {bool focusable = true}) {
+    final context = node.context;
+    if (context == null || !context.mounted) return false;
+    return !focusable || (node.canRequestFocus && !node.skipTraversal);
+  }
+
   /// The child to focus on the way in, if it is still mounted and focusable.
   FocusNode? get remembered {
     final last = _last;
-    if (last == null || last.context == null || !last.canRequestFocus) {
-      return null;
-    }
+    if (last == null || !_isLive(last)) return null;
     return last.ancestors.contains(_node) ? last : null;
   }
 
-  /// Focuses the remembered child, or the first focusable one.
+  /// Focuses the remembered child, else the first one in a nested
+  /// [TvRegion.primary] region, else the first focusable one.
   bool focusRememberedOrFirst() {
-    final target =
-        remembered ??
-        _node.traversalDescendants.where((n) => n.canRequestFocus).firstOrNull;
+    FocusNode? firstIn(FocusNode node) =>
+        node.traversalDescendants.where(_isLive).firstOrNull;
+    FocusNode? primary;
+    for (final entry in TvTraversalPolicy._regions.entries) {
+      if (entry.value.mounted &&
+          entry.value.widget.primary &&
+          _isLive(entry.key, focusable: false) &&
+          entry.key.ancestors.contains(_node)) {
+        primary = firstIn(entry.key);
+        if (primary != null) break;
+      }
+    }
+    final target = remembered ?? primary ?? firstIn(_node);
     if (target == null) return false;
     target.requestFocus();
     return true;
@@ -216,7 +243,8 @@ class TvTraversalPolicy extends ReadingOrderTraversalPolicy {
   }
 
   /// A focusable outside [region] but in the same scope, ahead of the current
-  /// node: for controls that are not wrapped in a region.
+  /// node: a control that is not in a region, or one that belongs directly to
+  /// a region enclosing this one (a page around a shelf).
   FocusNode? _outerFallback(
     FocusNode current,
     TvRegionState region,
@@ -225,13 +253,16 @@ class TvTraversalPolicy extends ReadingOrderTraversalPolicy {
     final scope = current.nearestScope;
     if (scope == null) return null;
     final edge = region._node.rect;
-    final candidates = scope.traversalDescendants.where(
-      (node) =>
-          !node.ancestors.contains(region._node) &&
-          node.canRequestFocus &&
-          !node.skipTraversal &&
-          regionOf(node) == null,
-    );
+    final enclosing = current.ancestors.toSet();
+    final candidates = scope.traversalDescendants.where((node) {
+      if (node.ancestors.contains(region._node) ||
+          !node.canRequestFocus ||
+          node.skipTraversal) {
+        return false;
+      }
+      final owner = regionOf(node);
+      return owner == null || enclosing.contains(owner._node);
+    });
     return _best(candidates, edge, direction);
   }
 

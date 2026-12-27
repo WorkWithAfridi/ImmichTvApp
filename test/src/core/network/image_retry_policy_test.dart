@@ -45,9 +45,6 @@ void main() {
   });
 
   test('delay is bounded', () {
-    expect(
-      policy.delayFor(10),
-      lessThanOrEqualTo(const Duration(seconds: 2)),
-    );
+    expect(policy.delayFor(10), lessThanOrEqualTo(const Duration(seconds: 2)));
   });
 }

@@ -460,7 +460,7 @@ class _AuthenticatedAssetImageState extends State<AuthenticatedAssetImage> {
   }
 
   Future<Uint8List> _fetchWebImageBytes(String url) async {
-    for (var attempt = 0;; attempt++) {
+    for (var attempt = 0; ; attempt++) {
       try {
         final response = await _webImageDio.get<List<int>>(
           url,
@@ -661,47 +661,80 @@ class _MockAssetArt extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const Spacer(),
-                    Icon(
-                      Icons.photo_camera_back_outlined,
-                      color: ZoraColors.text.withValues(alpha: 0.92),
-                      size: compact ? 20 : (isDisplay ? 56 : 28),
-                    ),
-                    SizedBox(
-                      height: compact
-                          ? Space.s8
-                          : (isDisplay ? Space.s24 : Space.s12),
-                    ),
-                    Text(
-                      'Scene ${id.split('-').last}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style:
-                          (isDisplay
-                                  ? Theme.of(context).textTheme.headlineLarge
-                                  : Theme.of(context).textTheme.titleMedium)
-                              ?.copyWith(
-                                color: ZoraColors.text,
-                                fontWeight: FontWeight.w800,
-                                fontSize: compact ? 11 : null,
-                              ),
-                    ),
-                    if (!compact) ...[
-                      SizedBox(
-                        height: isDisplay ? Space.s12 : Space.s8,
-                      ),
-                      Text(
-                        fit == BoxFit.contain
-                            ? 'Curated mock photo for fullscreen TV preview'
-                            : 'Curated mock photo',
-                        maxLines: isDisplay ? 2 : 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: ZoraColors.text.withValues(alpha: 0.88),
-                          height: 1.4,
+                    // The caption scales down rather than overflow when a
+                    // hero flight or a short tile squeezes the artwork.
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.bottomLeft,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.bottomLeft,
+                          child: SizedBox(
+                            width: (constraints.maxWidth - padding * 2).clamp(
+                              1.0,
+                              double.infinity,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(
+                                  Icons.photo_camera_back_outlined,
+                                  color: ZoraColors.text.withValues(
+                                    alpha: 0.92,
+                                  ),
+                                  size: compact ? 20 : (isDisplay ? 56 : 28),
+                                ),
+                                SizedBox(
+                                  height: compact
+                                      ? Space.s8
+                                      : (isDisplay ? Space.s24 : Space.s12),
+                                ),
+                                Text(
+                                  'Scene ${id.split('-').last}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style:
+                                      (isDisplay
+                                              ? Theme.of(
+                                                  context,
+                                                ).textTheme.headlineLarge
+                                              : Theme.of(
+                                                  context,
+                                                ).textTheme.titleMedium)
+                                          ?.copyWith(
+                                            color: ZoraColors.text,
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: compact ? 11 : null,
+                                          ),
+                                ),
+                                if (!compact) ...[
+                                  SizedBox(
+                                    height: isDisplay ? Space.s12 : Space.s8,
+                                  ),
+                                  Text(
+                                    fit == BoxFit.contain
+                                        ? 'Curated mock photo for fullscreen TV preview'
+                                        : 'Curated mock photo',
+                                    maxLines: isDisplay ? 2 : 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          color: ZoraColors.text.withValues(
+                                            alpha: 0.88,
+                                          ),
+                                          height: 1.4,
+                                        ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
                         ),
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),

@@ -81,7 +81,8 @@ class ZoraStatusView extends StatelessWidget {
                     if (onAction != null)
                       ZoraButton(
                         label: actionLabel ?? 'Try again',
-                        icon: kind == ZoraStatusKind.error ||
+                        icon:
+                            kind == ZoraStatusKind.error ||
                                 kind == ZoraStatusKind.offline
                             ? Icons.refresh_rounded
                             : null,
@@ -151,10 +152,7 @@ class ZoraSectionHeader extends StatelessWidget {
             ],
           ),
         ),
-        if (trailing != null) ...[
-          const SizedBox(width: Space.s16),
-          trailing!,
-        ],
+        if (trailing != null) ...[const SizedBox(width: Space.s16), trailing!],
       ],
     );
   }

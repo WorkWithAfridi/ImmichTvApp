@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/app_exception.dart';
@@ -11,6 +10,7 @@ import '../../../../core/domain/entities/media_page.dart';
 import '../../../../core/network/network_failure.dart';
 import '../../../../core/domain/repositories/media_repository.dart';
 import '../../../slideshow/domain/slideshow_page_loader.dart';
+import '../../domain/asset_lists.dart';
 import 'library_state.dart';
 
 class LibraryViewModel extends Cubit<LibraryState> {
@@ -19,7 +19,7 @@ class LibraryViewModel extends Cubit<LibraryState> {
     this._session, {
     Duration refreshInterval = const Duration(minutes: 1),
   }) : _refreshInterval = refreshInterval,
-       super(LibraryState(selectedTimelineYear: DateTime.now().year));
+       super(const LibraryState());
 
   final MediaRepository _mediaRepository;
   final AuthenticatedSession _session;
@@ -33,7 +33,7 @@ class LibraryViewModel extends Cubit<LibraryState> {
     try {
       final timeline = await _mediaRepository.fetchTimelinePage(
         _session,
-        year: state.selectedTimelineYear,
+        year: state.timelineYearFilter,
       );
 
       _emitLoaded(
@@ -98,18 +98,24 @@ class LibraryViewModel extends Cubit<LibraryState> {
       }
     }
 
-    final nextAlbums = await safely(() => _mediaRepository.fetchAlbums(_session));
+    final nextAlbums = await safely(
+      () => _mediaRepository.fetchAlbums(_session),
+    );
     final nextFavorites = await safely(
       () => _mediaRepository.fetchFavoritesPage(
         _session,
         sortOrder: state.favoritesSortOrder,
       ),
     );
-    final nextPeople = await safely(() => _mediaRepository.fetchPeople(_session));
+    final nextPeople = await safely(
+      () => _mediaRepository.fetchPeople(_session),
+    );
     final nextMemories = await safely(
       () => _mediaRepository.fetchMemories(_session),
     );
-    final nextPlaces = await safely(() => _mediaRepository.fetchPlaces(_session));
+    final nextPlaces = await safely(
+      () => _mediaRepository.fetchPlaces(_session),
+    );
 
     if (isClosed) {
       return;
@@ -162,7 +168,7 @@ class LibraryViewModel extends Cubit<LibraryState> {
         case LibraryTab.timeline:
           final timeline = await _mediaRepository.fetchTimelinePage(
             _session,
-            year: state.selectedTimelineYear,
+            year: state.timelineYearFilter,
           );
           _emitLoaded(
             state.copyWith(
@@ -284,9 +290,12 @@ class LibraryViewModel extends Cubit<LibraryState> {
           final response = await _mediaRepository.fetchTimelinePage(
             _session,
             page: page,
-            year: state.selectedTimelineYear,
+            year: state.timelineYearFilter,
           );
-          final fresh = _dedupeAssets(state.timeline, response).cast<AssetSummary>();
+          final fresh = _dedupeAssets(
+            state.timeline,
+            response,
+          ).cast<AssetSummary>();
           _emitLoaded(
             state.copyWith(
               timeline: [...state.timeline, ...fresh],
@@ -303,7 +312,10 @@ class LibraryViewModel extends Cubit<LibraryState> {
             page: page,
             sortOrder: state.favoritesSortOrder,
           );
-          final fresh = _dedupeAssets(state.favorites, response).cast<AssetSummary>();
+          final fresh = _dedupeAssets(
+            state.favorites,
+            response,
+          ).cast<AssetSummary>();
           _emitLoaded(
             state.copyWith(
               favorites: [...state.favorites, ...fresh],
@@ -369,7 +381,7 @@ class LibraryViewModel extends Cubit<LibraryState> {
     try {
       final timeline = await _mediaRepository.fetchTimelinePage(
         _session,
-        year: year,
+        year: year == LibraryState.allTimelineYears ? null : year,
       );
       _emitLoaded(
         state.copyWith(
@@ -458,7 +470,7 @@ class LibraryViewModel extends Cubit<LibraryState> {
       final response = await _mediaRepository.fetchTimelinePage(
         _session,
         page: page,
-        year: state.selectedTimelineYear,
+        year: state.timelineYearFilter,
       );
       emit(
         state.copyWith(
@@ -562,7 +574,7 @@ class LibraryViewModel extends Cubit<LibraryState> {
     try {
       final timelineFuture = _mediaRepository.fetchTimelinePage(
         _session,
-        year: state.selectedTimelineYear,
+        year: state.timelineYearFilter,
       );
       final favoritesFuture = _mediaRepository.fetchFavoritesPage(
         _session,
@@ -577,11 +589,11 @@ class LibraryViewModel extends Cubit<LibraryState> {
       final memories = await memoriesFuture;
       final places = await placesFuture;
 
-      final refreshedTimeline = _mergeRefreshedAssets(
+      final refreshedTimeline = mergeRefreshedFirstPage(
         existing: state.timeline,
         refreshedFirstPage: timeline.items,
       );
-      final refreshedFavorites = _mergeRefreshedAssets(
+      final refreshedFavorites = mergeRefreshedFirstPage(
         existing: state.favorites,
         refreshedFirstPage: favorites.items,
       );
@@ -616,28 +628,6 @@ class LibraryViewModel extends Cubit<LibraryState> {
     } finally {
       _isRefreshing = false;
     }
-  }
-
-  List<AssetSummary> _mergeRefreshedAssets({
-    required List<AssetSummary> existing,
-    required List<AssetSummary> refreshedFirstPage,
-  }) {
-    if (existing.isEmpty) {
-      return refreshedFirstPage;
-    }
-
-    if (listEquals(existing, refreshedFirstPage)) {
-      return existing;
-    }
-
-    final refreshedIds = refreshedFirstPage.map((item) => item.id).toSet();
-    final trailingItems = existing
-        .where((item) => !refreshedIds.contains(item.id))
-        .toList(growable: false);
-    return List<AssetSummary>.unmodifiable([
-      ...refreshedFirstPage,
-      ...trailingItems,
-    ]);
   }
 
   @override

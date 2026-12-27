@@ -203,8 +203,7 @@ class RemoteCommandRequest {
   }
 
   @override
-  String toString() =>
-      'RemoteCommandRequest(id: $id, command: $command)';
+  String toString() => 'RemoteCommandRequest(id: $id, command: $command)';
 }
 
 /// Acknowledgement sent back to the phone for one command.

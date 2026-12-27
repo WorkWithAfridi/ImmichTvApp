@@ -21,8 +21,10 @@ class TvCanvas extends StatelessWidget {
   final double width;
 
   /// The scale between the canvas and the window for [windowWidth].
-  static double scaleFor(double windowWidth, {double width = TvMetrics.canvasWidth}) =>
-      windowWidth <= 0 ? 1 : windowWidth / width;
+  static double scaleFor(
+    double windowWidth, {
+    double width = TvMetrics.canvasWidth,
+  }) => windowWidth <= 0 ? 1 : windowWidth / width;
 
   @override
   Widget build(BuildContext context) {

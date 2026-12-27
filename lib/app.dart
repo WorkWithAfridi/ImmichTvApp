@@ -36,6 +36,10 @@ import 'src/features/remote_pairing/presentation/tv_remote_actions.dart';
 import 'src/platform/storage/platform_playback_preferences.dart';
 import 'src/platform/storage/platform_profile_storage.dart';
 import 'src/core/design_system/components/performance_overlay.dart';
+import 'src/core/tv/tv_canvas.dart';
+import 'src/core/tv/tv_focus_debug.dart';
+import 'src/core/tv/tv_key_map.dart';
+import 'src/features/remote_pairing/presentation/phone_form_factor.dart';
 
 void runImmichTvApp() {
   runApp(ImmichTvApp());
@@ -86,9 +90,9 @@ class ImmichTvApp extends StatelessWidget {
                : ImmichAssetDetailRepository(dio: ImmichDioFactory.create())),
        _assetImageRepository =
            assetImageRepository ?? ImmichAssetImageRepository(),
-        _phonePairingService =
-            phonePairingService ?? createPhonePairingService(),
-        _remoteActionHandler = remoteActionHandler,
+       _phonePairingService =
+           phonePairingService ?? createPhonePairingService(),
+       _remoteActionHandler = remoteActionHandler,
        _mediaRepository =
            mediaRepository ??
            ((useMockServices ?? false)
@@ -96,7 +100,8 @@ class ImmichTvApp extends StatelessWidget {
                : ImmichMediaRepository(
                    dio: ImmichDioFactory.create(),
                    playbackPreferences:
-                       playbackPreferences ?? PlatformPlaybackPreferences.shared,
+                       playbackPreferences ??
+                       PlatformPlaybackPreferences.shared,
                  )) {
     unawaited(_playbackPreferences.load());
   }
@@ -140,6 +145,7 @@ class ImmichTvApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: ZoraTheme.dark(),
         themeMode: ThemeMode.dark,
+        builder: (context, child) => _TvRoot(child: child!),
         home: RebuildMetrics.isEnabled
             ? ImmichPerformanceOverlay(
                 child: _AdaptiveAppEntry(
@@ -156,7 +162,25 @@ class ImmichTvApp extends StatelessWidget {
       ),
     );
   }
+}
 
+/// Installs the remote key map above the navigator so routes and dialogs share
+/// it, and lays every non-phone window out on the 960 dp TV canvas. Compact
+/// phones keep their native size; their shell scales only the library.
+class _TvRoot extends StatelessWidget {
+  const _TvRoot({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final isPhone = isPhoneFormFactor(
+      MediaQuery.sizeOf(context),
+      platform: Theme.of(context).platform,
+    );
+    final content = TvKeyMap(child: TvFocusDebug(child: child));
+    return isPhone ? content : TvCanvas(child: content);
+  }
 }
 
 class _AdaptiveAppEntry extends StatelessWidget {
@@ -207,7 +231,8 @@ class _AdaptiveViewportGateState extends State<_AdaptiveViewportGate>
     _playbackRegistry = RemotePlaybackRegistry();
     _remoteController = RemoteCommandController(
       service: widget.phonePairingService,
-      actions: widget.remoteActionHandler ??
+      actions:
+          widget.remoteActionHandler ??
           FocusRemoteActionHandler(_playbackRegistry),
     )..start();
   }
@@ -241,14 +266,12 @@ class _AdaptiveViewportGateState extends State<_AdaptiveViewportGate>
       create: (_) => AppFlowViewModel(widget.authRepository)..initialize(),
       child: BlocListener<AppFlowViewModel, AppFlowState>(
         listener: (context, state) {
-          _remoteController.setSurface(
-            switch (state.stage) {
-              AppStage.bootstrap => RemoteAppSurface.bootstrap,
-              AppStage.onboarding => RemoteAppSurface.onboarding,
-              AppStage.profilePicker => RemoteAppSurface.home,
-              AppStage.home => RemoteAppSurface.home,
-            },
-          );
+          _remoteController.setSurface(switch (state.stage) {
+            AppStage.bootstrap => RemoteAppSurface.bootstrap,
+            AppStage.onboarding => RemoteAppSurface.onboarding,
+            AppStage.profilePicker => RemoteAppSurface.home,
+            AppStage.home => RemoteAppSurface.home,
+          });
         },
         child: MultiRepositoryProvider(
           providers: [

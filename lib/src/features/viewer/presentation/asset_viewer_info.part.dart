@@ -82,87 +82,83 @@ class _AssetInfoPanel extends StatelessWidget {
                 child: isLoading
                     ? const Center(child: CircularProgressIndicator())
                     : detail == null
-                        ? Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(Space.s24),
-                              child: Text(
-                                'Details are not available for this photo.',
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: ZoraColors.textMuted,
-                                ),
-                              ),
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(Space.s24),
+                          child: Text(
+                            'Details are not available for this photo.',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: ZoraColors.textMuted,
                             ),
-                          )
-                        : SingleChildScrollView(
-                            padding: const EdgeInsets.all(Space.s24),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (detail!.description.isNotEmpty)
-                                  _InfoRow(
-                                    label: 'Description',
-                                    value: detail!.description,
+                          ),
+                        ),
+                      )
+                    : SingleChildScrollView(
+                        padding: const EdgeInsets.all(Space.s24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (detail!.description.isNotEmpty)
+                              _InfoRow(
+                                label: 'Description',
+                                value: detail!.description,
+                              ),
+                            if (detail!.camera.isNotEmpty)
+                              _InfoRow(label: 'Camera', value: detail!.camera),
+                            if (detail!.takenAt != null)
+                              _InfoRow(
+                                label: 'Taken',
+                                value: detail!.takenAt!.toLocal().toString(),
+                              ),
+                            if (detail!.location.isNotEmpty)
+                              _InfoRow(
+                                label: 'Location',
+                                value: detail!.location,
+                              ),
+                            if (detail!.originalFileName.isNotEmpty)
+                              _InfoRow(
+                                label: 'File',
+                                value: detail!.originalFileName,
+                              ),
+                            for (final entry in detail!.metadata.entries)
+                              _InfoRow(label: entry.key, value: entry.value),
+                            if (detail!.ocrTexts.isNotEmpty) ...[
+                              const SizedBox(height: Space.s16),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.text_fields_rounded,
+                                    size: 16,
+                                    color: ZoraColors.warningText,
                                   ),
-                                if (detail!.camera.isNotEmpty)
-                                  _InfoRow(
-                                    label: 'Camera',
-                                    value: detail!.camera,
-                                  ),
-                                if (detail!.takenAt != null)
-                                  _InfoRow(
-                                    label: 'Taken',
-                                    value: detail!.takenAt!.toLocal().toString(),
-                                  ),
-                                if (detail!.location.isNotEmpty)
-                                  _InfoRow(
-                                    label: 'Location',
-                                    value: detail!.location,
-                                  ),
-                                if (detail!.originalFileName.isNotEmpty)
-                                  _InfoRow(
-                                    label: 'File',
-                                    value: detail!.originalFileName,
-                                  ),
-                                for (final entry in detail!.metadata.entries)
-                                  _InfoRow(
-                                    label: entry.key,
-                                    value: entry.value,
-                                  ),
-                                if (detail!.ocrTexts.isNotEmpty) ...[
-                                  const SizedBox(height: Space.s16),
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.text_fields_rounded,
-                                        size: 16,
-                                        color: ZoraColors.warningText,
-                                      ),
-                                      const SizedBox(width: Space.s8),
-                                      Text(
-                                        'Detected text',
-                                        style: theme.textTheme.titleSmall
-                                            ?.copyWith(color: ZoraColors.text),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: Space.s12),
-                                  ...detail!.ocrTexts.map(
-                                    (text) => Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: Space.s12,
-                                      ),
-                                      child: Text(
-                                        text,
-                                        style: theme.textTheme.bodyMedium
-                                            ?.copyWith(color: ZoraColors.text),
-                                      ),
+                                  const SizedBox(width: Space.s8),
+                                  Text(
+                                    'Detected text',
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      color: ZoraColors.text,
                                     ),
                                   ),
                                 ],
-                              ],
-                            ),
-                          ),
+                              ),
+                              const SizedBox(height: Space.s12),
+                              ...detail!.ocrTexts.map(
+                                (text) => Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: Space.s12,
+                                  ),
+                                  child: Text(
+                                    text,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: ZoraColors.text,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
               ),
             ],
           ),
