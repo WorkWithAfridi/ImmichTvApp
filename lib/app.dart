@@ -165,7 +165,7 @@ class ImmichTvApp extends StatelessWidget {
 }
 
 /// Installs the remote key map above the navigator so routes and dialogs share
-/// it, and lays every non-phone window out on the 960 dp TV canvas. Compact
+/// it, and lays every non-phone window out on the TV canvas (`TvMetrics.canvasWidth`). Compact
 /// phones keep their native size; their shell scales only the library.
 class _TvRoot extends StatelessWidget {
   const _TvRoot({required this.child});

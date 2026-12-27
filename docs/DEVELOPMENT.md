@@ -35,7 +35,7 @@ registrants, or native configuration.
 
 - Widget tests should set a deterministic viewport and device-pixel ratio.
 - For TV flows use `test/support/tv_harness.dart` (`pumpTv`: 1920 × 1080 at
-  DPR 2, the 960 × 540 dp canvas) and assert focus with `focusedLabel`. Add
+  DPR 2, a 960 dp window like an Android TV) and assert focus with `focusedLabel`. Add
   phone portrait/landscape sizes when `MobileExperienceShell` behavior
   changes.
 - Inject fake repositories/services; tests must not use a live Immich server.

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:immichtv/src/core/design_system/foundations/zora_layout.dart';
 import 'package:immichtv/src/core/design_system/theme/zora_theme.dart';
 import 'package:immichtv/src/core/tv/tv_canvas.dart';
 import 'package:immichtv/src/core/tv/tv_key_map.dart';
@@ -9,7 +10,7 @@ import 'package:immichtv/src/features/home/presentation/home_screen.dart';
 import '../../../support/tv_harness.dart';
 
 /// The same Home layout must appear at every TV resolution and density:
-/// a 960 dp canvas, no layout errors, and the rail in the same place
+/// the TV canvas width, no layout errors, and the rail in the same place
 /// relative to the screen.
 void main() {
   const displays = <String, (Size, double)>{
@@ -47,7 +48,7 @@ void main() {
       await settle(tester);
 
       expect(tester.takeException(), isNull);
-      expect(canvasSize.width, closeTo(960, 0.5));
+      expect(canvasSize.width, closeTo(TvMetrics.canvasWidth, 0.5));
 
       final rail = FocusManager.instance.rootScope.descendants.firstWhere(
         (node) => node.debugLabel == 'rail-timeline',

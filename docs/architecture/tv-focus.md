@@ -12,7 +12,7 @@ work, but no action may depend on them. The focus system lives in
 | `TvTraversalPolicy`, `TvRegion` | `tv_traversal_policy.dart` | Directional movement between regions, focus memory |
 | `TvFocusable` | `tv_focusable.dart` | One focusable control: select, long-select, reveal |
 | `TvShelf` | `tv_shelf.dart` | Horizontal row that keeps the focused item in view |
-| `TvCanvas` | `tv_canvas.dart` | Scales the 960 × 540 dp layout to the display |
+| `TvCanvas` | `tv_canvas.dart` | Scales the 1080 dp wide TV canvas to the display |
 | `TvFocusDebug` | `tv_focus_debug.dart` | Debug outline of the focused node (`--dart-define=IMMICH_TV_FOCUS_DEBUG=true`) |
 
 `MaterialApp.builder` in `lib/app.dart` wraps every route in `TvKeyMap` and,
@@ -66,5 +66,5 @@ Back always walks outward and never skips a level:
 - Re-enable a control before focusing it: a disabled `TvFocusable` cannot
   take focus.
 - Test remote paths with `test/support/tv_harness.dart`: `pumpTv` (1920 ×
-  1080 at DPR 2), `press`, and `focusedLabel`. Give focus nodes `debugLabel`s
-  so tests can assert where focus is.
+  1080 at DPR 2, a 960 dp window), `press`, and `focusedLabel`. Give focus
+  nodes `debugLabel`s so tests can assert where focus is.

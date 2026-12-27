@@ -5,9 +5,10 @@ import '../design_system/foundations/zora_layout.dart';
 /// Lays the TV experience out on a canvas that is always
 /// [TvMetrics.canvasWidth] logical pixels wide, then scales it to the window.
 ///
-/// An Android TV at 720p, 1080p or 4K already reports a 960 dp wide window, so
-/// there the canvas is the identity. Web, desktop and tablet windows of any
-/// size get the same 10-foot proportions instead of an enlarged tablet layout.
+/// An Android TV at 720p, 1080p or 4K reports a 960 dp wide window, so there
+/// the canvas scales by 960 / canvasWidth. Web, desktop and tablet windows of
+/// any size get the same 10-foot proportions instead of an enlarged tablet
+/// layout.
 /// The media query is rewritten to match, so images decode at the size they
 /// are shown and text stays sharp.
 class TvCanvas extends StatelessWidget {
