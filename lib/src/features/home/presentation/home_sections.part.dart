@@ -61,7 +61,7 @@ class _TimelineSectionView extends StatelessWidget {
       return _InfoPanel(
         title: 'This section could not load',
         body: errorMessage ?? 'Try again in a moment.',
-        accent: AppColors.error,
+        accent: ZoraColors.negativeText,
       );
     }
 
@@ -69,7 +69,7 @@ class _TimelineSectionView extends StatelessWidget {
       return _InfoPanel(
         title: 'No assets in $selectedYear',
         body: 'There are no timeline assets available for this year yet.',
-        accent: AppColors.textMuted,
+        accent: ZoraColors.textMuted,
       );
     }
     final groups = _groupTimelineAssets(assets);
@@ -94,7 +94,7 @@ class _TimelineSectionView extends StatelessWidget {
         itemBuilder: (context, index) {
           if (index >= groups.length) {
             return Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.md),
+              padding: const EdgeInsets.only(top: Space.s16),
               child: SizedBox(
                 height: 180,
                 child: _LoadMoreTile(
@@ -108,7 +108,7 @@ class _TimelineSectionView extends StatelessWidget {
           final group = groups[index];
           return Padding(
             padding: EdgeInsets.only(
-              bottom: index == groups.length - 1 ? 0 : AppSpacing.xl,
+              bottom: index == groups.length - 1 ? 0 : Space.s32,
             ),
             child: _DayAssetSection(
               session: session,
@@ -189,7 +189,7 @@ class _AssetSectionView extends StatelessWidget {
       return _InfoPanel(
         title: 'This section could not load',
         body: errorMessage ?? 'Try again in a moment.',
-        accent: AppColors.error,
+        accent: ZoraColors.negativeText,
       );
     }
 
@@ -197,7 +197,7 @@ class _AssetSectionView extends StatelessWidget {
       return _InfoPanel(
         title: 'Nothing here yet',
         body: emptyMessage,
-        accent: AppColors.textMuted,
+        accent: ZoraColors.textMuted,
       );
     }
 
@@ -256,7 +256,7 @@ class _DayAssetSection extends StatelessWidget {
                 fontSize: scale.text(15, min: 13, max: 15),
               ),
             ),
-            SizedBox(height: scale.space(AppSpacing.md, min: 12, max: 16)),
+            SizedBox(height: scale.space(Space.s16, min: 12, max: 16)),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -370,7 +370,7 @@ class _GroupedAssetSectionList extends StatelessWidget {
         itemBuilder: (context, index) {
           if (hasHeading && index == 0) {
             return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+              padding: const EdgeInsets.only(bottom: Space.s32),
               child: _AssetSectionHeading(
                 title: headingTitle,
                 subtitle: headingSubtitle,
@@ -381,7 +381,7 @@ class _GroupedAssetSectionList extends StatelessWidget {
           final groupIndex = index - headingCount;
           if (groupIndex >= groups.length) {
             return Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.md),
+              padding: const EdgeInsets.only(top: Space.s16),
               child: SizedBox(
                 height: 180,
                 child: _LoadMoreTile(
@@ -395,7 +395,7 @@ class _GroupedAssetSectionList extends StatelessWidget {
           final group = groups[groupIndex];
           return Padding(
             padding: EdgeInsets.only(
-              bottom: groupIndex == groups.length - 1 ? 0 : AppSpacing.xl,
+              bottom: groupIndex == groups.length - 1 ? 0 : Space.s32,
             ),
             child: _DayAssetSection(
               session: session,
@@ -437,11 +437,11 @@ class _AssetSectionHeading extends StatelessWidget {
             ),
           ),
         if (subtitle != null && subtitle!.isNotEmpty) ...[
-          SizedBox(height: scale.space(AppSpacing.xs, min: 8, max: 8)),
+          SizedBox(height: scale.space(Space.s8, min: 8, max: 8)),
           Text(
             subtitle!,
             style: theme.textTheme.bodyLarge?.copyWith(
-              color: AppColors.textSecondary,
+              color: ZoraColors.textSecondary,
               fontSize: scale.text(13, min: 11, max: 13),
             ),
           ),
@@ -533,8 +533,8 @@ class _AssetTileState extends State<_AssetTile> {
                     decoration: BoxDecoration(
                       border: Border.all(
                         color: focusState.isFocused
-                            ? AppColors.focus
-                            : Colors.transparent,
+                            ? ZoraColors.focus
+                            : ZoraColors.transparent,
                         width: scale.sizeOf(
                           AppFocusDecoration.focusedBorderWidth,
                           min: 2,
@@ -548,8 +548,8 @@ class _AssetTileState extends State<_AssetTile> {
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            Colors.transparent,
-                            Colors.black.withValues(
+                            ZoraColors.transparent,
+                            ZoraColors.media.withValues(
                               alpha: isActive ? 0.68 : 0.54,
                             ),
                           ],
@@ -629,15 +629,15 @@ class _VideoBadge extends StatelessWidget {
     final scale = AppScale.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.48),
+        color: ZoraColors.media.withValues(alpha: 0.48),
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+        border: Border.all(color: ZoraColors.text.withValues(alpha: 0.14)),
       ),
       child: Padding(
-        padding: EdgeInsets.all(scale.space(AppSpacing.md, min: 12, max: 16)),
+        padding: EdgeInsets.all(scale.space(Space.s16, min: 12, max: 16)),
         child: Icon(
           Icons.play_arrow_rounded,
-          color: Colors.white,
+          color: ZoraColors.text,
           size: scale.sizeOf(32, min: 26, max: 32),
         ),
       ),
@@ -656,8 +656,8 @@ class _LoadMoreTile extends StatelessWidget {
     final theme = Theme.of(context);
     final scale = AppScale.of(context);
     return Container(
-      color: AppColors.panel,
-      padding: EdgeInsets.all(scale.space(AppSpacing.md, min: 14, max: 16)),
+      color: ZoraColors.surface,
+      padding: EdgeInsets.all(scale.space(Space.s16, min: 14, max: 16)),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -670,10 +670,10 @@ class _LoadMoreTile extends StatelessWidget {
           else
             Icon(
               Icons.more_horiz_rounded,
-              color: AppColors.textMuted,
+              color: ZoraColors.textMuted,
               size: scale.sizeOf(28, min: 24, max: 28),
             ),
-          SizedBox(height: scale.space(AppSpacing.sm, min: 10, max: 12)),
+          SizedBox(height: scale.space(Space.s12, min: 10, max: 12)),
           Text(
             isLoading ? 'Loading more photos' : 'More photos ahead',
             textAlign: TextAlign.center,
@@ -687,7 +687,7 @@ class _LoadMoreTile extends StatelessWidget {
             hasMore ? 'Keep scrolling' : 'End of section',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: AppColors.textMuted,
+              color: ZoraColors.textMuted,
               fontSize: scale.text(12, min: 11, max: 12),
             ),
           ),

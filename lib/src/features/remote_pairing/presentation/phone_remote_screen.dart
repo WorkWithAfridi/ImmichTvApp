@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import '../../../core/design_system/foundations/app_colors.dart';
-import '../../../core/design_system/foundations/app_spacing.dart';
 import '../data/ble_remote_channel.dart';
 import '../data/phone_remote_client.dart' hide PhoneRemoteInvitation;
 import 'phone_remote_dashboard.dart';
 import '../domain/phone_remote_invitation.dart';
 import '../domain/remote_command.dart';
+import '../../../core/design_system/foundations/zora_colors.dart';
+import '../../../core/design_system/foundations/zora_layout.dart';
 
 /// Phone-side remote landing screen. The QR selects the transport chosen on TV.
 class PhoneRemoteScreen extends StatefulWidget {
@@ -343,7 +343,7 @@ class _PhoneRemoteScreenState extends State<PhoneRemoteScreen> {
 
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.all(Space.s32),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 440),
           child: Column(
@@ -354,9 +354,9 @@ class _PhoneRemoteScreenState extends State<PhoneRemoteScreen> {
                     ? Icons.bluetooth_searching_rounded
                     : Icons.qr_code_scanner_rounded,
                 size: 72,
-                color: AppColors.primary,
+                color: ZoraColors.primary,
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: Space.s24),
               Text(
                 _isScanning
                     ? 'Finding your TV'
@@ -365,11 +365,11 @@ class _PhoneRemoteScreenState extends State<PhoneRemoteScreen> {
                     : 'Connect to your TV',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: AppColors.textPrimary,
+                  color: ZoraColors.text,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: Space.s12),
               Text(
                 _isScanning
                     ? 'Keep the TV pairing screen open. The QR selects Wi‑Fi or Bluetooth.'
@@ -377,23 +377,23 @@ class _PhoneRemoteScreenState extends State<PhoneRemoteScreen> {
                 textAlign: TextAlign.center,
                 style: Theme.of(
                   context,
-                ).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
+                ).textTheme.bodyLarge?.copyWith(color: ZoraColors.textSecondary),
               ),
               if (_isScanning || _isConnecting) ...[
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: Space.s24),
                 const CircularProgressIndicator(),
               ],
               if (_error case final error?) ...[
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: Space.s24),
                 Text(
                   error,
                   textAlign: TextAlign.center,
                   style: Theme.of(
                     context,
-                  ).textTheme.bodyMedium?.copyWith(color: AppColors.error),
+                  ).textTheme.bodyMedium?.copyWith(color: ZoraColors.negativeText),
                 ),
               ],
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: Space.s32),
               FilledButton.icon(
                 onPressed: _isConnecting ? null : _scanAndConnect,
                 icon: const Icon(Icons.qr_code_scanner_rounded),
@@ -404,7 +404,7 @@ class _PhoneRemoteScreenState extends State<PhoneRemoteScreen> {
                 child: const Text('Paste pairing link instead'),
               ),
               if (_isScanning) ...[
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: Space.s12),
                 TextButton(
                   onPressed: () async {
                     await _stopBleScan();
@@ -476,10 +476,10 @@ class _RemoteQrScannerState extends State<_RemoteQrScanner> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: ZoraColors.media,
       appBar: AppBar(
         title: const Text('Scan TV QR code'),
-        backgroundColor: AppColors.background,
+        backgroundColor: ZoraColors.canvas,
       ),
       body: Stack(
         fit: StackFit.expand,
@@ -501,18 +501,18 @@ class _RemoteQrScannerState extends State<_RemoteQrScanner> {
             alignment: Alignment.bottomCenter,
             child: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
+                padding: const EdgeInsets.all(Space.s24),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: AppColors.background.withValues(alpha: 0.85),
+                    color: ZoraColors.canvas.withValues(alpha: 0.85),
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: const Padding(
-                    padding: EdgeInsets.all(AppSpacing.md),
+                    padding: EdgeInsets.all(Space.s16),
                     child: Text(
                       'Point your camera at the QR code shown on the TV.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.textPrimary),
+                      style: TextStyle(color: ZoraColors.text),
                     ),
                   ),
                 ),

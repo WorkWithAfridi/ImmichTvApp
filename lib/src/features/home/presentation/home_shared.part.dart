@@ -37,7 +37,7 @@ class _SectionFrame extends StatelessWidget {
               compact: true,
               onPressed: onToggleSidebar,
             ),
-            SizedBox(width: scale.space(AppSpacing.sm, min: 10, max: 12)),
+            SizedBox(width: scale.space(Space.s12, min: 10, max: 12)),
             Expanded(
               child: Text(
                 title,
@@ -50,7 +50,7 @@ class _SectionFrame extends StatelessWidget {
               ),
             ),
             if (trailing != null) ...[
-              SizedBox(width: scale.space(AppSpacing.md, min: 12, max: 16)),
+              SizedBox(width: scale.space(Space.s16, min: 12, max: 16)),
               trailing!,
             ],
           ],
@@ -58,12 +58,12 @@ class _SectionFrame extends StatelessWidget {
         SizedBox(
           height: compactChrome
               ? scale.space(4, min: 4, max: 6)
-              : scale.space(AppSpacing.xs, min: 8, max: 8),
+              : scale.space(Space.s8, min: 8, max: 8),
         ),
         SizedBox(
           height: compactChrome
               ? scale.space(14, min: 12, max: 16)
-              : scale.space(AppSpacing.lg, min: 20, max: 24),
+              : scale.space(Space.s24, min: 20, max: 24),
         ),
         Expanded(child: child),
       ],
@@ -93,7 +93,7 @@ class _AssetSortSelector extends StatelessWidget {
             isSelected: value == AssetSortOrder.newestFirst,
             onPressed: () => onChanged(AssetSortOrder.newestFirst),
           ),
-          SizedBox(width: scale.space(AppSpacing.xs, min: 8, max: 10)),
+          SizedBox(width: scale.space(Space.s8, min: 8, max: 10)),
           _AssetSortChip(
             label: 'Oldest',
             isSelected: value == AssetSortOrder.oldestFirst,
@@ -125,26 +125,26 @@ class _AssetSortChip extends StatelessWidget {
       onPressed: onPressed,
       builder: (context, focusState) {
         return AnimatedContainer(
-          duration: AppDurations.normal,
+          duration: ZoraMotion.state,
           padding: EdgeInsets.symmetric(
-            horizontal: scale.space(AppSpacing.md, min: 14, max: 16),
-            vertical: scale.space(AppSpacing.sm, min: 10, max: 12),
+            horizontal: scale.space(Space.s16, min: 14, max: 16),
+            vertical: scale.space(Space.s12, min: 10, max: 12),
           ),
           decoration: AppFocusDecoration.surface(
             isFocused: focusState.isFocused,
             isSelected: isSelected,
-            backgroundColor: AppColors.panel,
-            activeBackgroundColor: AppColors.panelActive,
-            selectedBackgroundColor: AppColors.focus.withValues(alpha: 0.18),
+            backgroundColor: ZoraColors.surface,
+            activeBackgroundColor: ZoraColors.surfaceSubtle,
+            selectedBackgroundColor: ZoraColors.focus.withValues(alpha: 0.18),
             borderRadius: BorderRadius.circular(
-              scale.radius(AppRadii.pill, min: 999, max: 999),
+              scale.radius(Radii.pill, min: 999, max: 999),
             ),
           ),
           child: Text(
             label,
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w800,
-              color: Colors.white,
+              color: ZoraColors.text,
               fontSize: scale.text(14, min: 12, max: 14),
             ),
           ),
@@ -191,7 +191,7 @@ class _TimelineLoadingSkeleton extends StatelessWidget {
     return ListView.separated(
       itemCount: 4,
       separatorBuilder: (_, _) =>
-          SizedBox(height: scale.space(AppSpacing.xl, min: 24, max: 32)),
+          SizedBox(height: scale.space(Space.s32, min: 24, max: 32)),
       itemBuilder: (context, index) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,18 +199,18 @@ class _TimelineLoadingSkeleton extends StatelessWidget {
             Row(
               children: [
                 const LoadingSkeleton(width: 140, height: 20, borderRadius: 10),
-                SizedBox(width: scale.space(AppSpacing.sm, min: 10, max: 12)),
+                SizedBox(width: scale.space(Space.s12, min: 10, max: 12)),
                 Expanded(
                   child: LoadingSkeleton(
                     height: 1,
                     borderRadius: 1,
-                    baseColor: AppColors.border.withValues(alpha: 0.9),
-                    highlightColor: AppColors.border.withValues(alpha: 0.45),
+                    baseColor: ZoraColors.borderSubtle.withValues(alpha: 0.9),
+                    highlightColor: ZoraColors.borderSubtle.withValues(alpha: 0.45),
                   ),
                 ),
               ],
             ),
-            SizedBox(height: scale.space(AppSpacing.md, min: 14, max: 16)),
+            SizedBox(height: scale.space(Space.s16, min: 14, max: 16)),
             SizedBox(
               height: scale.sizeOf(180, min: 156, max: 180),
               child: ListView.separated(
@@ -223,7 +223,7 @@ class _TimelineLoadingSkeleton extends StatelessWidget {
                   return LoadingSkeleton(
                     width: width,
                     height: scale.sizeOf(180, min: 156, max: 180),
-                    borderRadius: AppRadii.xl,
+                    borderRadius: Radii.card,
                   );
                 },
               ),
@@ -256,7 +256,7 @@ class _AssetGridLoadingSkeleton extends StatelessWidget {
           height: leadingHeight,
           borderRadius: 10,
         ),
-        SizedBox(height: scale.space(AppSpacing.lg, min: 20, max: 24)),
+        SizedBox(height: scale.space(Space.s24, min: 20, max: 24)),
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -269,7 +269,7 @@ class _AssetGridLoadingSkeleton extends StatelessWidget {
                   screenSize,
                 ),
                 itemBuilder: (context, index) =>
-                    const LoadingSkeleton(borderRadius: AppRadii.xl),
+                    const LoadingSkeleton(borderRadius: Radii.card),
               );
             },
           ),
@@ -300,7 +300,7 @@ class _AlbumBrowserLoadingSkeleton extends StatelessWidget {
               width: _responsiveAlbumRailWidth(constraints.maxWidth, scale),
               child: rail,
             ),
-            SizedBox(width: scale.space(AppSpacing.xl, min: 24, max: 32)),
+            SizedBox(width: scale.space(Space.s32, min: 24, max: 32)),
             const Expanded(child: content),
           ],
         );
@@ -324,11 +324,11 @@ class _AlbumRailLoadingSkeleton extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         itemCount: 5,
         separatorBuilder: (context, index) =>
-            SizedBox(width: scale.space(AppSpacing.md, min: 14, max: 16)),
+            SizedBox(width: scale.space(Space.s16, min: 14, max: 16)),
         itemBuilder: (context, index) => LoadingSkeleton(
           width: scale.sizeOf(196, min: 176, max: 204),
           height: scale.sizeOf(128, min: 116, max: 136),
-          borderRadius: AppRadii.xl,
+          borderRadius: Radii.card,
         ),
       );
     }
@@ -337,9 +337,9 @@ class _AlbumRailLoadingSkeleton extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       itemCount: 5,
       separatorBuilder: (context, index) =>
-          SizedBox(height: scale.space(AppSpacing.md, min: 14, max: 16)),
+          SizedBox(height: scale.space(Space.s16, min: 14, max: 16)),
       itemBuilder: (context, index) =>
-          const LoadingSkeleton(height: 110, borderRadius: AppRadii.xl),
+          const LoadingSkeleton(height: 110, borderRadius: Radii.card),
     );
   }
 }
@@ -392,7 +392,7 @@ class _TimelineSectionFrame extends StatelessWidget {
                       onPressed: onToggleSidebar,
                     ),
                     SizedBox(
-                      width: scale.space(AppSpacing.sm, min: 10, max: 12),
+                      width: scale.space(Space.s12, min: 10, max: 12),
                     ),
                     Expanded(
                       child: Text(
@@ -410,7 +410,7 @@ class _TimelineSectionFrame extends StatelessWidget {
                 SizedBox(
                   height: compactChrome
                       ? scale.space(4, min: 4, max: 6)
-                      : scale.space(AppSpacing.xs, min: 8, max: 8),
+                      : scale.space(Space.s8, min: 8, max: 8),
                 ),
               ],
             );
@@ -425,7 +425,7 @@ class _TimelineSectionFrame extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Flexible(flex: 3, child: titleBlock),
-                SizedBox(width: scale.space(AppSpacing.md, min: 12, max: 16)),
+                SizedBox(width: scale.space(Space.s16, min: 12, max: 16)),
                 Expanded(
                   flex: 4,
                   child: Align(
@@ -445,7 +445,7 @@ class _TimelineSectionFrame extends StatelessWidget {
         SizedBox(
           height: compactChrome
               ? scale.space(14, min: 12, max: 16)
-              : scale.space(AppSpacing.lg, min: 20, max: 24),
+              : scale.space(Space.s24, min: 20, max: 24),
         ),
         Expanded(child: child),
       ],
@@ -500,19 +500,19 @@ class _TimelineYearRailState extends State<_TimelineYearRail> {
             'Year:',
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w800,
-              color: AppColors.textSecondary,
+              color: ZoraColors.textSecondary,
               fontSize: compactChrome
                   ? scale.text(13, min: 11, max: 13)
                   : scale.text(14, min: 12, max: 14),
             ),
           ),
-          SizedBox(width: scale.space(AppSpacing.sm, min: 10, max: 12)),
+          SizedBox(width: scale.space(Space.s12, min: 10, max: 12)),
           Expanded(
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: widget.years.length,
               separatorBuilder: (_, _) =>
-                  SizedBox(width: scale.space(AppSpacing.xs, min: 8, max: 10)),
+                  SizedBox(width: scale.space(Space.s8, min: 8, max: 10)),
               itemBuilder: (context, index) {
                 final year = widget.years[index];
                 return _TimelineYearChip(
@@ -562,19 +562,19 @@ class _TimelineYearChipState extends State<_TimelineYearChip> {
         final isSelected = widget.isSelected;
 
         return AnimatedContainer(
-          duration: AppDurations.normal,
+          duration: ZoraMotion.state,
           padding: EdgeInsets.symmetric(
-            horizontal: scale.space(AppSpacing.md, min: 14, max: 16),
-            vertical: scale.space(AppSpacing.xs, min: 7, max: 8),
+            horizontal: scale.space(Space.s16, min: 14, max: 16),
+            vertical: scale.space(Space.s8, min: 7, max: 8),
           ),
           decoration: AppFocusDecoration.surface(
             isFocused: isFocused,
             isSelected: isSelected,
-            backgroundColor: AppColors.panel,
-            activeBackgroundColor: AppColors.panelActive,
-            selectedBackgroundColor: AppColors.focus.withValues(alpha: 0.18),
+            backgroundColor: ZoraColors.surface,
+            activeBackgroundColor: ZoraColors.surfaceSubtle,
+            selectedBackgroundColor: ZoraColors.focus.withValues(alpha: 0.18),
             borderRadius: BorderRadius.circular(
-              scale.radius(AppRadii.pill, min: 999, max: 999),
+              scale.radius(Radii.pill, min: 999, max: 999),
             ),
           ),
           child: Center(
@@ -582,7 +582,7 @@ class _TimelineYearChipState extends State<_TimelineYearChip> {
               '${widget.year}',
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w800,
-                color: Colors.white,
+                color: ZoraColors.text,
                 fontSize: scale.text(14, min: 12, max: 14),
               ),
             ),
@@ -621,7 +621,7 @@ class _InfoPanel extends StatelessWidget {
               color: accent,
               size: scale.sizeOf(34, min: 28, max: 34),
             ),
-            SizedBox(height: scale.space(AppSpacing.md, min: 14, max: 16)),
+            SizedBox(height: scale.space(Space.s16, min: 14, max: 16)),
             Text(
               title,
               textAlign: TextAlign.center,
@@ -630,12 +630,12 @@ class _InfoPanel extends StatelessWidget {
                 fontSize: scale.text(24, min: 18, max: 24),
               ),
             ),
-            SizedBox(height: scale.space(AppSpacing.sm, min: 10, max: 12)),
+            SizedBox(height: scale.space(Space.s12, min: 10, max: 12)),
             Text(
               body,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
+                color: ZoraColors.textSecondary,
                 height: 1.6,
                 fontSize: scale.text(14, min: 12, max: 14),
               ),

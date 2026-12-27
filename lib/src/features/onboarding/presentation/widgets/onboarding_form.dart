@@ -2,17 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/domain/entities/immich_auth_method.dart';
-import '../../../../core/design_system/foundations/app_colors.dart';
-import '../../../../core/design_system/foundations/app_durations.dart';
 import '../../../../core/design_system/foundations/app_focus_decoration.dart';
-import '../../../../core/design_system/foundations/app_radii.dart';
 import '../../../../core/design_system/foundations/app_scale.dart';
-import '../../../../core/design_system/foundations/app_spacing.dart';
 import '../../../../core/tv/tv_focusable.dart';
 import '../../../../core/design_system/components/on_screen_keyboard/on_screen_keyboard.dart';
 import 'onboarding_input_method.dart';
 import '../view_models/onboarding_state.dart';
 import 'onboarding_status_banner.dart';
+import '../../../../core/design_system/foundations/zora_colors.dart';
+import '../../../../core/design_system/foundations/zora_layout.dart';
 
 enum OnboardingKeyboardField {
   server,
@@ -128,7 +126,7 @@ class OnboardingForm extends StatelessWidget {
               fontSize: scale.text(22, min: 18, max: 26),
             );
     final pinCaptionStyle = theme.textTheme.bodyMedium?.copyWith(
-      color: AppColors.textSecondary,
+      color: ZoraColors.textSecondary,
       fontSize: scale.text(15, min: 13, max: 17),
       height: 1.45,
     );
@@ -157,7 +155,7 @@ class OnboardingForm extends StatelessWidget {
                       ? theme.textTheme.titleSmall
                       : theme.textTheme.bodyLarge)
                   ?.copyWith(
-                    color: AppColors.textMuted,
+                    color: ZoraColors.textMuted,
                     fontSize: scale.text(16, min: 14, max: 18),
                   ),
         ),
@@ -270,7 +268,7 @@ class OnboardingForm extends StatelessWidget {
                 'Choose how this profile should connect to your Immich server.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: ZoraColors.textSecondary,
                   fontSize: scale.text(14, min: 12, max: 16),
                   height: 1.45,
                 ),
@@ -381,7 +379,7 @@ class OnboardingForm extends StatelessWidget {
                         ),
                       ),
                       SizedBox(
-                        width: scale.space(AppSpacing.xs, min: 8, max: 8),
+                        width: scale.space(Space.s8, min: 8, max: 8),
                       ),
                       _ApiKeyPasteButton(
                         focusNode: apiKeyPasteFocusNode,
@@ -526,7 +524,7 @@ class _BackToInputSelectorButton extends StatelessWidget {
         enabled: enabled,
         onPressed: enabled ? onPressed : null,
         builder: (_, state) => AnimatedContainer(
-          duration: AppDurations.normal,
+          duration: ZoraMotion.state,
           width: double.infinity,
           padding: EdgeInsets.symmetric(
             horizontal: scale.space(18, min: 16, max: 22),
@@ -535,24 +533,24 @@ class _BackToInputSelectorButton extends StatelessWidget {
           decoration: AppFocusDecoration.surface(
             isFocused: state.isFocused,
             isActive: state.isActive,
-            backgroundColor: AppColors.backgroundElevated,
-            activeBackgroundColor: AppColors.surfaceMuted,
+            backgroundColor: ZoraColors.surfaceRaised,
+            activeBackgroundColor: ZoraColors.surfaceSubtle,
             borderRadius: BorderRadius.circular(
-              scale.radius(AppRadii.md, min: 12, max: 18),
+              scale.radius(Radii.control, min: 12, max: 18),
             ),
           ),
           child: Row(
             children: [
               Icon(
                 Icons.arrow_back_rounded,
-                color: AppColors.textPrimary,
+                color: ZoraColors.text,
                 size: scale.sizeOf(20, min: 18, max: 22),
               ),
               SizedBox(width: scale.space(10, min: 8, max: 12)),
               Text(
                 'Back to input method',
                 style: theme.textTheme.bodyLarge?.copyWith(
-                  color: AppColors.textPrimary,
+                  color: ZoraColors.text,
                   fontWeight: FontWeight.w700,
                   fontSize: scale.text(16, min: 14, max: 18),
                 ),
@@ -814,7 +812,7 @@ class _AuthMethodSelector extends StatelessWidget {
             enabled: enabled,
             onPressed: () => onSelected(ImmichAuthMethod.password),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: Space.s12),
           _AuthMethodOption(
             label: 'API Key',
             subtitle: 'Personal access key',
@@ -870,26 +868,26 @@ class _ApiKeyPasteButton extends StatelessWidget {
         onPressed: onPressed,
         builder: (_, focusState) {
           return AnimatedContainer(
-            duration: AppDurations.normal,
+            duration: ZoraMotion.state,
             width: scale.sizeOf(56, min: 52, max: 60),
             height: scale.sizeOf(56, min: 52, max: 60),
             decoration: BoxDecoration(
               color: focusState.isActive
-                  ? AppColors.surfaceMuted
-                  : AppColors.backgroundElevated,
+                  ? ZoraColors.surfaceSubtle
+                  : ZoraColors.surfaceRaised,
               borderRadius: BorderRadius.circular(
-                scale.radius(AppRadii.md, min: 14, max: 16),
+                scale.radius(Radii.control, min: 14, max: 16),
               ),
               border: focusState.isActive
                   ? Border.all(
-                      color: AppColors.focus,
+                      color: ZoraColors.focus,
                       width: focusState.isFocused ? 3.2 : 2.4,
                     )
                   : null,
               boxShadow: focusState.isFocused
                   ? const [
                       BoxShadow(
-                        color: AppColors.focusGlow,
+                        color: ZoraColors.focusHalo,
                         blurRadius: 24,
                         spreadRadius: 2,
                       ),
@@ -898,7 +896,7 @@ class _ApiKeyPasteButton extends StatelessWidget {
             ),
             child: Icon(
               Icons.content_paste_rounded,
-              color: AppColors.textPrimary,
+              color: ZoraColors.text,
               size: scale.sizeOf(24, min: 20, max: 24),
             ),
           );
@@ -942,28 +940,28 @@ class _AuthMethodOption extends StatelessWidget {
             final isHighlighted = focusState.isActive || isSelected;
 
             return AnimatedContainer(
-              duration: AppDurations.normal,
+              duration: ZoraMotion.state,
               padding: EdgeInsets.symmetric(
                 horizontal: scale.space(16, min: 14, max: 18),
                 vertical: scale.space(14, min: 12, max: 16),
               ),
               decoration: BoxDecoration(
                 color: isHighlighted
-                    ? AppColors.surfaceMuted
-                    : AppColors.backgroundElevated,
+                    ? ZoraColors.surfaceSubtle
+                    : ZoraColors.surfaceRaised,
                 borderRadius: BorderRadius.circular(
-                  scale.radius(AppRadii.md, min: 14, max: 16),
+                  scale.radius(Radii.control, min: 14, max: 16),
                 ),
                 border: focusState.isActive
                     ? Border.all(
-                        color: AppColors.focus,
+                        color: ZoraColors.focus,
                         width: focusState.isFocused ? 3.2 : 2.4,
                       )
                     : null,
                 boxShadow: focusState.isFocused
                     ? const [
                         BoxShadow(
-                          color: AppColors.focusGlow,
+                          color: ZoraColors.focusHalo,
                           blurRadius: 24,
                           spreadRadius: 2,
                         ),
@@ -977,14 +975,14 @@ class _AuthMethodOption extends StatelessWidget {
                     label,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: ZoraColors.text,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xxs),
+                  const SizedBox(height: Space.s8),
                   Text(
                     subtitle,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: ZoraColors.textSecondary,
                       height: 1.35,
                     ),
                   ),

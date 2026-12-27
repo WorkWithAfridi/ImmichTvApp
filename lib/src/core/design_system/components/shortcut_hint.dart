@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
+import '../foundations/zora_colors.dart';
+import '../foundations/zora_layout.dart';
 
-import '../foundations/app_colors.dart';
-import '../foundations/app_radii.dart';
-import '../foundations/app_spacing.dart';
 
 class ShortcutHint extends StatelessWidget {
   const ShortcutHint({
@@ -17,11 +16,11 @@ class ShortcutHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final horizontalPadding = size == ShortcutHintSize.large
-        ? AppSpacing.md
-        : AppSpacing.sm;
+        ? Space.s16
+        : Space.s12;
     final verticalPadding = size == ShortcutHintSize.large
-        ? AppSpacing.sm
-        : AppSpacing.xs;
+        ? Space.s12
+        : Space.s8;
     final textStyle = size == ShortcutHintSize.large
         ? Theme.of(context).textTheme.titleSmall
         : Theme.of(context).textTheme.labelMedium;
@@ -32,14 +31,14 @@ class ShortcutHint extends StatelessWidget {
         vertical: verticalPadding,
       ),
       decoration: BoxDecoration(
-        color: AppColors.backgroundElevated,
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-        border: Border.all(color: AppColors.border),
+        color: ZoraColors.surfaceRaised,
+        borderRadius: BorderRadius.circular(Radii.pill),
+        border: Border.all(color: ZoraColors.borderSubtle),
       ),
       child: Text(
         label,
         style: textStyle?.copyWith(
-          color: AppColors.textSecondary,
+          color: ZoraColors.textSecondary,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.2,
         ),

@@ -143,7 +143,7 @@ class _PeopleBrowserState extends State<_PeopleBrowser> {
       return _InfoPanel(
         title: 'People are unavailable right now',
         body: widget.errorMessage ?? 'Try again in a moment.',
-        accent: AppColors.error,
+        accent: ZoraColors.negativeText,
       );
     }
 
@@ -151,7 +151,7 @@ class _PeopleBrowserState extends State<_PeopleBrowser> {
       return const _InfoPanel(
         title: 'No people yet',
         body: 'Recognized faces will appear here.',
-        accent: AppColors.textMuted,
+        accent: ZoraColors.textMuted,
       );
     }
 
@@ -184,7 +184,7 @@ class _PeopleBrowserState extends State<_PeopleBrowser> {
               width: _responsiveAlbumRailWidth(constraints.maxWidth, scale),
               child: peopleRail,
             ),
-            SizedBox(width: scale.space(AppSpacing.xl, min: 24, max: 32)),
+            SizedBox(width: scale.space(Space.s32, min: 24, max: 32)),
             Expanded(child: _buildPersonContent(selectedPerson)),
           ],
         );
@@ -216,7 +216,7 @@ class _PeopleBrowserState extends State<_PeopleBrowser> {
       return _InfoPanel(
         title: 'This person could not load',
         body: _personAssetsError!,
-        accent: AppColors.error,
+        accent: ZoraColors.negativeText,
       );
     }
 
@@ -225,7 +225,7 @@ class _PeopleBrowserState extends State<_PeopleBrowser> {
         title: 'No assets for ${selectedPerson.name}',
         body:
             'This person does not have any recognized assets that can be displayed yet.',
-        accent: AppColors.textMuted,
+        accent: ZoraColors.textMuted,
       );
     }
 
@@ -459,7 +459,7 @@ class _PeopleRail extends StatelessWidget {
       key: const PageStorageKey<String>('people-rail-vertical'),
       itemCount: people.length,
       separatorBuilder: (_, _) =>
-          SizedBox(height: scale.space(AppSpacing.sm, min: 10, max: 12)),
+          SizedBox(height: scale.space(Space.s12, min: 10, max: 12)),
       itemBuilder: (context, index) {
         final person = people[index];
         return _PersonSummaryTile(
@@ -511,24 +511,24 @@ class _PersonSummaryTileState extends State<_PersonSummaryTile> {
         final isActive = widget.isSelected || focusState.isActive;
 
         return AnimatedContainer(
-          duration: AppDurations.normal,
+          duration: ZoraMotion.state,
           padding: EdgeInsets.all(
-            scale.space(AppSpacing.md, min: 14, max: 18),
+            scale.space(Space.s16, min: 14, max: 18),
           ),
           decoration: AppFocusDecoration.surface(
             isFocused: isFocused,
             isActive: isActive,
             isSelected: widget.isSelected,
-            backgroundColor: AppColors.panel,
-            activeBackgroundColor: AppColors.panelActive,
+            backgroundColor: ZoraColors.surface,
+            activeBackgroundColor: ZoraColors.surfaceSubtle,
             borderRadius: BorderRadius.circular(
-              scale.radius(AppRadii.lg, min: 20, max: 24),
+              scale.radius(Radii.card, min: 20, max: 24),
             ),
           ),
           child: Row(
             children: [
               _PersonAvatar(session: widget.session, person: widget.person),
-              SizedBox(width: scale.space(AppSpacing.md, min: 14, max: 16)),
+              SizedBox(width: scale.space(Space.s16, min: 14, max: 16)),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -596,15 +596,15 @@ class _PersonAvatar extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: AppColors.surfaceMuted,
-          border: Border.all(color: AppColors.borderStrong),
+          color: ZoraColors.surfaceSubtle,
+          border: Border.all(color: ZoraColors.borderStrong),
         ),
         child: Center(
           child: Text(
             person.name.characters.first.toUpperCase(),
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: ZoraColors.text,
               fontSize: scale.text(20, min: 16, max: 22),
             ),
           ),

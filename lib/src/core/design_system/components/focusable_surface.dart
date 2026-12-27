@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../foundations/app_colors.dart';
-import '../foundations/app_durations.dart';
 import '../foundations/app_focus_decoration.dart';
-import '../foundations/app_radii.dart';
 import '../../tv/tv_focusable.dart';
+import '../foundations/zora_colors.dart';
+import '../foundations/zora_layout.dart';
 
 class FocusableSurface extends StatefulWidget {
   const FocusableSurface({
@@ -14,9 +13,9 @@ class FocusableSurface extends StatefulWidget {
     this.autofocus = false,
     this.width,
     this.padding = const EdgeInsets.all(20),
-    this.borderRadius = AppRadii.lg,
-    this.backgroundColor = AppColors.backgroundElevated,
-    this.borderColor = AppColors.border,
+    this.borderRadius = Radii.card,
+    this.backgroundColor = ZoraColors.surfaceRaised,
+    this.borderColor = ZoraColors.borderSubtle,
   });
 
   final Widget child;
@@ -42,11 +41,11 @@ class _FocusableSurfaceState extends State<FocusableSurface> {
       onPressed: widget.onPressed,
       builder: (_, state) {
         final activeBackgroundColor =
-            Color.lerp(widget.backgroundColor, Colors.white, 0.04) ??
+            Color.lerp(widget.backgroundColor, ZoraColors.text, 0.04) ??
             widget.backgroundColor;
 
         return AnimatedContainer(
-          duration: AppDurations.normal,
+          duration: ZoraMotion.state,
           curve: Curves.easeOutCubic,
           width: widget.width,
           padding: widget.padding,

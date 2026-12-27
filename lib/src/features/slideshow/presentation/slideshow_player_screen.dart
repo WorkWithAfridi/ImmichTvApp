@@ -6,14 +6,13 @@ import 'package:flutter/services.dart';
 
 import '../../../core/domain/entities/asset_summary.dart';
 import '../../../core/domain/entities/immich_auth_method.dart';
-import '../../../core/design_system/foundations/app_colors.dart';
-import '../../../core/design_system/foundations/app_radii.dart';
-import '../../../core/design_system/foundations/app_spacing.dart';
 import '../../../core/design_system/components/authenticated_asset_image.dart';
 import '../../../core/design_system/components/loading_skeleton.dart';
 import '../../../core/tv/tv_focusable.dart';
 import '../../remote_pairing/presentation/tv_remote_actions.dart';
 import '../domain/slideshow_page_loader.dart';
+import '../../../core/design_system/foundations/zora_colors.dart';
+import '../../../core/design_system/foundations/zora_layout.dart';
 
 class SlideshowPlayerScreen extends StatefulWidget {
   const SlideshowPlayerScreen({
@@ -176,15 +175,15 @@ class _SlideshowPlayerScreenState extends State<SlideshowPlayerScreen>
           focusNode: _slideshowFocusNode,
           autofocus: true,
           child: Scaffold(
-            backgroundColor: AppColors.background,
+            backgroundColor: ZoraColors.canvas,
             body: Stack(
               children: [
                 Positioned.fill(
                   child: Center(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xxl,
-                        vertical: AppSpacing.xl,
+                        horizontal: Space.s40,
+                        vertical: Space.s32,
                       ),
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 420),
@@ -216,19 +215,19 @@ class _SlideshowPlayerScreenState extends State<SlideshowPlayerScreen>
                   child: Align(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                        color: ZoraColors.media.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(Radii.pill),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                          vertical: AppSpacing.sm,
+                          horizontal: Space.s24,
+                          vertical: Space.s12,
                         ),
                         child: Text(
                           _formatDate(asset.createdAt),
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(
-                                color: Colors.white,
+                                color: ZoraColors.text,
                                 fontWeight: FontWeight.w800,
                               ),
                         ),
@@ -237,8 +236,8 @@ class _SlideshowPlayerScreenState extends State<SlideshowPlayerScreen>
                   ),
                 ),
                 Positioned(
-                  left: AppSpacing.xl,
-                  right: AppSpacing.xl,
+                  left: Space.s32,
+                  right: Space.s32,
                   bottom: 48,
                   child: Align(
                     child: SafeArea(
@@ -255,7 +254,7 @@ class _SlideshowPlayerScreenState extends State<SlideshowPlayerScreen>
                             focusNode: _playPauseButtonFocusNode,
                             onPressed: _togglePlayback,
                           ),
-                          const SizedBox(width: AppSpacing.sm),
+                          const SizedBox(width: Space.s12),
                           _SlideshowActionButton(
                             width: 124,
                             icon: Icons.close_rounded,
@@ -437,26 +436,26 @@ class _SlideshowLoadingPlaceholder extends StatelessWidget {
     final theme = Theme.of(context);
 
     return ColoredBox(
-      color: Colors.black,
+      color: ZoraColors.media,
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               Icons.photo_outlined,
-              color: Colors.white.withValues(alpha: 0.92),
+              color: ZoraColors.text.withValues(alpha: 0.92),
               size: 44,
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: Space.s16),
             Text(
               'Loading photo',
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium?.copyWith(
-                color: Colors.white,
+                color: ZoraColors.text,
                 fontWeight: FontWeight.w800,
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: Space.s12),
             const LoadingSkeleton(
               width: 136,
               height: 8,
@@ -506,24 +505,24 @@ class _SlideshowActionButtonState extends State<_SlideshowActionButton> {
           return AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+              horizontal: Space.s24,
+              vertical: Space.s16,
             ),
             decoration: BoxDecoration(
               color: isFocused
-                  ? AppColors.focus.withValues(alpha: 0.24)
-                  : Colors.black.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(AppRadii.pill),
+                  ? ZoraColors.focus.withValues(alpha: 0.24)
+                  : ZoraColors.media.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(Radii.pill),
               border: Border.all(
                 color: isFocused
-                    ? AppColors.focus
-                    : Colors.white.withValues(alpha: 0.14),
+                    ? ZoraColors.focus
+                    : ZoraColors.text.withValues(alpha: 0.14),
                 width: isFocused ? 2.4 : 1.2,
               ),
               boxShadow: isFocused
                   ? [
                       BoxShadow(
-                        color: AppColors.focusGlow,
+                        color: ZoraColors.focusHalo,
                         blurRadius: 22,
                         spreadRadius: 2,
                       ),
@@ -535,12 +534,12 @@ class _SlideshowActionButtonState extends State<_SlideshowActionButton> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(widget.icon, size: 18, color: Colors.white),
-                  const SizedBox(width: AppSpacing.sm),
+                  Icon(widget.icon, size: 18, color: ZoraColors.text),
+                  const SizedBox(width: Space.s12),
                   Text(
                     widget.label,
                     style: theme.textTheme.titleSmall?.copyWith(
-                      color: Colors.white,
+                      color: ZoraColors.text,
                       fontWeight: FontWeight.w800,
                     ),
                   ),

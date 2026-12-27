@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/design_system/foundations/app_colors.dart';
-import '../../../../core/design_system/foundations/app_durations.dart';
 import '../../../../core/design_system/foundations/app_focus_decoration.dart';
 import '../../../../core/design_system/foundations/app_scale.dart';
-import '../../../../core/design_system/foundations/app_spacing.dart';
 import '../../../../core/tv/tv_focusable.dart';
 import '../../../app_flow/presentation/view_models/app_flow_view_model.dart';
+import '../../../../core/design_system/foundations/zora_colors.dart';
+import '../../../../core/design_system/foundations/zora_layout.dart';
 
 class AddProfileCard extends StatelessWidget {
   const AddProfileCard({super.key, required this.isTvLayout});
@@ -26,7 +25,7 @@ class AddProfileCard extends StatelessWidget {
         final isActive = focusState.isActive;
 
         return AnimatedScale(
-          duration: AppDurations.normal,
+          duration: ZoraMotion.state,
           scale: isActive ? 1.02 : 1,
           child: Padding(
             padding: EdgeInsets.symmetric(
@@ -39,14 +38,14 @@ class AddProfileCard extends StatelessWidget {
               children: [
                 Center(
                   child: AnimatedContainer(
-                    duration: AppDurations.normal,
+                    duration: ZoraMotion.state,
                     padding: EdgeInsets.all(
                       scale.space(isTvLayout ? 6 : 4, min: 4, max: 6),
                     ),
                     decoration: AppFocusDecoration.circle(
                       isFocused: isFocused,
                       isActive: isActive,
-                      backgroundColor: Colors.transparent,
+                      backgroundColor: ZoraColors.transparent,
                     ),
                     child: Container(
                       width: scale.sizeOf(
@@ -61,7 +60,7 @@ class AddProfileCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: ZoraColors.text.withValues(alpha: 0.08),
                       ),
                       child: Icon(
                         Icons.add_rounded,
@@ -70,7 +69,7 @@ class AddProfileCard extends StatelessWidget {
                           min: 30,
                           max: 38,
                         ),
-                        color: Colors.white,
+                        color: ZoraColors.text,
                       ),
                     ),
                   ),
@@ -98,7 +97,7 @@ class AddProfileCard extends StatelessWidget {
                             ),
                           ),
                 ),
-                SizedBox(height: scale.space(AppSpacing.xs, min: 8, max: 8)),
+                SizedBox(height: scale.space(Space.s8, min: 8, max: 8)),
                 Text(
                   'New account',
                   textAlign: TextAlign.center,
@@ -107,7 +106,7 @@ class AddProfileCard extends StatelessWidget {
                               ? theme.textTheme.titleSmall
                               : theme.textTheme.bodySmall)
                           ?.copyWith(
-                            color: AppColors.textSecondary,
+                            color: ZoraColors.textSecondary,
                             height: 1.4,
                             fontSize: scale.text(
                               isTvLayout ? 15 : 13,

@@ -5,15 +5,14 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/domain/entities/authenticated_session.dart';
 import '../../../../core/domain/entities/saved_profile.dart';
 import '../../../../core/domain/repositories/auth_repository.dart';
-import '../../../../core/design_system/foundations/app_colors.dart';
-import '../../../../core/design_system/foundations/app_durations.dart';
 import '../../../../core/design_system/foundations/app_focus_decoration.dart';
 import '../../../../core/design_system/foundations/app_scale.dart';
-import '../../../../core/design_system/foundations/app_spacing.dart';
 import '../../../../core/tv/tv_focusable.dart';
 import '../../../app_flow/presentation/view_models/app_flow_view_model.dart';
 import 'pin_unlock_screen.dart';
 import 'profile_avatar_color.dart';
+import '../../../../core/design_system/foundations/zora_colors.dart';
+import '../../../../core/design_system/foundations/zora_layout.dart';
 
 class SavedProfileCard extends StatelessWidget {
   const SavedProfileCard({
@@ -76,7 +75,7 @@ class SavedProfileCard extends StatelessWidget {
         final isActive = focusState.isActive;
 
         return AnimatedScale(
-          duration: AppDurations.normal,
+          duration: ZoraMotion.state,
           scale: isActive ? 1.02 : 1,
           child: Padding(
             padding: EdgeInsets.symmetric(
@@ -89,14 +88,14 @@ class SavedProfileCard extends StatelessWidget {
               children: [
                 Center(
                   child: AnimatedContainer(
-                    duration: AppDurations.normal,
+                    duration: ZoraMotion.state,
                     padding: EdgeInsets.all(
                       scale.space(isTvLayout ? 6 : 4, min: 4, max: 6),
                     ),
                     decoration: AppFocusDecoration.circle(
                       isFocused: isFocused,
                       isActive: isActive,
-                      backgroundColor: Colors.transparent,
+                      backgroundColor: ZoraColors.transparent,
                     ),
                     child: CircleAvatar(
                       radius: scale.sizeOf(
@@ -105,7 +104,7 @@ class SavedProfileCard extends StatelessWidget {
                         max: 50,
                       ),
                       backgroundColor: avatarColor,
-                      foregroundColor: Colors.white,
+                      foregroundColor: ZoraColors.text,
                       child: Text(
                         profile.initials,
                         style:
@@ -145,7 +144,7 @@ class SavedProfileCard extends StatelessWidget {
                             ),
                           ),
                 ),
-                SizedBox(height: scale.space(AppSpacing.xs, min: 8, max: 8)),
+                SizedBox(height: scale.space(Space.s8, min: 8, max: 8)),
                 Text(
                   profile.email,
                   textAlign: TextAlign.center,
@@ -156,7 +155,7 @@ class SavedProfileCard extends StatelessWidget {
                               ? theme.textTheme.titleSmall
                               : theme.textTheme.bodySmall)
                           ?.copyWith(
-                            color: AppColors.textSecondary,
+                            color: ZoraColors.textSecondary,
                             height: 1.4,
                             fontSize: scale.text(
                               isTvLayout ? 15 : 13,

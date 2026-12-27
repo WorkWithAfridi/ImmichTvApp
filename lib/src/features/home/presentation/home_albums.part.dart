@@ -140,7 +140,7 @@ class _AlbumBrowserState extends State<_AlbumBrowser> {
       return _InfoPanel(
         title: 'Albums are unavailable right now',
         body: widget.errorMessage ?? 'Try again in a moment.',
-        accent: AppColors.error,
+        accent: ZoraColors.negativeText,
       );
     }
 
@@ -148,7 +148,7 @@ class _AlbumBrowserState extends State<_AlbumBrowser> {
       return const _InfoPanel(
         title: 'No albums yet',
         body: 'Album collections will appear here.',
-        accent: AppColors.textMuted,
+        accent: ZoraColors.textMuted,
       );
     }
 
@@ -182,7 +182,7 @@ class _AlbumBrowserState extends State<_AlbumBrowser> {
               width: _responsiveAlbumRailWidth(constraints.maxWidth, scale),
               child: albumRail,
             ),
-            SizedBox(width: scale.space(AppSpacing.xl, min: 24, max: 32)),
+            SizedBox(width: scale.space(Space.s32, min: 24, max: 32)),
             Expanded(child: albumContent),
           ],
         );
@@ -217,7 +217,7 @@ class _AlbumBrowserState extends State<_AlbumBrowser> {
       return _InfoPanel(
         title: 'This album could not load',
         body: _albumAssetsError!,
-        accent: AppColors.error,
+        accent: ZoraColors.negativeText,
       );
     }
 
@@ -226,7 +226,7 @@ class _AlbumBrowserState extends State<_AlbumBrowser> {
         title: 'No assets in ${selectedAlbum.name}',
         body:
             'This album does not contain any assets that can be displayed yet.',
-        accent: AppColors.textMuted,
+        accent: ZoraColors.textMuted,
       );
     }
 
@@ -457,8 +457,8 @@ class _AlbumRail extends StatelessWidget {
       scrollDirection: horizontal ? Axis.horizontal : Axis.vertical,
       itemCount: albums.length,
       separatorBuilder: (_, _) => SizedBox(
-        width: horizontal ? scale.space(AppSpacing.sm, min: 10, max: 12) : 0,
-        height: horizontal ? 0 : scale.space(AppSpacing.sm, min: 10, max: 12),
+        width: horizontal ? scale.space(Space.s12, min: 10, max: 12) : 0,
+        height: horizontal ? 0 : scale.space(Space.s12, min: 10, max: 12),
       ),
       itemBuilder: (context, index) {
         final album = albums[index];
@@ -514,10 +514,10 @@ class _AlbumSummaryTileState extends State<_AlbumSummaryTile> {
         final isActive = widget.isSelected || focusState.isActive;
 
         return AnimatedContainer(
-          duration: AppDurations.normal,
+          duration: ZoraMotion.state,
           padding: EdgeInsets.all(
             scale.space(
-              widget.compact ? AppSpacing.sm : AppSpacing.md,
+              widget.compact ? Space.s12 : Space.s16,
               min: widget.compact ? 12 : 14,
               max: widget.compact ? 14 : 18,
             ),
@@ -526,11 +526,11 @@ class _AlbumSummaryTileState extends State<_AlbumSummaryTile> {
             isFocused: isFocused,
             isActive: isActive,
             isSelected: widget.isSelected,
-            backgroundColor: AppColors.panel,
-            activeBackgroundColor: AppColors.panelActive,
+            backgroundColor: ZoraColors.surface,
+            activeBackgroundColor: ZoraColors.surfaceSubtle,
             borderRadius: BorderRadius.circular(
               scale.radius(
-                AppRadii.lg,
+                Radii.card,
                 min: widget.compact ? 18 : 20,
                 max: widget.compact ? 20 : 24,
               ),
@@ -555,7 +555,7 @@ class _AlbumSummaryTileState extends State<_AlbumSummaryTile> {
               ),
               SizedBox(
                 height: scale.space(
-                  AppSpacing.xs,
+                  Space.s8,
                   min: 4,
                   max: 6,
                 ),
@@ -563,7 +563,7 @@ class _AlbumSummaryTileState extends State<_AlbumSummaryTile> {
               Text(
                 '${widget.album.assetCount} assets',
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: ZoraColors.textSecondary,
                   fontSize: scale.text(
                     widget.compact ? 10 : 11,
                     min: 9,

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../foundations/zora_colors.dart';
 
 /// Animated Immich-inspired flower mark, drawn with a painter so it stays
 /// sharp at any TV density and does not depend on a static cover image.
@@ -139,7 +140,7 @@ class ImmichFlowerPainter extends CustomPainter {
 
     if (centerScale > 0) {
       final centerPaint = Paint()
-        ..color = Colors.white
+        ..color = ZoraColors.text
         ..style = PaintingStyle.fill;
       canvas.drawCircle(
         center,

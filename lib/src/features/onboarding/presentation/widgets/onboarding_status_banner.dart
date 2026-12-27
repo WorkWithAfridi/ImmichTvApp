@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/design_system/foundations/app_colors.dart';
 import '../../../../core/design_system/foundations/app_scale.dart';
+import '../../../../core/design_system/foundations/zora_colors.dart';
 
 class OnboardingStatusBanner extends StatelessWidget {
   const OnboardingStatusBanner({
@@ -48,7 +48,7 @@ class OnboardingStatusBanner extends StatelessWidget {
             child: Text(
               message,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
+                color: ZoraColors.textSecondary,
                 fontSize: scale.text(16, min: 14, max: 17),
                 height: 1.5,
               ),

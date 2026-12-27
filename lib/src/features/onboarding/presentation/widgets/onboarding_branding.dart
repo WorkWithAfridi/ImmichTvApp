@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/domain/entities/immich_auth_method.dart';
-import '../../../../core/design_system/foundations/app_colors.dart';
 import '../../../../core/design_system/foundations/app_scale.dart';
 import '../view_models/onboarding_state.dart';
+import '../../../../core/design_system/foundations/zora_colors.dart';
 
 class OnboardingBranding extends StatelessWidget {
   const OnboardingBranding({
@@ -59,7 +59,7 @@ class OnboardingBranding extends StatelessWidget {
                         ? theme.textTheme.titleLarge
                         : theme.textTheme.titleMedium)
                     ?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: ZoraColors.textSecondary,
                       height: 1.5,
                       fontSize: scale.text(20, min: 16, max: 22),
                     ),

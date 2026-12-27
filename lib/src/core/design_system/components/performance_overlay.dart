@@ -1,12 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/painting.dart';
 
 import '../../performance/rebuild_metrics.dart';
-import '../foundations/app_colors.dart';
-import '../foundations/app_radii.dart';
-import '../foundations/app_spacing.dart';
+import '../foundations/zora_colors.dart';
+import '../foundations/zora_layout.dart';
 
 /// Debug-only HUD showing image cache pressure and rebuild counts.
 /// Only mounted when `immichtv.profile` is set via `--dart-define`.
@@ -58,22 +56,22 @@ class _ImmichPerformanceOverlayState extends State<ImmichPerformanceOverlay> {
       children: [
         widget.child,
         Positioned(
-          left: AppSpacing.md,
-          bottom: AppSpacing.md,
+          left: Space.s16,
+          bottom: Space.s16,
           child: ExcludeFocus(
             child: GestureDetector(
               onTap: () => setState(() => _expanded = !_expanded),
               child: Container(
                 constraints: const BoxConstraints(maxWidth: 360),
-                padding: const EdgeInsets.all(AppSpacing.md),
+                padding: const EdgeInsets.all(Space.s16),
                 decoration: BoxDecoration(
                   color: const Color(0xCC071017),
-                  borderRadius: BorderRadius.circular(AppRadii.md),
-                  border: Border.all(color: AppColors.focus),
+                  borderRadius: BorderRadius.circular(Radii.control),
+                  border: Border.all(color: ZoraColors.focus),
                 ),
                 child: DefaultTextStyle(
                   style: const TextStyle(
-                    color: AppColors.textPrimary,
+                    color: ZoraColors.text,
                     fontSize: 11,
                     fontFamily: 'monospace',
                     height: 1.35,
@@ -86,7 +84,7 @@ class _ImmichPerformanceOverlayState extends State<ImmichPerformanceOverlay> {
                         'PERF  (tap to expand)',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: AppColors.focus,
+                          color: ZoraColors.focus,
                         ),
                       ),
                       Text(

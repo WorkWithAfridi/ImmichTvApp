@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'zora_colors.dart';
 
-import 'app_colors.dart';
 
 class AppFocusDecoration {
   const AppFocusDecoration._();
@@ -29,7 +29,7 @@ class AppFocusDecoration {
           : backgroundColor,
       borderRadius: borderRadius,
       border: Border.all(
-        color: isFocused || isSelected ? AppColors.focus : AppColors.border,
+        color: isFocused || isSelected ? ZoraColors.focus : ZoraColors.borderSubtle,
         width: isFocused
             ? focusedBorderWidth
             : isSelected
@@ -39,7 +39,7 @@ class AppFocusDecoration {
       boxShadow: glow && isFocused
           ? const [
               BoxShadow(
-                color: AppColors.focusGlow,
+                color: ZoraColors.focusHalo,
                 blurRadius: 24,
                 spreadRadius: 2,
               ),
@@ -51,20 +51,20 @@ class AppFocusDecoration {
   static BoxDecoration circle({
     required bool isFocused,
     bool isActive = false,
-    Color backgroundColor = Colors.transparent,
+    Color backgroundColor = ZoraColors.transparent,
     Color? activeBackgroundColor,
   }) {
     return BoxDecoration(
       shape: BoxShape.circle,
       color: isActive ? (activeBackgroundColor ?? backgroundColor) : backgroundColor,
       border: Border.all(
-        color: isFocused ? AppColors.focus : AppColors.border,
+        color: isFocused ? ZoraColors.focus : ZoraColors.borderSubtle,
         width: isFocused ? focusedBorderWidth : unfocusedBorderWidth,
       ),
       boxShadow: isFocused
           ? const [
               BoxShadow(
-                color: AppColors.focusGlow,
+                color: ZoraColors.focusHalo,
                 blurRadius: 24,
                 spreadRadius: 2,
               ),

@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/design_system/foundations/app_colors.dart';
-import '../../../../core/design_system/foundations/app_durations.dart';
 import '../../../../core/design_system/foundations/app_focus_decoration.dart';
-import '../../../../core/design_system/foundations/app_radii.dart';
 import '../../../../core/design_system/foundations/app_scale.dart';
 import '../../../../core/tv/tv_focusable.dart';
 import 'onboarding_input_method.dart';
+import '../../../../core/design_system/foundations/zora_colors.dart';
+import '../../../../core/design_system/foundations/zora_layout.dart';
 
 class OnboardingInputSelector extends StatelessWidget {
   const OnboardingInputSelector({
@@ -91,7 +90,7 @@ class OnboardingInputSelector extends StatelessWidget {
               'Select input method',
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineSmall?.copyWith(
-                color: AppColors.textPrimary,
+                color: ZoraColors.text,
                 fontWeight: FontWeight.w800,
                 fontSize: scale.text(26, min: 22, max: 30),
               ),
@@ -101,7 +100,7 @@ class OnboardingInputSelector extends StatelessWidget {
               'Choose how you want to enter your server details.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
+                color: ZoraColors.textSecondary,
                 fontSize: scale.text(14, min: 12, max: 16),
               ),
             ),
@@ -264,17 +263,17 @@ class _InputMethodCard extends StatelessWidget {
           final isActive = focusState.isActive || selected;
 
           return AnimatedContainer(
-            duration: AppDurations.normal,
+            duration: ZoraMotion.state,
             padding: EdgeInsets.all(scale.space(12, min: 10, max: 14)),
             decoration: AppFocusDecoration.surface(
               isFocused: focusState.isFocused,
               isActive: isActive,
               isSelected: selected,
-              backgroundColor: AppColors.backgroundElevated,
-              activeBackgroundColor: AppColors.surfaceMuted,
-              selectedBackgroundColor: AppColors.surfaceMuted,
+              backgroundColor: ZoraColors.surfaceRaised,
+              activeBackgroundColor: ZoraColors.surfaceSubtle,
+              selectedBackgroundColor: ZoraColors.surfaceSubtle,
               borderRadius: BorderRadius.circular(
-                scale.radius(AppRadii.lg, min: 16, max: 20),
+                scale.radius(Radii.card, min: 16, max: 20),
               ),
             ),
             child: Stack(
@@ -283,23 +282,23 @@ class _InputMethodCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AnimatedScale(
-                      duration: AppDurations.normal,
+                      duration: ZoraMotion.state,
                       scale: focusState.isFocused ? 1.08 : 1,
                       child: AnimatedContainer(
-                        duration: AppDurations.normal,
+                        duration: ZoraMotion.state,
                         width: scale.sizeOf(48, min: 42, max: 54),
                         height: scale.sizeOf(48, min: 42, max: 54),
                         decoration: BoxDecoration(
                           color: focusState.isFocused || selected
-                              ? AppColors.focus.withValues(alpha: 0.2)
-                              : AppColors.surfaceMuted,
+                              ? ZoraColors.focus.withValues(alpha: 0.2)
+                              : ZoraColors.surfaceSubtle,
                           borderRadius: BorderRadius.circular(
-                            scale.radius(AppRadii.md, min: 12, max: 16),
+                            scale.radius(Radii.control, min: 12, max: 16),
                           ),
                         ),
                         child: Icon(
                           icon,
-                          color: AppColors.textPrimary,
+                          color: ZoraColors.text,
                           size: scale.sizeOf(27, min: 23, max: 31),
                         ),
                       ),
@@ -308,7 +307,7 @@ class _InputMethodCard extends StatelessWidget {
                     Text(
                       title,
                       style: theme.textTheme.titleLarge?.copyWith(
-                        color: AppColors.textPrimary,
+                        color: ZoraColors.text,
                         fontWeight: FontWeight.w800,
                         fontSize: scale.text(16, min: 14, max: 17),
                       ),
@@ -317,7 +316,7 @@ class _InputMethodCard extends StatelessWidget {
                     Text(
                       description,
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: ZoraColors.textSecondary,
                         height: 1.25,
                         fontSize: scale.text(11.5, min: 10, max: 12),
                       ),
@@ -332,12 +331,12 @@ class _InputMethodCard extends StatelessWidget {
                       width: scale.sizeOf(24, min: 20, max: 26),
                       height: scale.sizeOf(24, min: 20, max: 26),
                       decoration: const BoxDecoration(
-                        color: AppColors.focus,
+                        color: ZoraColors.focus,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.check_rounded,
-                        color: AppColors.textPrimary,
+                        color: ZoraColors.text,
                         size: scale.sizeOf(16, min: 14, max: 18),
                       ),
                     ),

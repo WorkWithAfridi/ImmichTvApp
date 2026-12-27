@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/design_system/foundations/app_colors.dart';
-import '../../../core/design_system/foundations/app_radii.dart';
-import '../../../core/design_system/foundations/app_spacing.dart';
 import '../domain/remote_command.dart';
+import '../../../core/design_system/foundations/zora_colors.dart';
+import '../../../core/design_system/foundations/zora_layout.dart';
 
 /// Touch-first controls for a phone paired with an Immich TV.
 ///
@@ -82,17 +81,17 @@ class _PhoneRemoteDashboardState extends State<PhoneRemoteDashboard> {
     final dpadSize = (size.width * 0.22).clamp(68.0, 88.0).toDouble();
 
     return ColoredBox(
-      color: AppColors.background,
+      color: ZoraColors.canvas,
       child: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.md,
-                AppSpacing.lg,
-                AppSpacing.lg,
+                Space.s24,
+                Space.s16,
+                Space.s24,
+                Space.s24,
               ),
               children: [
                 _ConnectionHeader(
@@ -100,14 +99,14 @@ class _PhoneRemoteDashboardState extends State<PhoneRemoteDashboard> {
                   isConnected: widget.isConnected,
                   onDisconnect: widget.onDisconnect,
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: Space.s16),
                 _ControlButton(
                   label: 'Back',
                   icon: Icons.arrow_back_rounded,
                   onPressed: widget.onBack,
                   expand: true,
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: Space.s24),
                 Center(
                   child: _DirectionPad(
                     buttonSize: dpadSize,
@@ -116,7 +115,7 @@ class _PhoneRemoteDashboardState extends State<PhoneRemoteDashboard> {
                   ),
                 ),
                 if (widget.isTextEntryActive) ...[
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: Space.s24),
                   _TextEntryPanel(
                     controller: _textController,
                     focusNode: _textFocusNode,
@@ -137,7 +136,7 @@ class _PhoneRemoteDashboardState extends State<PhoneRemoteDashboard> {
                 if (widget.onTogglePlayback != null ||
                     widget.onSeekBackward != null ||
                     widget.onSeekForward != null) ...[
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: Space.s24),
                   _PlaybackControls(
                     onSeekBackward: widget.onSeekBackward,
                     onTogglePlayback: widget.onTogglePlayback,
@@ -166,16 +165,16 @@ class _ConnectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isConnected ? AppColors.success : AppColors.warning;
+    final color = isConnected ? ZoraColors.positiveText : ZoraColors.warningText;
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+        horizontal: Space.s16,
+        vertical: Space.s12,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-        border: Border.all(color: AppColors.border),
+        color: ZoraColors.surface,
+        borderRadius: BorderRadius.circular(Radii.pill),
+        border: Border.all(color: ZoraColors.borderSubtle),
       ),
       child: Row(
         children: [
@@ -187,14 +186,14 @@ class _ConnectionHeader extends StatelessWidget {
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: Space.s12),
           Expanded(
             child: Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: AppColors.textPrimary,
+                color: ZoraColors.text,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -237,7 +236,7 @@ class _DirectionPad extends StatelessWidget {
           button: true,
           label: label,
           child: Material(
-            color: primary ? AppColors.primary : AppColors.surface,
+            color: primary ? ZoraColors.primary : ZoraColors.surface,
             shape: const CircleBorder(),
             child: InkWell(
               customBorder: const CircleBorder(),
@@ -245,7 +244,7 @@ class _DirectionPad extends StatelessWidget {
               child: Icon(
                 icon,
                 size: primary ? 30 : 34,
-                color: AppColors.textPrimary,
+                color: ZoraColors.text,
               ),
             ),
           ),
@@ -321,11 +320,11 @@ class _TextEntryPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(Space.s16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        border: Border.all(color: AppColors.border),
+        color: ZoraColors.surface,
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: ZoraColors.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -333,11 +332,11 @@ class _TextEntryPanel extends StatelessWidget {
           Text(
             'Type on TV',
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: AppColors.textPrimary,
+              color: ZoraColors.text,
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: Space.s12),
           Row(
             children: [
               Expanded(
@@ -356,7 +355,7 @@ class _TextEntryPanel extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.xs),
+              const SizedBox(width: Space.s8),
               IconButton.filled(
                 tooltip: 'Send text to TV',
                 onPressed: onSend,
@@ -364,11 +363,11 @@ class _TextEntryPanel extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: Space.s8),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
+            spacing: Space.s8,
+            runSpacing: Space.s8,
             children: [
               OutlinedButton.icon(
                 onPressed: onBackspace,
@@ -417,7 +416,7 @@ class _PlaybackControls extends StatelessWidget {
             ),
           ),
         if (onTogglePlayback != null) ...[
-          if (onSeekBackward != null) const SizedBox(width: AppSpacing.sm),
+          if (onSeekBackward != null) const SizedBox(width: Space.s12),
           Expanded(
             child: _ControlButton(
               label: 'Play or pause',
@@ -428,7 +427,7 @@ class _PlaybackControls extends StatelessWidget {
         ],
         if (onSeekForward != null) ...[
           if (onSeekBackward != null || onTogglePlayback != null)
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: Space.s12),
           Expanded(
             child: _ControlButton(
               label: 'Forward 10 seconds',

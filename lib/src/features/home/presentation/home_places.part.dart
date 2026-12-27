@@ -113,14 +113,14 @@ class _PlacesBrowserState extends State<_PlacesBrowser> {
       return _InfoPanel(
         title: 'Places could not load',
         body: widget.errorMessage ?? 'Try again in a moment.',
-        accent: AppColors.error,
+        accent: ZoraColors.negativeText,
       );
     }
     if (widget.places.isEmpty) {
       return const _InfoPanel(
         title: 'No places yet',
         body: 'Photos with location data will appear here. The Places feature must also be enabled on your Immich server.',
-        accent: AppColors.textMuted,
+        accent: ZoraColors.textMuted,
       );
     }
 
@@ -150,7 +150,7 @@ class _PlacesBrowserState extends State<_PlacesBrowser> {
                 onOpenDrawer: widget.onOpenSidebar,
               ),
             ),
-            SizedBox(width: scale.space(AppSpacing.xl, min: 24, max: 32)),
+            SizedBox(width: scale.space(Space.s32, min: 24, max: 32)),
             Expanded(child: _buildPlaceContent(selected)),
           ],
         );
@@ -180,14 +180,14 @@ class _PlacesBrowserState extends State<_PlacesBrowser> {
       return _InfoPanel(
         title: 'This place could not load',
         body: _error!,
-        accent: AppColors.error,
+        accent: ZoraColors.negativeText,
       );
     }
     if (_assets.isEmpty) {
       return _InfoPanel(
         title: 'No photos in ${place.city}',
         body: 'There are no photos with this location that can be displayed yet.',
-        accent: AppColors.textMuted,
+        accent: ZoraColors.textMuted,
       );
     }
 
@@ -307,7 +307,7 @@ class _PlaceRail extends StatelessWidget {
       key: const PageStorageKey<String>('place-rail'),
       itemCount: places.length,
       separatorBuilder: (_, _) => SizedBox(
-        height: scale.space(AppSpacing.sm, min: 10, max: 12),
+        height: scale.space(Space.s12, min: 10, max: 12),
       ),
       itemBuilder: (context, index) {
         final place = places[index];
@@ -355,25 +355,25 @@ class _PlaceSummaryTile extends StatelessWidget {
       builder: (context, focusState) {
         final isActive = isSelected || focusState.isActive;
         return AnimatedContainer(
-          duration: AppDurations.normal,
+          duration: ZoraMotion.state,
           padding: EdgeInsets.all(
-            scale.space(AppSpacing.sm, min: 10, max: 12),
+            scale.space(Space.s12, min: 10, max: 12),
           ),
           decoration: AppFocusDecoration.surface(
             isFocused: focusState.isFocused,
             isActive: isActive,
             isSelected: isSelected,
-            backgroundColor: AppColors.panel,
-            activeBackgroundColor: AppColors.panelActive,
+            backgroundColor: ZoraColors.surface,
+            activeBackgroundColor: ZoraColors.surfaceSubtle,
             borderRadius: BorderRadius.circular(
-              scale.radius(AppRadii.lg, min: 16, max: 20),
+              scale.radius(Radii.card, min: 16, max: 20),
             ),
           ),
           child: Row(
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(
-                  scale.radius(AppRadii.md, min: 8, max: 12),
+                  scale.radius(Radii.control, min: 8, max: 12),
                 ),
                 child: SizedBox(
                   width: scale.sizeOf(64, min: 56, max: 72),
@@ -388,7 +388,7 @@ class _PlaceSummaryTile extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(width: scale.space(AppSpacing.sm, min: 8, max: 12)),
+              SizedBox(width: scale.space(Space.s12, min: 8, max: 12)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -408,7 +408,7 @@ class _PlaceSummaryTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.textMuted,
+                          color: ZoraColors.textMuted,
                           fontSize: scale.text(11, min: 10, max: 12),
                         ),
                       ),

@@ -67,23 +67,23 @@ class _ViewerIconActionButtonState extends State<_ViewerIconActionButton> {
           height: 44,
           decoration: BoxDecoration(
             color: !isEnabled
-                ? Colors.black.withValues(alpha: 0.08)
+                ? ZoraColors.media.withValues(alpha: 0.08)
                 : isFocused
-                ? AppColors.focus.withValues(alpha: 0.24)
+                ? ZoraColors.focus.withValues(alpha: 0.24)
                 : widget.selected
-                ? AppColors.immichPurpleLight.withValues(alpha: 0.42)
-                : Colors.black.withValues(alpha: 0.18),
+                ? ZoraColors.textSecondary.withValues(alpha: 0.42)
+                : ZoraColors.media.withValues(alpha: 0.18),
             shape: BoxShape.circle,
             border: Border.all(
               color: isFocused
-                  ? AppColors.focus
-                  : Colors.white.withValues(alpha: isEnabled ? 0.14 : 0.06),
+                  ? ZoraColors.focus
+                  : ZoraColors.text.withValues(alpha: isEnabled ? 0.14 : 0.06),
               width: isFocused ? 2.4 : 1.2,
             ),
             boxShadow: isFocused
                 ? [
                     BoxShadow(
-                      color: AppColors.focusGlow,
+                      color: ZoraColors.focusHalo,
                       blurRadius: 22,
                       spreadRadius: 2,
                     ),
@@ -101,8 +101,8 @@ class _ViewerIconActionButtonState extends State<_ViewerIconActionButton> {
                       widget.icon,
                       size: 18,
                       color: isEnabled
-                          ? Colors.white
-                          : Colors.white.withValues(alpha: 0.36),
+                          ? ZoraColors.text
+                          : ZoraColors.text.withValues(alpha: 0.36),
                     )
                   : Stack(
                       alignment: Alignment.center,
@@ -111,8 +111,8 @@ class _ViewerIconActionButtonState extends State<_ViewerIconActionButton> {
                           widget.label!,
                           style: TextStyle(
                             color: isEnabled
-                                ? Colors.white
-                                : Colors.white.withValues(alpha: 0.36),
+                                ? ZoraColors.text
+                                : ZoraColors.text.withValues(alpha: 0.36),
                             fontSize: 10,
                             fontWeight: FontWeight.w900,
                             letterSpacing: -0.3,
@@ -129,8 +129,8 @@ class _ViewerIconActionButtonState extends State<_ViewerIconActionButton> {
                               height: 1.8,
                               decoration: BoxDecoration(
                                 color: isEnabled
-                                    ? Colors.white
-                                    : Colors.white.withValues(alpha: 0.36),
+                                    ? ZoraColors.text
+                                    : ZoraColors.text.withValues(alpha: 0.36),
                                 borderRadius: BorderRadius.circular(2),
                               ),
                             ),
@@ -156,13 +156,13 @@ class _ViewerWallpaperClock extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(AppRadii.lg),
+        color: ZoraColors.media.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(Radii.card),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+          horizontal: Space.s16,
+          vertical: Space.s12,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,7 +171,7 @@ class _ViewerWallpaperClock extends StatelessWidget {
             Text(
               _formatWallpaperTime(now),
               style: theme.textTheme.headlineSmall?.copyWith(
-                color: Colors.white,
+                color: ZoraColors.text,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -179,7 +179,7 @@ class _ViewerWallpaperClock extends StatelessWidget {
             Text(
               _formatWallpaperDate(now),
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: Colors.white.withValues(alpha: 0.84),
+                color: ZoraColors.text.withValues(alpha: 0.84),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -243,24 +243,24 @@ class _SlideshowDurationOptionState extends State<_SlideshowDurationOption> {
             duration: const Duration(milliseconds: 160),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
+              horizontal: Space.s16,
+              vertical: Space.s12,
             ),
             decoration: BoxDecoration(
               color: isSelected
-                  ? AppColors.focus.withValues(alpha: 0.18)
-                  : Colors.white.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(AppRadii.lg),
+                  ? ZoraColors.focus.withValues(alpha: 0.18)
+                  : ZoraColors.text.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(Radii.card),
               border: Border.all(
                 color: isFocused || isSelected
-                    ? AppColors.focus
-                    : Colors.white.withValues(alpha: 0.1),
+                    ? ZoraColors.focus
+                    : ZoraColors.text.withValues(alpha: 0.1),
                 width: isFocused ? 2.4 : (isSelected ? 1.8 : 1),
               ),
               boxShadow: isFocused
                   ? [
                       BoxShadow(
-                        color: AppColors.focusGlow,
+                        color: ZoraColors.focusHalo,
                         blurRadius: 22,
                         spreadRadius: 2,
                       ),
@@ -273,7 +273,7 @@ class _SlideshowDurationOptionState extends State<_SlideshowDurationOption> {
                 Text(
                   '${widget.seconds}',
                   style: theme.textTheme.headlineSmall?.copyWith(
-                    color: Colors.white,
+                    color: ZoraColors.text,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -281,7 +281,7 @@ class _SlideshowDurationOptionState extends State<_SlideshowDurationOption> {
                 Text(
                   'seconds',
                   style: theme.textTheme.labelMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.72),
+                    color: ZoraColors.text.withValues(alpha: 0.72),
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -314,8 +314,8 @@ class _ViewerArrow extends StatelessWidget {
         style: IconButton.styleFrom(
           backgroundColor: const Color(0xB30C151A),
           disabledBackgroundColor: const Color(0x400C151A),
-          foregroundColor: Colors.white,
-          disabledForegroundColor: Colors.white54,
+          foregroundColor: ZoraColors.text,
+          disabledForegroundColor: ZoraColors.textMuted,
           minimumSize: const Size(48, 48),
           fixedSize: const Size(48, 48),
           shape: const CircleBorder(),

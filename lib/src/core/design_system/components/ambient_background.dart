@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import '../foundations/zora_colors.dart';
 
-import '../foundations/app_colors.dart';
 
 /// A very subtle, static brand glow behind dark surfaces.
 ///
@@ -19,8 +19,8 @@ class AmbientBackground extends StatelessWidget {
           center: Alignment(0, -0.2),
           radius: 1.15,
           colors: [
-            AppColors.ambientCenter,
-            AppColors.ambientEdge,
+            ZoraColors.canvas,
+            ZoraColors.canvas,
           ],
         ),
       ),

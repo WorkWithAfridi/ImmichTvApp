@@ -4,14 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/design_system/foundations/app_breakpoints.dart';
-import '../../../core/design_system/foundations/app_colors.dart';
-import '../../../core/design_system/foundations/app_durations.dart';
 import '../../../core/design_system/foundations/app_focus_decoration.dart';
-import '../../../core/design_system/foundations/app_radii.dart';
-import '../../../core/design_system/foundations/app_spacing.dart';
 import '../../../core/tv/tv_focusable.dart';
 import '../domain/pairing_protocol.dart';
 import '../domain/pairing_service.dart';
+import '../../../core/design_system/foundations/zora_colors.dart';
+import '../../../core/design_system/foundations/zora_layout.dart';
 
 class PhonePairingDialog extends StatefulWidget {
   const PhonePairingDialog({
@@ -149,7 +147,7 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(child: _buildQrPanel(theme, qrSize)),
-              SizedBox(width: AppSpacing.xl),
+              SizedBox(width: Space.s32),
               Expanded(child: _buildDetails(theme)),
             ],
           )
@@ -157,16 +155,16 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildQrPanel(theme, qrSize),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: Space.s24),
               _buildDetails(theme),
             ],
           );
 
     return Dialog(
-      backgroundColor: AppColors.surface,
+      backgroundColor: ZoraColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.xl),
-        side: const BorderSide(color: AppColors.borderStrong),
+        borderRadius: BorderRadius.circular(Radii.card),
+        side: const BorderSide(color: ZoraColors.borderStrong),
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -174,7 +172,7 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
           maxHeight: viewport.height * 0.92,
         ),
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(isWide ? AppSpacing.xl : AppSpacing.lg),
+          padding: EdgeInsets.all(isWide ? Space.s32 : Space.s24),
           child: content,
         ),
       ),
@@ -184,10 +182,10 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
   Widget _buildQrPanel(ThemeData theme, double qrSize) {
     if (_isStarting) {
       return Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.all(Space.s32),
         child: Center(
           child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(AppColors.focus),
+            valueColor: AlwaysStoppedAnimation<Color>(ZoraColors.focus),
           ),
         ),
       );
@@ -200,15 +198,15 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
 
     return Center(
       child: Container(
-        padding: EdgeInsets.all(qrSize >= 320 ? AppSpacing.lg : AppSpacing.md),
+        padding: EdgeInsets.all(qrSize >= 320 ? Space.s24 : Space.s16),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(AppRadii.md),
+          color: ZoraColors.text,
+          borderRadius: BorderRadius.circular(Radii.control),
         ),
         child: QrImageView(
           data: connection.qrUri.toString(),
           size: qrSize,
-          backgroundColor: Colors.white,
+          backgroundColor: ZoraColors.text,
           semanticsLabel: 'QR code to connect a phone to Immich TV',
         ),
       ),
@@ -240,7 +238,7 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
               unawaited(_selectTransport(selection.first));
             },
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: Space.s24),
         ],
         Text(
           widget.mode == PhonePairingMode.remote
@@ -251,7 +249,7 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: Space.s12),
         Text(
           widget.mode == PhonePairingMode.remote
               ? _transport == PhoneRemoteTransport.bluetooth
@@ -260,13 +258,13 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
               : 'Scan the QR with your phone. Keep both devices on the same Wi‑Fi.',
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyLarge?.copyWith(
-            color: AppColors.textSecondary,
+            color: ZoraColors.textSecondary,
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: Space.s24),
         if (!_isStarting && _serviceFailure == null)
           _PairingStatus(snapshot: _snapshot),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: Space.s24),
         Text(
           widget.mode == PhonePairingMode.remote
               ? _transport == PhoneRemoteTransport.bluetooth
@@ -275,10 +273,10 @@ class _PhonePairingDialogState extends State<PhonePairingDialog> {
               : 'Details go straight to this TV. Sign-in stays on the TV.',
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall?.copyWith(
-            color: AppColors.textMuted,
+            color: ZoraColors.textMuted,
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: Space.s24),
         _PairingButton(
           label: 'Close',
           icon: Icons.close_rounded,
@@ -301,11 +299,11 @@ class _PairingStatus extends StatelessWidget {
     final (message, color) = switch (phase) {
       PairingPhase.waitingForPhone => (
         'Waiting for your phone…',
-        AppColors.textSecondary,
+        ZoraColors.textSecondary,
       ),
       PairingPhase.approvalPending => (
         'Waiting for your phone…',
-        AppColors.textSecondary,
+        ZoraColors.textSecondary,
       ),
       PairingPhase.active => (
         'Connected. Continue on the TV.',
@@ -315,9 +313,9 @@ class _PairingStatus extends StatelessWidget {
         'Session expired. Scan a new QR code.',
         const Color(0xFFFFB36E),
       ),
-      PairingPhase.revoked => ('Session closed.', AppColors.textSecondary),
+      PairingPhase.revoked => ('Session closed.', ZoraColors.textSecondary),
       PairingPhase.stopped ||
-      null => ('Session stopped.', AppColors.textSecondary),
+      null => ('Session stopped.', ZoraColors.textSecondary),
     };
 
     return Column(
@@ -331,12 +329,12 @@ class _PairingStatus extends StatelessWidget {
           ),
         ),
         if (snapshot?.verificationCode case final code?) ...[
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: Space.s8),
           Text(
             code,
             semanticsLabel: 'Pairing code $code',
             style: theme.textTheme.headlineMedium?.copyWith(
-              color: AppColors.textPrimary,
+              color: ZoraColors.text,
               letterSpacing: 7,
               fontWeight: FontWeight.w800,
             ),
@@ -371,13 +369,13 @@ class _PairingFailureMessage extends StatelessWidget {
         'Couldn’t start the local server. Check network permission and try again.',
     };
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(Space.s16),
       child: Text(
         message,
         textAlign: TextAlign.center,
         style: Theme.of(
           context,
-        ).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
+        ).textTheme.bodyLarge?.copyWith(color: ZoraColors.textSecondary),
       ),
     );
   }
@@ -400,28 +398,28 @@ class _PairingButton extends StatelessWidget {
       onPressed: onPressed,
       builder: (_, state) {
         return AnimatedContainer(
-          duration: AppDurations.normal,
+          duration: ZoraMotion.state,
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
+            horizontal: Space.s24,
+            vertical: Space.s16,
           ),
           decoration: AppFocusDecoration.surface(
             isFocused: state.isFocused,
             isActive: state.isActive,
-            backgroundColor: AppColors.backgroundElevated,
-            activeBackgroundColor: AppColors.surfaceMuted,
-            borderRadius: BorderRadius.circular(AppRadii.md),
+            backgroundColor: ZoraColors.surfaceRaised,
+            activeBackgroundColor: ZoraColors.surfaceSubtle,
+            borderRadius: BorderRadius.circular(Radii.control),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 20, color: AppColors.textPrimary),
-              const SizedBox(width: AppSpacing.sm),
+              Icon(icon, size: 20, color: ZoraColors.text),
+              const SizedBox(width: Space.s12),
               Text(
                 label,
                 style: Theme.of(
                   context,
-                ).textTheme.labelLarge?.copyWith(color: AppColors.textPrimary),
+                ).textTheme.labelLarge?.copyWith(color: ZoraColors.text),
               ),
             ],
           ),

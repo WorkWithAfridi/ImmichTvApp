@@ -105,7 +105,7 @@ class _MemoriesBrowserState extends State<_MemoriesBrowser> {
       return _InfoPanel(
         title: 'Memories could not load',
         body: widget.errorMessage ?? 'Try again in a moment.',
-        accent: AppColors.error,
+        accent: ZoraColors.negativeText,
       );
     }
 
@@ -113,7 +113,7 @@ class _MemoriesBrowserState extends State<_MemoriesBrowser> {
       return const _InfoPanel(
         title: 'No memories yet',
         body: 'Memories appear here as you collect photos on this day in past years. They also require the Memories feature to be enabled on your Immich server.',
-        accent: AppColors.textMuted,
+        accent: ZoraColors.textMuted,
       );
     }
 
@@ -147,7 +147,7 @@ class _MemoriesBrowserState extends State<_MemoriesBrowser> {
                 onOpenDrawer: widget.onOpenSidebar,
               ),
             ),
-            SizedBox(width: scale.space(AppSpacing.xl, min: 24, max: 32)),
+            SizedBox(width: scale.space(Space.s32, min: 24, max: 32)),
             Expanded(child: _buildYearContent(selected)),
           ],
         );
@@ -160,7 +160,7 @@ class _MemoriesBrowserState extends State<_MemoriesBrowser> {
       return _InfoPanel(
         title: 'No photos in ${group.year}',
         body: 'This year does not contain any photos that can be displayed yet.',
-        accent: AppColors.textMuted,
+        accent: ZoraColors.textMuted,
       );
     }
 
@@ -305,7 +305,7 @@ class _MemoryYearRail extends StatelessWidget {
       key: const PageStorageKey<String>('memory-year-rail'),
       itemCount: groups.length,
       separatorBuilder: (_, _) => SizedBox(
-        height: scale.space(AppSpacing.sm, min: 10, max: 12),
+        height: scale.space(Space.s12, min: 10, max: 12),
       ),
       itemBuilder: (context, index) {
         final group = groups[index];
@@ -350,19 +350,19 @@ class _MemoryYearTile extends StatelessWidget {
       builder: (context, focusState) {
         final isActive = isSelected || focusState.isActive;
         return AnimatedContainer(
-          duration: AppDurations.normal,
+          duration: ZoraMotion.state,
           padding: EdgeInsets.all(
-            scale.space(AppSpacing.md, min: 14, max: 18),
+            scale.space(Space.s16, min: 14, max: 18),
           ),
           decoration: AppFocusDecoration.surface(
             isFocused: focusState.isFocused,
             isActive: isActive,
             isSelected: isSelected,
-            backgroundColor: AppColors.panel,
-            activeBackgroundColor: AppColors.panelActive,
-            selectedBackgroundColor: AppColors.focus.withValues(alpha: 0.18),
+            backgroundColor: ZoraColors.surface,
+            activeBackgroundColor: ZoraColors.surfaceSubtle,
+            selectedBackgroundColor: ZoraColors.focus.withValues(alpha: 0.18),
             borderRadius: BorderRadius.circular(
-              scale.radius(AppRadii.lg, min: 18, max: 22),
+              scale.radius(Radii.card, min: 18, max: 22),
             ),
           ),
           child: Column(
@@ -374,10 +374,10 @@ class _MemoryYearTile extends StatelessWidget {
                     group.hasBirthday
                         ? Icons.cake_outlined
                         : Icons.folder_open_outlined,
-                    color: isActive ? AppColors.focus : AppColors.warning,
+                    color: isActive ? ZoraColors.focus : ZoraColors.warningText,
                     size: scale.sizeOf(18, min: 16, max: 20),
                   ),
-                  SizedBox(width: scale.space(AppSpacing.sm, min: 8, max: 10)),
+                  SizedBox(width: scale.space(Space.s12, min: 8, max: 10)),
                   Expanded(
                     child: Text(
                       '${group.year}',
@@ -391,11 +391,11 @@ class _MemoryYearTile extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: scale.space(AppSpacing.xs, min: 6, max: 8)),
+              SizedBox(height: scale.space(Space.s8, min: 6, max: 8)),
               Text(
                 group.dateLabel,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: ZoraColors.textSecondary,
                   fontSize: scale.text(12, min: 11, max: 13),
                 ),
               ),
@@ -404,7 +404,7 @@ class _MemoryYearTile extends StatelessWidget {
                 '${group.assets.length} ${group.assets.length == 1 ? 'photo' : 'photos'} · '
                 '${group.memories.length} ${group.memories.length == 1 ? 'memory' : 'memories'}',
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppColors.textMuted,
+                  color: ZoraColors.textMuted,
                   fontSize: scale.text(11, min: 10, max: 12),
                 ),
               ),

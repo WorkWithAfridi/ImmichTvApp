@@ -17,9 +17,6 @@ import '../../../core/domain/repositories/asset_detail_repository.dart';
 import '../../../core/domain/repositories/asset_image_repository.dart';
 import '../../../core/domain/repositories/hls_session_repository.dart';
 import '../../../platform/media/web_authenticated_video_cache.dart';
-import '../../../core/design_system/foundations/app_colors.dart';
-import '../../../core/design_system/foundations/app_radii.dart';
-import '../../../core/design_system/foundations/app_spacing.dart';
 import '../../../core/design_system/components/authenticated_asset_image.dart';
 import '../../../core/design_system/components/rebuild_tracker.dart';
 import '../../../core/tv/tv_focusable.dart';
@@ -30,6 +27,8 @@ import 'view_models/asset_viewer_view_model.dart';
 import '../domain/hdr_playback_preference.dart';
 import '../domain/video_playback_policy.dart';
 import '../domain/wallpaper_clock_policy.dart';
+import '../../../core/design_system/foundations/zora_colors.dart';
+import '../../../core/design_system/foundations/zora_layout.dart';
 
 part 'asset_viewer_config_dialog.part.dart';
 part 'asset_viewer_controls.part.dart';
@@ -358,7 +357,7 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
                 return KeyEventResult.ignored;
               },
               child: Scaffold(
-                backgroundColor: AppColors.background,
+                backgroundColor: ZoraColors.canvas,
                 body: Listener(
                   behavior: HitTestBehavior.translucent,
                   onPointerDown: (_) => _registerInteraction(),
@@ -414,7 +413,7 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
                       Positioned(
                         top: 0,
                         bottom: 0,
-                        left: AppSpacing.md,
+                        left: Space.s16,
                         child: _ChromeVisibility(
                           visible: _showChrome,
                           child: _ViewerArrow(
@@ -430,7 +429,7 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
                       Positioned(
                         top: 0,
                         bottom: 0,
-                        right: AppSpacing.md,
+                        right: Space.s16,
                         child: _ChromeVisibility(
                           visible: _showChrome,
                           child: _ViewerArrow(
@@ -472,7 +471,7 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
                                               ?.togglePlayback();
                                         },
                                       ),
-                                      const SizedBox(width: AppSpacing.sm),
+                                      const SizedBox(width: Space.s12),
                                       _ViewerIconActionButton(
                                         icon: _videoMuted
                                             ? Icons.volume_off_rounded
@@ -490,7 +489,7 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
                                               ?.toggleMute();
                                         },
                                       ),
-                                      const SizedBox(width: AppSpacing.sm),
+                                      const SizedBox(width: Space.s12),
                                       _ViewerIconActionButton(
                                         icon: Icons.video_settings_rounded,
                                         enabled: scrubberEnabled,
@@ -504,7 +503,7 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
                                               ?.activate();
                                         },
                                       ),
-                                      const SizedBox(width: AppSpacing.sm),
+                                      const SizedBox(width: Space.s12),
                                       _ViewerIconActionButton(
                                         icon: Icons.restart_alt_rounded,
                                         enabled: scrubberEnabled,
@@ -516,7 +515,7 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
                                           _activeVideoScrubberHandle?.reset();
                                         },
                                       ),
-                                      const SizedBox(width: AppSpacing.sm),
+                                      const SizedBox(width: Space.s12),
                                       _ViewerIconActionButton(
                                         icon: loopEnabled
                                             ? Icons.repeat_one_rounded
@@ -531,7 +530,7 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
                                               ?.toggleLooping();
                                         },
                                       ),
-                                      const SizedBox(width: AppSpacing.sm),
+                                      const SizedBox(width: Space.s12),
                                       _ViewerIconActionButton(
                                         label: 'HDR',
                                         crossedOut: _hdrPlaybackEnabled != true,
@@ -561,7 +560,7 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
                                     },
                                   ),
                                 if (imageFitEnabled) ...[
-                                  const SizedBox(width: AppSpacing.sm),
+                                  const SizedBox(width: Space.s12),
                                   _ViewerIconActionButton(
                                     icon: _imageFitIcon(state.imageFitMode),
                                     focusNode: _imageFitButtonFocusNode,
@@ -576,7 +575,7 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
                                   ),
                                 ],
                                 if (wallpaperEnabled) ...[
-                                  const SizedBox(width: AppSpacing.sm),
+                                  const SizedBox(width: Space.s12),
                                   _ViewerIconActionButton(
                                     icon: Icons.wallpaper_rounded,
                                     focusNode: _wallpaperButtonFocusNode,
@@ -587,7 +586,7 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
                                     },
                                   ),
                                 ],
-                                const SizedBox(width: AppSpacing.sm),
+                                const SizedBox(width: Space.s12),
                                 _ViewerIconActionButton(
                                   icon: Icons.close_rounded,
                                   focusNode: _closeButtonFocusNode,
@@ -603,9 +602,9 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
                         ),
                       ),
                       Positioned(
-                        left: AppSpacing.md +
+                        left: Space.s16 +
                             WallpaperClockPolicy.drift(_wallpaperClockNow).dx,
-                        bottom: AppSpacing.md +
+                        bottom: Space.s16 +
                             WallpaperClockPolicy.drift(_wallpaperClockNow).dy,
                         child: _ChromeVisibility(
                           visible: _showWallpaperClock,

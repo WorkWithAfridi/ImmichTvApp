@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/design_system/foundations/app_durations.dart';
 import '../../../../core/design_system/foundations/app_focus_decoration.dart';
-import '../../../../core/design_system/foundations/app_radii.dart';
 import '../../../../core/tv/tv_focusable.dart';
+import '../../../../core/design_system/foundations/zora_layout.dart';
 
 class PinPadButton extends StatelessWidget {
   const PinPadButton({
@@ -32,13 +31,13 @@ class PinPadButton extends StatelessWidget {
         final isFocused = focusState.isFocused;
         final isActive = focusState.isActive;
         return AnimatedContainer(
-          duration: AppDurations.normal,
+          duration: ZoraMotion.state,
           decoration: AppFocusDecoration.surface(
             isFocused: isFocused,
             isActive: isActive,
             backgroundColor: const Color(0xFF141418),
             activeBackgroundColor: const Color(0xFF1C1C24),
-            borderRadius: BorderRadius.circular(AppRadii.lg),
+            borderRadius: BorderRadius.circular(Radii.card),
           ),
           child: Center(
             child: Text(

@@ -290,7 +290,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Text(
                       'Profile PIN',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: AppColors.textPrimary,
+                        color: ZoraColors.text,
                         fontWeight: FontWeight.w800,
                         fontSize: AppScale.of(
                           context,
@@ -303,7 +303,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ? 'A PIN is required when switching to this profile.'
                           : 'No PIN required when switching to this profile.',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: ZoraColors.textSecondary,
                         fontSize: AppScale.of(
                           context,
                         ).text(14, min: 12, max: 16),
@@ -342,7 +342,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Text(
                       'Use a phone on the same Wi‑Fi as a remote. Sign-in stays on this TV.',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: ZoraColors.textSecondary,
                         fontSize: AppScale.of(
                           context,
                         ).text(14, min: 12, max: 16),
@@ -361,7 +361,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Text(
                       'Adaptive streaming (HLS)',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: AppColors.textPrimary,
+                        color: ZoraColors.text,
                         fontWeight: FontWeight.w800,
                         fontSize: AppScale.of(
                           context,
@@ -372,7 +372,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Text(
                       'Smoother playback for supported videos. Falls back to the original quality when unavailable.',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: ZoraColors.textSecondary,
                         fontSize: AppScale.of(
                           context,
                         ).text(14, min: 12, max: 16),
@@ -439,7 +439,7 @@ class _RemoteSessionControl extends StatelessWidget {
             Text(
               status,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: paired ? AppColors.focus : AppColors.textMuted,
+                color: paired ? ZoraColors.focus : ZoraColors.textMuted,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -498,19 +498,19 @@ class _RemoteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scale = AppScale.of(context);
     return AnimatedContainer(
-      duration: AppDurations.normal,
+      duration: ZoraMotion.state,
       padding: EdgeInsets.symmetric(
-        horizontal: scale.space(AppSpacing.md, min: 12, max: 18),
-        vertical: scale.space(AppSpacing.sm, min: 10, max: 14),
+        horizontal: scale.space(Space.s16, min: 12, max: 18),
+        vertical: scale.space(Space.s12, min: 10, max: 14),
       ),
       decoration: AppFocusDecoration.surface(
         isFocused: isFocused,
         isActive: isActive,
         isSelected: false,
-        backgroundColor: AppColors.backgroundElevated,
-        activeBackgroundColor: AppColors.surfaceMuted,
+        backgroundColor: ZoraColors.surfaceRaised,
+        activeBackgroundColor: ZoraColors.surfaceSubtle,
         borderRadius: BorderRadius.circular(
-          scale.radius(AppRadii.md, min: 12, max: 16),
+          scale.radius(Radii.control, min: 12, max: 16),
         ),
       ),
       child: Row(
@@ -518,14 +518,14 @@ class _RemoteButton extends StatelessWidget {
         children: [
           Icon(
             icon,
-            color: destructive ? AppColors.immichRed : AppColors.textPrimary,
+            color: destructive ? ZoraColors.negativeText : ZoraColors.text,
             size: scale.sizeOf(20, min: 18, max: 22),
           ),
-          SizedBox(width: scale.space(AppSpacing.sm, min: 8, max: 10)),
+          SizedBox(width: scale.space(Space.s12, min: 8, max: 10)),
           Text(
             label,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: destructive ? AppColors.immichRed : AppColors.textPrimary,
+              color: destructive ? ZoraColors.negativeText : ZoraColors.text,
             ),
           ),
         ],
@@ -546,12 +546,12 @@ String _serverFeatureSummary(ServerCapabilities capabilities) {
 
 double _settingsSectionSpacing(BuildContext context) {
   final scale = AppScale.of(context);
-  return scale.space(AppSpacing.lg, min: 18, max: 24);
+  return scale.space(Space.s24, min: 18, max: 24);
 }
 
 double _settingsChipSpacing(BuildContext context) {
   final scale = AppScale.of(context);
-  return scale.space(AppSpacing.sm, min: 10, max: 12);
+  return scale.space(Space.s12, min: 10, max: 12);
 }
 
 class _SettingsInfoCard extends StatelessWidget {
@@ -568,20 +568,20 @@ class _SettingsInfoCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(scale.space(18, min: 14, max: 20)),
       decoration: BoxDecoration(
-        color: AppColors.panel,
+        color: ZoraColors.surface,
         borderRadius: BorderRadius.circular(
-          scale.radius(AppRadii.lg, min: 16, max: 20),
+          scale.radius(Radii.card, min: 16, max: 20),
         ),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: ZoraColors.borderSubtle),
       ),
       child: Row(
         children: [
           Icon(
             Icons.person_outline_rounded,
-            color: Colors.white,
+            color: ZoraColors.text,
             size: scale.sizeOf(24, min: 20, max: 26),
           ),
-          SizedBox(width: scale.space(AppSpacing.md, min: 12, max: 16)),
+          SizedBox(width: scale.space(Space.s16, min: 12, max: 16)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -589,7 +589,7 @@ class _SettingsInfoCard extends StatelessWidget {
                 Text(
                   label.toUpperCase(),
                   style: theme.textTheme.labelLarge?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: ZoraColors.textSecondary,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.2,
                     fontSize: scale.text(11, min: 10, max: 12),
@@ -599,7 +599,7 @@ class _SettingsInfoCard extends StatelessWidget {
                 Text(
                   value,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    color: Colors.white,
+                    color: ZoraColors.text,
                     fontWeight: FontWeight.w700,
                     fontSize: scale.text(16, min: 14, max: 18),
                   ),
@@ -627,14 +627,14 @@ class _SettingsGroupLabel extends StatelessWidget {
       children: [
         Icon(
           Icons.shield_outlined,
-          color: AppColors.textSecondary,
+          color: ZoraColors.textSecondary,
           size: scale.sizeOf(18, min: 16, max: 20),
         ),
-        SizedBox(width: scale.space(AppSpacing.xs, min: 6, max: 8)),
+        SizedBox(width: scale.space(Space.s8, min: 6, max: 8)),
         Text(
           label,
           style: theme.textTheme.labelLarge?.copyWith(
-            color: AppColors.textSecondary,
+            color: ZoraColors.textSecondary,
             fontWeight: FontWeight.w800,
             letterSpacing: 1.4,
             fontSize: scale.text(12, min: 11, max: 14),
@@ -677,7 +677,7 @@ class _PinToggleSelector extends StatelessWidget {
             focusNode: offFocusNode,
             onPressed: () => onChanged(false),
           ),
-          SizedBox(width: scale.space(AppSpacing.xs, min: 8, max: 10)),
+          SizedBox(width: scale.space(Space.s8, min: 8, max: 10)),
           _PinToggleChip(
             label: 'On',
             isSelected: enabled,
@@ -717,20 +717,20 @@ class _PinToggleChip extends StatelessWidget {
       onPressed: enabled ? onPressed : null,
       builder: (context, focusState) {
         return AnimatedContainer(
-          duration: AppDurations.normal,
+          duration: ZoraMotion.state,
           padding: EdgeInsets.symmetric(
-            horizontal: scale.space(AppSpacing.lg, min: 20, max: 28),
-            vertical: scale.space(AppSpacing.sm, min: 10, max: 12),
+            horizontal: scale.space(Space.s24, min: 20, max: 28),
+            vertical: scale.space(Space.s12, min: 10, max: 12),
           ),
           decoration: AppFocusDecoration.surface(
             isFocused: focusState.isFocused,
             isActive: focusState.isActive,
             isSelected: isSelected,
-            backgroundColor: AppColors.panel,
-            activeBackgroundColor: AppColors.panelActive,
-            selectedBackgroundColor: AppColors.focus.withValues(alpha: 0.18),
+            backgroundColor: ZoraColors.surface,
+            activeBackgroundColor: ZoraColors.surfaceSubtle,
+            selectedBackgroundColor: ZoraColors.focus.withValues(alpha: 0.18),
             borderRadius: BorderRadius.circular(
-              scale.radius(AppRadii.pill, min: 999, max: 999),
+              scale.radius(Radii.pill, min: 999, max: 999),
             ),
           ),
           child: Row(
@@ -739,11 +739,11 @@ class _PinToggleChip extends StatelessWidget {
               if (isSelected)
                 Padding(
                   padding: EdgeInsets.only(
-                    right: scale.space(AppSpacing.xs, min: 6, max: 8),
+                    right: scale.space(Space.s8, min: 6, max: 8),
                   ),
                   child: Icon(
                     Icons.check_rounded,
-                    color: Colors.white,
+                    color: ZoraColors.text,
                     size: scale.sizeOf(16, min: 14, max: 18),
                   ),
                 ),
@@ -751,7 +751,7 @@ class _PinToggleChip extends StatelessWidget {
                 label,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: Colors.white,
+                  color: ZoraColors.text,
                   fontSize: scale.text(14, min: 12, max: 15),
                 ),
               ),
@@ -796,11 +796,11 @@ class _PinEnrollmentCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(scale.space(18, min: 14, max: 20)),
       decoration: BoxDecoration(
-        color: AppColors.panel,
+        color: ZoraColors.surface,
         borderRadius: BorderRadius.circular(
-          scale.radius(AppRadii.lg, min: 16, max: 20),
+          scale.radius(Radii.card, min: 16, max: 20),
         ),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: ZoraColors.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -808,7 +808,7 @@ class _PinEnrollmentCard extends StatelessWidget {
           Text(
             'Create a 4-digit PIN',
             style: theme.textTheme.titleLarge?.copyWith(
-              color: Colors.white,
+              color: ZoraColors.text,
               fontWeight: FontWeight.w800,
               fontSize: scale.text(18, min: 16, max: 20),
             ),
@@ -817,7 +817,7 @@ class _PinEnrollmentCard extends StatelessWidget {
           Text(
             'You will need this PIN whenever you switch back to this profile.',
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: AppColors.textSecondary,
+              color: ZoraColors.textSecondary,
               fontSize: scale.text(14, min: 12, max: 16),
             ),
           ),
@@ -862,15 +862,15 @@ class _PinEnrollmentCard extends StatelessWidget {
             onChanged: onPinChanged,
           ),
           if (errorMessage != null) ...[
-            SizedBox(height: scale.space(AppSpacing.sm, min: 10, max: 12)),
+            SizedBox(height: scale.space(Space.s12, min: 10, max: 12)),
             Text(
               errorMessage!,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppColors.error,
+                color: ZoraColors.negativeText,
               ),
             ),
           ],
-          SizedBox(height: scale.space(AppSpacing.md, min: 14, max: 16)),
+          SizedBox(height: scale.space(Space.s16, min: 14, max: 16)),
           FocusTraversalGroup(
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -882,7 +882,7 @@ class _PinEnrollmentCard extends StatelessWidget {
                   focusNode: cancelFocusNode,
                   onPressed: onCancel,
                 ),
-                SizedBox(width: scale.space(AppSpacing.sm, min: 10, max: 12)),
+                SizedBox(width: scale.space(Space.s12, min: 10, max: 12)),
                 _PinActionChip(
                   label: 'Save PIN',
                   isSelected: true,
@@ -925,27 +925,27 @@ class _PinActionChip extends StatelessWidget {
       onPressed: enabled ? onPressed : null,
       builder: (context, focusState) {
         return AnimatedContainer(
-          duration: AppDurations.normal,
+          duration: ZoraMotion.state,
           padding: EdgeInsets.symmetric(
-            horizontal: scale.space(AppSpacing.lg, min: 20, max: 28),
-            vertical: scale.space(AppSpacing.sm, min: 10, max: 12),
+            horizontal: scale.space(Space.s24, min: 20, max: 28),
+            vertical: scale.space(Space.s12, min: 10, max: 12),
           ),
           decoration: AppFocusDecoration.surface(
             isFocused: focusState.isFocused,
             isActive: focusState.isActive,
             isSelected: isSelected,
-            backgroundColor: AppColors.panel,
-            activeBackgroundColor: AppColors.panelActive,
-            selectedBackgroundColor: AppColors.focus.withValues(alpha: 0.18),
+            backgroundColor: ZoraColors.surface,
+            activeBackgroundColor: ZoraColors.surfaceSubtle,
+            selectedBackgroundColor: ZoraColors.focus.withValues(alpha: 0.18),
             borderRadius: BorderRadius.circular(
-              scale.radius(AppRadii.pill, min: 999, max: 999),
+              scale.radius(Radii.pill, min: 999, max: 999),
             ),
           ),
           child: Text(
             label,
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w800,
-              color: Colors.white,
+              color: ZoraColors.text,
               fontSize: scale.text(14, min: 12, max: 15),
             ),
           ),
@@ -969,26 +969,26 @@ class _SettingsStatusPanel extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(scale.space(24, min: 18, max: 28)),
       decoration: BoxDecoration(
-        color: AppColors.panel,
+        color: ZoraColors.surface,
         borderRadius: BorderRadius.circular(
-          scale.radius(AppRadii.lg, min: 16, max: 20),
+          scale.radius(Radii.card, min: 16, max: 20),
         ),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: ZoraColors.borderSubtle),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             isError ? Icons.error_outline_rounded : Icons.hourglass_top_rounded,
-            color: isError ? AppColors.error : AppColors.textSecondary,
+            color: isError ? ZoraColors.negativeText : ZoraColors.textSecondary,
             size: scale.sizeOf(32, min: 28, max: 36),
           ),
-          SizedBox(height: scale.space(AppSpacing.md, min: 12, max: 16)),
+          SizedBox(height: scale.space(Space.s16, min: 12, max: 16)),
           Text(
             message,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyLarge?.copyWith(
-              color: isError ? AppColors.error : AppColors.textSecondary,
+              color: isError ? ZoraColors.negativeText : ZoraColors.textSecondary,
             ),
           ),
         ],

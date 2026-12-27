@@ -7,9 +7,9 @@ import '../../domain/entities/immich_auth_method.dart';
 import '../../network/immich_dio_factory.dart';
 import '../../network/immich_headers.dart';
 import '../../network/image_retry_policy.dart';
-import '../foundations/app_colors.dart';
-import '../foundations/app_spacing.dart';
 import 'loading_skeleton.dart';
+import '../foundations/zora_colors.dart';
+import '../foundations/zora_layout.dart';
 
 class AuthenticatedAssetImage extends StatefulWidget {
   const AuthenticatedAssetImage({
@@ -111,7 +111,7 @@ class _AuthenticatedAssetImageState extends State<AuthenticatedAssetImage> {
         _ImagePlaceholder(
           child: Icon(
             widget.placeholderIcon,
-            color: AppColors.textMuted,
+            color: ZoraColors.textMuted,
             size: 30,
           ),
         ),
@@ -156,7 +156,7 @@ class _AuthenticatedAssetImageState extends State<AuthenticatedAssetImage> {
                 return _ImagePlaceholder(
                   child: Icon(
                     widget.placeholderIcon,
-                    color: AppColors.textMuted,
+                    color: ZoraColors.textMuted,
                     size: 30,
                   ),
                 );
@@ -201,7 +201,7 @@ class _AuthenticatedAssetImageState extends State<AuthenticatedAssetImage> {
             _ImagePlaceholder(
               child: Icon(
                 widget.placeholderIcon,
-                color: AppColors.textMuted,
+                color: ZoraColors.textMuted,
                 size: 30,
               ),
             ),
@@ -230,7 +230,7 @@ class _AuthenticatedAssetImageState extends State<AuthenticatedAssetImage> {
                 return _ImagePlaceholder(
                   child: Icon(
                     widget.placeholderIcon,
-                    color: AppColors.textMuted,
+                    color: ZoraColors.textMuted,
                     size: 30,
                   ),
                 );
@@ -597,8 +597,8 @@ class _MockAssetArt extends StatelessWidget {
         final compact =
             constraints.maxWidth < 140 || constraints.maxHeight < 140;
         final padding = compact
-            ? AppSpacing.sm
-            : (isDisplay ? AppSpacing.xxl : AppSpacing.md);
+            ? Space.s12
+            : (isDisplay ? Space.s40 : Space.s16);
 
         return DecoratedBox(
           decoration: BoxDecoration(
@@ -642,8 +642,8 @@ class _MockAssetArt extends StatelessWidget {
                   children: [
                     Container(
                       padding: EdgeInsets.symmetric(
-                        horizontal: compact ? AppSpacing.xs : AppSpacing.sm,
-                        vertical: AppSpacing.xxs,
+                        horizontal: compact ? Space.s8 : Space.s12,
+                        vertical: Space.s8,
                       ),
                       decoration: BoxDecoration(
                         color: const Color(0x33000000),
@@ -654,7 +654,7 @@ class _MockAssetArt extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: Colors.white,
+                          color: ZoraColors.text,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.8,
                           fontSize: compact ? 8 : null,
@@ -664,13 +664,13 @@ class _MockAssetArt extends StatelessWidget {
                     const Spacer(),
                     Icon(
                       Icons.photo_camera_back_outlined,
-                      color: Colors.white.withValues(alpha: 0.92),
+                      color: ZoraColors.text.withValues(alpha: 0.92),
                       size: compact ? 20 : (isDisplay ? 56 : 28),
                     ),
                     SizedBox(
                       height: compact
-                          ? AppSpacing.xxs
-                          : (isDisplay ? AppSpacing.lg : AppSpacing.sm),
+                          ? Space.s8
+                          : (isDisplay ? Space.s24 : Space.s12),
                     ),
                     Text(
                       'Scene ${id.split('-').last}',
@@ -681,14 +681,14 @@ class _MockAssetArt extends StatelessWidget {
                                   ? Theme.of(context).textTheme.headlineLarge
                                   : Theme.of(context).textTheme.titleMedium)
                               ?.copyWith(
-                                color: Colors.white,
+                                color: ZoraColors.text,
                                 fontWeight: FontWeight.w800,
                                 fontSize: compact ? 11 : null,
                               ),
                     ),
                     if (!compact) ...[
                       SizedBox(
-                        height: isDisplay ? AppSpacing.sm : AppSpacing.xxs,
+                        height: isDisplay ? Space.s12 : Space.s8,
                       ),
                       Text(
                         fit == BoxFit.contain
@@ -697,7 +697,7 @@ class _MockAssetArt extends StatelessWidget {
                         maxLines: isDisplay ? 2 : 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.88),
+                          color: ZoraColors.text.withValues(alpha: 0.88),
                           height: 1.4,
                         ),
                       ),

@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../core/domain/entities/saved_profile.dart';
 import '../../../core/design_system/foundations/app_breakpoints.dart';
-import '../../../core/design_system/foundations/app_colors.dart';
 import '../../../core/design_system/foundations/app_scale.dart';
 import 'widgets/add_profile_card.dart';
 import 'widgets/saved_profile_card.dart';
+import '../../../core/design_system/foundations/zora_colors.dart';
 
 class ProfilePickerScreen extends StatelessWidget {
   const ProfilePickerScreen({super.key, required this.profiles});
@@ -15,9 +15,9 @@ class ProfilePickerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: ZoraColors.canvas,
       body: ColoredBox(
-        color: AppColors.background,
+        color: ZoraColors.canvas,
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {

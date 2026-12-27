@@ -30,25 +30,25 @@ class _ConnectivityBanner extends StatelessWidget {
                 ? 'Offline. Showing cached library. Activate to retry.'
                 : 'Offline. Showing library from $updatedTime. Activate to retry.',
             child: AnimatedContainer(
-              duration: AppDurations.normal,
+              duration: ZoraMotion.state,
               padding: EdgeInsets.symmetric(
                 horizontal: scale.space(16, min: 12, max: 18),
                 vertical: scale.space(10, min: 8, max: 12),
               ),
               decoration: BoxDecoration(
-                color: AppColors.surfaceMuted,
+                color: ZoraColors.surfaceSubtle,
                 borderRadius: BorderRadius.circular(
-                  scale.radius(AppRadii.lg, min: 12, max: 18),
+                  scale.radius(Radii.card, min: 12, max: 18),
                 ),
                 border: Border.all(
                   color: focusState.isFocused
-                      ? AppColors.focus
-                      : AppColors.warning.withValues(alpha: 0.55),
+                      ? ZoraColors.focus
+                      : ZoraColors.warningText.withValues(alpha: 0.55),
                   width: focusState.isFocused ? 2 : 1,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.45),
+                    color: ZoraColors.media.withValues(alpha: 0.45),
                     blurRadius: 18,
                     offset: const Offset(0, 6),
                   ),
@@ -59,10 +59,10 @@ class _ConnectivityBanner extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.cloud_off_outlined,
-                    color: AppColors.warning,
+                    color: ZoraColors.warningText,
                     size: scale.sizeOf(20, min: 18, max: 22),
                   ),
-                  SizedBox(width: scale.space(AppSpacing.sm, min: 8, max: 10)),
+                  SizedBox(width: scale.space(Space.s12, min: 8, max: 10)),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 420),
                     child: Column(
@@ -72,7 +72,7 @@ class _ConnectivityBanner extends StatelessWidget {
                         Text(
                           'Offline — showing cached photos',
                           style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: AppColors.textPrimary,
+                            color: ZoraColors.text,
                             fontSize: scale.text(14, min: 12, max: 14),
                           ),
                         ),
@@ -80,19 +80,19 @@ class _ConnectivityBanner extends StatelessWidget {
                           Text(
                             'Last updated $updatedTime',
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.textMuted,
+                              color: ZoraColors.textMuted,
                               fontSize: scale.text(12, min: 11, max: 12),
                             ),
                           ),
                       ],
                     ),
                   ),
-                  SizedBox(width: scale.space(AppSpacing.md, min: 10, max: 14)),
+                  SizedBox(width: scale.space(Space.s16, min: 10, max: 14)),
                   Icon(
                     Icons.refresh_rounded,
                     color: focusState.isFocused
-                        ? AppColors.focus
-                        : AppColors.textSecondary,
+                        ? ZoraColors.focus
+                        : ZoraColors.textSecondary,
                     size: scale.sizeOf(20, min: 18, max: 22),
                   ),
                 ],

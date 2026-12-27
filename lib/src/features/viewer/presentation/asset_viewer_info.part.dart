@@ -20,33 +20,33 @@ class _AssetInfoPanel extends StatelessWidget {
     return Positioned(
       top: 72,
       bottom: 128,
-      right: AppSpacing.xl,
+      right: Space.s32,
       child: FocusTraversalGroup(
         child: Container(
           width: 360,
           decoration: BoxDecoration(
             color: const Color(0xE6111820),
-            borderRadius: BorderRadius.circular(AppRadii.lg),
-            border: Border.all(color: AppColors.borderStrong),
+            borderRadius: BorderRadius.circular(Radii.card),
+            border: Border.all(color: ZoraColors.borderStrong),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
+                padding: const EdgeInsets.all(Space.s24),
                 child: Row(
                   children: [
                     Icon(
                       Icons.info_outline_rounded,
-                      color: AppColors.focus,
+                      color: ZoraColors.focus,
                       size: 20,
                     ),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: Space.s12),
                     Expanded(
                       child: Text(
                         'Asset info',
                         style: theme.textTheme.titleMedium?.copyWith(
-                          color: Colors.white,
+                          color: ZoraColors.text,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -58,17 +58,17 @@ class _AssetInfoPanel extends StatelessWidget {
                         return DecoratedBox(
                           decoration: BoxDecoration(
                             color: focusState.isFocused
-                                ? AppColors.focus.withValues(alpha: 0.24)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(AppRadii.md),
+                                ? ZoraColors.focus.withValues(alpha: 0.24)
+                                : ZoraColors.transparent,
+                            borderRadius: BorderRadius.circular(Radii.control),
                             border: Border.all(
                               color: focusState.isFocused
-                                  ? AppColors.focus
-                                  : AppColors.borderStrong,
+                                  ? ZoraColors.focus
+                                  : ZoraColors.borderStrong,
                             ),
                           ),
                           child: const Padding(
-                            padding: EdgeInsets.all(AppSpacing.xs),
+                            padding: EdgeInsets.all(Space.s8),
                             child: Icon(Icons.close_rounded, size: 18),
                           ),
                         );
@@ -84,18 +84,18 @@ class _AssetInfoPanel extends StatelessWidget {
                     : detail == null
                         ? Center(
                             child: Padding(
-                              padding: const EdgeInsets.all(AppSpacing.lg),
+                              padding: const EdgeInsets.all(Space.s24),
                               child: Text(
                                 'Details are not available for this photo.',
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: AppColors.textMuted,
+                                  color: ZoraColors.textMuted,
                                 ),
                               ),
                             ),
                           )
                         : SingleChildScrollView(
-                            padding: const EdgeInsets.all(AppSpacing.lg),
+                            padding: const EdgeInsets.all(Space.s24),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -130,32 +130,32 @@ class _AssetInfoPanel extends StatelessWidget {
                                     value: entry.value,
                                   ),
                                 if (detail!.ocrTexts.isNotEmpty) ...[
-                                  const SizedBox(height: AppSpacing.md),
+                                  const SizedBox(height: Space.s16),
                                   Row(
                                     children: [
                                       Icon(
                                         Icons.text_fields_rounded,
                                         size: 16,
-                                        color: AppColors.warning,
+                                        color: ZoraColors.warningText,
                                       ),
-                                      const SizedBox(width: AppSpacing.xs),
+                                      const SizedBox(width: Space.s8),
                                       Text(
                                         'Detected text',
                                         style: theme.textTheme.titleSmall
-                                            ?.copyWith(color: Colors.white),
+                                            ?.copyWith(color: ZoraColors.text),
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: AppSpacing.sm),
+                                  const SizedBox(height: Space.s12),
                                   ...detail!.ocrTexts.map(
                                     (text) => Padding(
                                       padding: const EdgeInsets.only(
-                                        bottom: AppSpacing.sm,
+                                        bottom: Space.s12,
                                       ),
                                       child: Text(
                                         text,
                                         style: theme.textTheme.bodyMedium
-                                            ?.copyWith(color: Colors.white),
+                                            ?.copyWith(color: ZoraColors.text),
                                       ),
                                     ),
                                   ),
@@ -182,14 +182,14 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.only(bottom: Space.s16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label.toUpperCase(),
             style: theme.textTheme.labelSmall?.copyWith(
-              color: AppColors.textMuted,
+              color: ZoraColors.textMuted,
               fontWeight: FontWeight.w800,
               letterSpacing: 1,
             ),
@@ -197,7 +197,7 @@ class _InfoRow extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             value,
-            style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white),
+            style: theme.textTheme.bodyMedium?.copyWith(color: ZoraColors.text),
           ),
         ],
       ),

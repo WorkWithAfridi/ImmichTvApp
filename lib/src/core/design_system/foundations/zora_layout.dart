@@ -1,0 +1,56 @@
+import 'package:flutter/widgets.dart';
+
+export '../tokens/studio_tokens.dart' show Radii, Space, StudioMotion;
+
+/// The TV adaptation of ZORA's geometry (docs/design/tokens.json → `tv`).
+/// Values are logical dp on the 960 × 540 TV canvas that `TvCanvas` keeps
+/// constant across 720p, 1080p, 4K and desktop windows.
+abstract final class TvMetrics {
+  static const canvasWidth = 960.0;
+
+  /// Overscan-safe margins: 5 % of the canvas. Backgrounds bleed past them.
+  static const safeHorizontal = 48.0;
+  static const safeVertical = 27.0;
+  static const safe = EdgeInsets.symmetric(
+    horizontal: safeHorizontal,
+    vertical: safeVertical,
+  );
+
+  static const controlHeight = 48.0;
+  static const rowHeight = 56.0;
+  static const iconSize = 24.0;
+  static const iconSizeSmall = 20.0;
+
+  static const railCollapsed = 72.0;
+  static const railExpanded = 248.0;
+
+  static const gridGap = 12.0;
+  static const gridColumns = 6;
+  static const sectionGap = 32.0;
+
+  static const focusScale = 1.04;
+  static const cardFocusScale = 1.06;
+  static const focusRing = 2.0;
+  static const focusRingOffset = 3.0;
+
+  /// Holding select this long opens an item's secondary actions.
+  static const longSelect = Duration(milliseconds: 500);
+}
+
+/// ZORA motion for TV: calm profile, no overshoot, short focus moves.
+abstract final class ZoraMotion {
+  static const focus = Duration(milliseconds: 120);
+  static const press = Duration(milliseconds: 100);
+  static const state = Duration(milliseconds: 180);
+  static const navigation = Duration(milliseconds: 250);
+  static const large = Duration(milliseconds: 350);
+  static const Curve standard = Cubic(0.4, 0.0, 0.2, 1.0);
+  static const Curve enter = Cubic(0.0, 0.0, 0.2, 1.0);
+  static const Curve exit = Cubic(0.4, 0.0, 1.0, 1.0);
+
+  /// [duration], or zero when the platform asks for reduced motion.
+  static Duration of(BuildContext context, Duration duration) =>
+      MediaQuery.maybeDisableAnimationsOf(context) ?? false
+      ? Duration.zero
+      : duration;
+}

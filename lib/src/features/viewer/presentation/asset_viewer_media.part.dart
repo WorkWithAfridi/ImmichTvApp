@@ -97,8 +97,8 @@ class _ViewerMediaLoadingOverlay extends StatelessWidget {
         child: CircularProgressIndicator(
           value: progress,
           strokeWidth: 3.5,
-          backgroundColor: Colors.white.withValues(alpha: 0.18),
-          valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+          backgroundColor: ZoraColors.text.withValues(alpha: 0.18),
+          valueColor: const AlwaysStoppedAnimation<Color>(ZoraColors.text),
         ),
       ),
     );
@@ -785,7 +785,7 @@ class _ViewerVideoLoadingSurface extends StatelessWidget {
         ),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.24),
+            color: ZoraColors.media.withValues(alpha: 0.24),
           ),
           child: _ViewerMediaLoadingOverlay(progress: progress),
         ),
@@ -862,8 +862,8 @@ class _ViewerVideoContent extends StatelessWidget {
             ),
           ),
           Positioned(
-            left: AppSpacing.xl,
-            right: AppSpacing.xl,
+            left: Space.s32,
+            right: Space.s32,
             top: 0,
             bottom: 0,
             child: AnimatedOpacity(
@@ -874,7 +874,7 @@ class _ViewerVideoContent extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    ColoredBox(color: Colors.black.withValues(alpha: 0.58)),
+                    ColoredBox(color: ZoraColors.media.withValues(alpha: 0.58)),
                     _ViewerVideoScrubberPanel(
                       controller: controller,
                       scrubFocusNodes: scrubFocusNodes,
@@ -960,16 +960,16 @@ class _ViewerVideoScrubberPanel extends StatelessWidget {
                 policy: OrderedTraversalPolicy(),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.82),
-                    borderRadius: BorderRadius.circular(AppRadii.xl),
+                    color: ZoraColors.media.withValues(alpha: 0.82),
+                    borderRadius: BorderRadius.circular(Radii.card),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.12),
+                      color: ZoraColors.text.withValues(alpha: 0.12),
                     ),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xl,
-                      vertical: AppSpacing.lg,
+                      horizontal: Space.s32,
+                      vertical: Space.s24,
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -979,40 +979,40 @@ class _ViewerVideoScrubberPanel extends StatelessWidget {
                           children: [
                             const Icon(
                               Icons.video_settings_rounded,
-                              color: Colors.white,
+                              color: ZoraColors.text,
                               size: 18,
                             ),
-                            const SizedBox(width: AppSpacing.sm),
+                            const SizedBox(width: Space.s12),
                             Text(
                               'Video scrubber',
                               style: theme.textTheme.titleSmall?.copyWith(
-                                color: Colors.white,
+                                color: ZoraColors.text,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: Space.s12),
                         Text(
                           '${_formatVideoPosition(clampedPosition)} / ${_formatVideoPosition(duration)}',
                           style: theme.textTheme.headlineSmall?.copyWith(
-                            color: Colors.white,
+                            color: ZoraColors.text,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
+                        const SizedBox(height: Space.s8),
                         Text(
                           'Choose a jump size and press OK.',
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.72),
+                            color: ZoraColors.text.withValues(alpha: 0.72),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.lg),
+                        const SizedBox(height: Space.s24),
                         Wrap(
                           alignment: WrapAlignment.center,
-                          spacing: AppSpacing.sm,
-                          runSpacing: AppSpacing.sm,
+                          spacing: Space.s12,
+                          runSpacing: Space.s12,
                           children: [
                             _ViewerVideoScrubActionButton(
                               focusNode: scrubFocusNodes[4],
@@ -1110,24 +1110,24 @@ class _ViewerVideoScrubActionButtonState
         return AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.md,
+            horizontal: Space.s16,
+            vertical: Space.s16,
           ),
           decoration: BoxDecoration(
             color: isFocused
-                ? AppColors.focus.withValues(alpha: 0.24)
-                : Colors.white.withValues(alpha: 0.06),
-            borderRadius: BorderRadius.circular(AppRadii.lg),
+                ? ZoraColors.focus.withValues(alpha: 0.24)
+                : ZoraColors.text.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(Radii.card),
             border: Border.all(
               color: isFocused
-                  ? AppColors.focus
-                  : Colors.white.withValues(alpha: 0.12),
+                  ? ZoraColors.focus
+                  : ZoraColors.text.withValues(alpha: 0.12),
               width: isFocused ? 2.4 : 1.2,
             ),
             boxShadow: isFocused
                 ? [
                     BoxShadow(
-                      color: AppColors.focusGlow,
+                      color: ZoraColors.focusHalo,
                       blurRadius: 22,
                       spreadRadius: 2,
                     ),
@@ -1141,15 +1141,15 @@ class _ViewerVideoScrubActionButtonState
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (widget.icon != null) ...[
-                  Icon(widget.icon, color: Colors.white, size: 18),
+                  Icon(widget.icon, color: ZoraColors.text, size: 18),
                   if (widget.label != null)
-                    const SizedBox(width: AppSpacing.xs),
+                    const SizedBox(width: Space.s8),
                 ],
                 if (widget.label != null)
                   Text(
                     widget.label!,
                     style: theme.textTheme.titleSmall?.copyWith(
-                      color: Colors.white,
+                      color: ZoraColors.text,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -1180,26 +1180,26 @@ class _VideoPlayerError extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Center(
       child: Padding(
-        padding: EdgeInsets.all(AppSpacing.xl),
+        padding: EdgeInsets.all(Space.s32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.smart_display_outlined, size: 40, color: Colors.white),
-            SizedBox(height: AppSpacing.md),
+            Icon(Icons.smart_display_outlined, size: 40, color: ZoraColors.text),
+            SizedBox(height: Space.s16),
             Text(
               'This video could not be played',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w700,
-                color: Colors.white,
+                color: ZoraColors.text,
               ),
             ),
-            SizedBox(height: AppSpacing.sm),
+            SizedBox(height: Space.s12),
             Text(
               'Try another asset or reconnect to the server and try again.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white70),
+              style: TextStyle(color: ZoraColors.textSecondary),
             ),
           ],
         ),

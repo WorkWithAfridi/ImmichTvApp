@@ -4,8 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../foundations/app_colors.dart';
 import '../../../tv/tv_focusable.dart';
+import '../../foundations/zora_colors.dart';
 
 /// A self-contained on-screen keyboard that can be copied into another project
 /// without any app-specific dependencies.
@@ -329,12 +329,12 @@ class _OnScreenKeyboardState extends State<OnScreenKeyboard> {
     final onPrimary = theme.colorScheme.onPrimary;
 
     return _ResolvedKeyboardPalette(
-      background: AppColors.background,
-      key: AppColors.surface,
-      specialKey: AppColors.surfaceMuted,
+      background: ZoraColors.canvas,
+      key: ZoraColors.surface,
+      specialKey: ZoraColors.surfaceSubtle,
       activeKey: primary,
-      text: AppColors.textPrimary,
-      mutedText: AppColors.textSecondary,
+      text: ZoraColors.text,
+      mutedText: ZoraColors.textSecondary,
       activeText: onPrimary,
     );
   }
@@ -846,13 +846,13 @@ class _RepeatableKeySurfaceState extends State<_RepeatableKeySurface> {
                   : widget.backgroundColor,
               borderRadius: BorderRadius.circular(widget.borderRadius),
               border: Border.all(
-                color: isFocused ? AppColors.focus : Colors.transparent,
+                color: isFocused ? ZoraColors.focus : ZoraColors.transparent,
                 width: isFocused ? 2 : 0,
               ),
               boxShadow: isFocused
                   ? [
                       BoxShadow(
-                        color: AppColors.focusGlow,
+                        color: ZoraColors.focusHalo,
                         blurRadius: 18,
                         spreadRadius: 1,
                       ),
@@ -860,7 +860,7 @@ class _RepeatableKeySurfaceState extends State<_RepeatableKeySurface> {
                   : const [],
             ),
             child: Material(
-              color: Colors.transparent,
+              color: ZoraColors.transparent,
               borderRadius: BorderRadius.circular(widget.borderRadius),
               child: InkWell(
                 onTap: widget.onTap,

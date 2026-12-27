@@ -21,12 +21,8 @@ import '../../../core/domain/repositories/hls_session_repository.dart';
 import '../../../core/domain/repositories/media_repository.dart';
 import '../../../core/domain/repositories/playback_preferences.dart';
 import '../../../core/design_system/foundations/app_breakpoints.dart';
-import '../../../core/design_system/foundations/app_colors.dart';
-import '../../../core/design_system/foundations/app_durations.dart';
 import '../../../core/design_system/foundations/app_focus_decoration.dart';
-import '../../../core/design_system/foundations/app_radii.dart';
 import '../../../core/design_system/foundations/app_scale.dart';
-import '../../../core/design_system/foundations/app_spacing.dart';
 import '../../../core/design_system/components/ambient_background.dart';
 import '../../../core/design_system/components/authenticated_asset_image.dart';
 import '../../../core/design_system/components/immich_logo.dart';
@@ -45,6 +41,8 @@ import '../../remote_pairing/presentation/phone_pairing_dialog.dart';
 import '../../remote_pairing/presentation/tv_remote_actions.dart';
 import '../../slideshow/domain/slideshow_page_loader.dart';
 import '../../viewer/presentation/asset_viewer_screen.dart';
+import '../../../core/design_system/foundations/zora_colors.dart';
+import '../../../core/design_system/foundations/zora_layout.dart';
 
 part 'home_sections.part.dart';
 part 'home_albums.part.dart';
@@ -194,7 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
           LibraryViewModel(context.read<MediaRepository>(), widget.session)
             ..loadInitial(),
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: ZoraColors.canvas,
         body: AmbientBackground(
           child: SafeArea(
             child: BlocBuilder<LibraryViewModel, LibraryState>(
@@ -347,10 +345,10 @@ class _Sidebar extends StatelessWidget {
           ),
           decoration: const BoxDecoration(
             border: Border(
-              right: BorderSide(color: AppColors.border, width: 1),
+              right: BorderSide(color: ZoraColors.borderSubtle, width: 1),
             ),
             gradient: LinearGradient(
-              colors: [AppColors.panelSidebarStart, AppColors.panelSidebarEnd],
+              colors: [ZoraColors.surface, ZoraColors.surface],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
             ),
@@ -368,11 +366,11 @@ class _Sidebar extends StatelessWidget {
                         compact: width < 260,
                       ),
                       SizedBox(
-                        height: scale.space(AppSpacing.xl, min: 24, max: 32),
+                        height: scale.space(Space.s32, min: 24, max: 32),
                       ),
                       const _SidebarSectionLabel(label: 'LIBRARY'),
                       SizedBox(
-                        height: scale.space(AppSpacing.sm, min: 10, max: 12),
+                        height: scale.space(Space.s12, min: 10, max: 12),
                       ),
                       _SidebarMenuButton(
                         label: 'Timeline',
@@ -390,7 +388,7 @@ class _Sidebar extends StatelessWidget {
                         focusNode: focusNodes[0],
                       ),
                       SizedBox(
-                        height: scale.space(AppSpacing.xs, min: 8, max: 8),
+                        height: scale.space(Space.s8, min: 8, max: 8),
                       ),
                       _SidebarMenuButton(
                         label: 'Albums',
@@ -408,7 +406,7 @@ class _Sidebar extends StatelessWidget {
                         focusNode: focusNodes[1],
                       ),
                       SizedBox(
-                        height: scale.space(AppSpacing.xs, min: 8, max: 8),
+                        height: scale.space(Space.s8, min: 8, max: 8),
                       ),
                       _SidebarMenuButton(
                         label: 'People',
@@ -426,7 +424,7 @@ class _Sidebar extends StatelessWidget {
                         focusNode: focusNodes[2],
                       ),
                       SizedBox(
-                        height: scale.space(AppSpacing.xs, min: 8, max: 8),
+                        height: scale.space(Space.s8, min: 8, max: 8),
                       ),
                       _SidebarMenuButton(
                         label: 'Favorites',
@@ -444,7 +442,7 @@ class _Sidebar extends StatelessWidget {
                         focusNode: focusNodes[3],
                       ),
                       SizedBox(
-                        height: scale.space(AppSpacing.xs, min: 8, max: 8),
+                        height: scale.space(Space.s8, min: 8, max: 8),
                       ),
                       _SidebarMenuButton(
                         label: 'Memories',
@@ -462,7 +460,7 @@ class _Sidebar extends StatelessWidget {
                         focusNode: focusNodes[4],
                       ),
                       SizedBox(
-                        height: scale.space(AppSpacing.xs, min: 8, max: 8),
+                        height: scale.space(Space.s8, min: 8, max: 8),
                       ),
                       _SidebarMenuButton(
                         label: 'Places',
@@ -483,10 +481,10 @@ class _Sidebar extends StatelessWidget {
                   ),
                 ),
               ),
-              const Divider(height: 1, color: AppColors.border),
-              SizedBox(height: scale.space(AppSpacing.md, min: 14, max: 16)),
+              const Divider(height: 1, color: ZoraColors.borderSubtle),
+              SizedBox(height: scale.space(Space.s16, min: 14, max: 16)),
               const _SidebarSectionLabel(label: 'ACCOUNT'),
-              SizedBox(height: scale.space(AppSpacing.sm, min: 10, max: 12)),
+              SizedBox(height: scale.space(Space.s12, min: 10, max: 12)),
               _SidebarMenuButton(
                 label: 'Settings',
                 icon: Icons.settings_outlined,
@@ -500,7 +498,7 @@ class _Sidebar extends StatelessWidget {
                 },
                 focusNode: focusNodes[6],
               ),
-              SizedBox(height: scale.space(AppSpacing.xs, min: 6, max: 8)),
+              SizedBox(height: scale.space(Space.s8, min: 6, max: 8)),
               _SidebarActionButton(
                 icon: Icons.switch_account_rounded,
                 label: 'Switch user',
@@ -508,7 +506,7 @@ class _Sidebar extends StatelessWidget {
                 onPressed: () =>
                     context.read<AppFlowViewModel>().showProfilePicker(),
               ),
-              SizedBox(height: scale.space(AppSpacing.xs, min: 6, max: 8)),
+              SizedBox(height: scale.space(Space.s8, min: 6, max: 8)),
               _SidebarActionButton(
                 icon: Icons.logout_rounded,
                 label: 'Sign out',
@@ -551,7 +549,7 @@ class _ProfileHeader extends StatelessWidget {
         ImmichLogo(
           size: scale.sizeOf(compact ? 40 : 48, min: 36, max: 48),
         ),
-        SizedBox(width: scale.space(AppSpacing.md, min: 14, max: 16)),
+        SizedBox(width: scale.space(Space.s16, min: 14, max: 16)),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -567,7 +565,7 @@ class _ProfileHeader extends StatelessWidget {
                   fontSize: scale.text(compact ? 16 : 18, min: 15, max: 18),
                 ),
               ),
-              const SizedBox(height: AppSpacing.xxs),
+              const SizedBox(height: Space.s8),
               Tooltip(
                 message: session.user.email,
                 child: Text(
@@ -576,7 +574,7 @@ class _ProfileHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   softWrap: false,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: ZoraColors.textSecondary,
                     fontSize: scale.text(12, min: 11, max: 12),
                   ),
                 ),
@@ -600,7 +598,7 @@ class _SidebarSectionLabel extends StatelessWidget {
     return Text(
       label,
       style: theme.textTheme.labelSmall?.copyWith(
-        color: AppColors.textMuted,
+        color: ZoraColors.textMuted,
         fontWeight: FontWeight.w800,
         letterSpacing: 1.6,
       ),
@@ -640,35 +638,35 @@ class _SidebarMenuButtonState extends State<_SidebarMenuButton> {
         final isActive = widget.isSelected || focusState.isActive;
 
         return AnimatedContainer(
-          duration: AppDurations.normal,
+          duration: ZoraMotion.state,
           padding: EdgeInsets.symmetric(
-            horizontal: scale.space(AppSpacing.md, min: 14, max: 16),
-            vertical: scale.space(AppSpacing.sm, min: 10, max: 12),
+            horizontal: scale.space(Space.s16, min: 14, max: 16),
+            vertical: scale.space(Space.s12, min: 10, max: 12),
           ),
           decoration: AppFocusDecoration.surface(
             isFocused: isFocused,
             isActive: isActive,
             isSelected: widget.isSelected,
             backgroundColor: const Color(0x00000000),
-            activeBackgroundColor: AppColors.panelActive,
-            selectedBackgroundColor: AppColors.panelActive,
+            activeBackgroundColor: ZoraColors.surfaceSubtle,
+            selectedBackgroundColor: ZoraColors.surfaceSubtle,
             borderRadius: BorderRadius.circular(
-              scale.radius(AppRadii.md, min: 16, max: 18),
+              scale.radius(Radii.control, min: 16, max: 18),
             ),
           ),
           child: Row(
             children: [
               Icon(
                 widget.icon,
-                color: isActive ? Colors.white : AppColors.textMuted,
+                color: isActive ? ZoraColors.text : ZoraColors.textMuted,
                 size: scale.sizeOf(22, min: 20, max: 22),
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: Space.s16),
               Expanded(
                 child: Text(
                   widget.label,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    color: isActive ? Colors.white : AppColors.textPrimary,
+                    color: isActive ? ZoraColors.text : ZoraColors.text,
                     fontWeight: FontWeight.w700,
                     fontSize: scale.text(15, min: 13, max: 15),
                   ),
@@ -708,35 +706,35 @@ class _SidebarActionButton extends StatelessWidget {
         final isActive = focusState.isActive;
 
         return AnimatedContainer(
-          duration: AppDurations.normal,
+          duration: ZoraMotion.state,
           padding: EdgeInsets.symmetric(
-            horizontal: scale.space(AppSpacing.md, min: 14, max: 16),
-            vertical: scale.space(AppSpacing.sm, min: 10, max: 12),
+            horizontal: scale.space(Space.s16, min: 14, max: 16),
+            vertical: scale.space(Space.s12, min: 10, max: 12),
           ),
           decoration: AppFocusDecoration.surface(
             isFocused: isFocused,
             isActive: isActive,
             backgroundColor: const Color(0x00000000),
-            activeBackgroundColor: AppColors.panelActive,
+            activeBackgroundColor: ZoraColors.surfaceSubtle,
             borderRadius: BorderRadius.circular(
-              scale.radius(AppRadii.md, min: 16, max: 18),
+              scale.radius(Radii.control, min: 16, max: 18),
             ),
           ),
           child: Row(
             children: [
               Icon(
                 icon,
-                color: Colors.white,
+                color: ZoraColors.text,
                 size: scale.sizeOf(22, min: 20, max: 22),
               ),
-              SizedBox(width: scale.space(AppSpacing.sm, min: 10, max: 12)),
+              SizedBox(width: scale.space(Space.s12, min: 10, max: 12)),
               Expanded(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    color: Colors.white,
+                    color: ZoraColors.text,
                     fontWeight: FontWeight.w700,
                     fontSize: scale.text(15, min: 13, max: 15),
                   ),
@@ -852,17 +850,17 @@ class _MenuToggleButton extends StatelessWidget {
         return Tooltip(
           message: tooltip,
           child: AnimatedContainer(
-            duration: AppDurations.normal,
+            duration: ZoraMotion.state,
             width: scale.sizeOf(compact ? 42 : 48, min: 40, max: 48),
             height: scale.sizeOf(compact ? 42 : 48, min: 40, max: 48),
             decoration: AppFocusDecoration.surface(
               isFocused: isFocused,
               isActive: isActive,
-              backgroundColor: AppColors.panel,
-              activeBackgroundColor: AppColors.panelActive,
+              backgroundColor: ZoraColors.surface,
+              activeBackgroundColor: ZoraColors.surfaceSubtle,
               borderRadius: BorderRadius.circular(
                 scale.radius(
-                  compact ? AppRadii.md : AppRadii.lg,
+                  compact ? Radii.control : Radii.card,
                   min: 14,
                   max: 18,
                 ),
@@ -871,7 +869,7 @@ class _MenuToggleButton extends StatelessWidget {
             child: Center(
               child: Icon(
                 icon,
-                color: Colors.white,
+                color: ZoraColors.text,
                 size: scale.sizeOf(
                   compact ? 18 : 20,
                   min: compact ? 16 : 18,

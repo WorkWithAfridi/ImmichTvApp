@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/design_system/foundations/app_colors.dart';
-import '../../../core/design_system/foundations/app_spacing.dart';
 import 'phone_form_factor.dart';
 import 'phone_remote_screen.dart';
+import '../../../core/design_system/foundations/zora_colors.dart';
+import '../../../core/design_system/foundations/zora_layout.dart';
 
 enum _PhoneExperience { library, remote }
 
@@ -34,16 +34,16 @@ class _MobileExperienceShellState extends State<MobileExperienceShell> {
     if (!isPhone) return widget.tvExperience;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: ZoraColors.canvas,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.sm,
-                AppSpacing.md,
-                AppSpacing.xs,
+                Space.s16,
+                Space.s12,
+                Space.s16,
+                Space.s8,
               ),
               child: Row(
                 children: [
@@ -53,7 +53,7 @@ class _MobileExperienceShellState extends State<MobileExperienceShell> {
                           ? 'TV Remote'
                           : 'Immich TV',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: AppColors.textPrimary,
+                        color: ZoraColors.text,
                         fontWeight: FontWeight.w800,
                       ),
                     ),

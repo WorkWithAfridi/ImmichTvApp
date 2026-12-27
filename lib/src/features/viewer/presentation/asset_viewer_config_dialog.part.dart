@@ -165,19 +165,19 @@ class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
           ),
         },
         child: Dialog(
-          backgroundColor: AppColors.panel,
+          backgroundColor: ZoraColors.surface,
           insetPadding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xl,
-            vertical: AppSpacing.xl,
+            horizontal: Space.s32,
+            vertical: Space.s32,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.xl),
-            side: const BorderSide(color: AppColors.border),
+            borderRadius: BorderRadius.circular(Radii.card),
+            side: const BorderSide(color: ZoraColors.borderSubtle),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
+              padding: const EdgeInsets.all(Space.s32),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,7 +189,7 @@ class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
                           'Start slideshow',
                           style: theme.textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: Colors.white,
+                            color: ZoraColors.text,
                           ),
                         ),
                       ),
@@ -200,21 +200,21 @@ class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
                           return DecoratedBox(
                             decoration: BoxDecoration(
                               color: focusState.isFocused
-                                  ? AppColors.focus.withValues(alpha: 0.24)
-                                  : Colors.white.withValues(alpha: 0.06),
+                                  ? ZoraColors.focus.withValues(alpha: 0.24)
+                                  : ZoraColors.text.withValues(alpha: 0.06),
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: focusState.isFocused
-                                    ? AppColors.focus
-                                    : Colors.transparent,
+                                    ? ZoraColors.focus
+                                    : ZoraColors.transparent,
                                 width: 2,
                               ),
                             ),
                             child: const Padding(
-                              padding: EdgeInsets.all(AppSpacing.sm),
+                              padding: EdgeInsets.all(Space.s12),
                               child: Icon(
                                 Icons.close_rounded,
-                                color: Colors.white,
+                                color: ZoraColors.text,
                                 size: 20,
                               ),
                             ),
@@ -223,44 +223,44 @@ class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: Space.s12),
                   Text(
                     widget.currentAssetIsVideo
                         ? 'Videos are skipped. Playback starts from the first photo in this set.'
                         : 'Choose how long each photo stays on screen. Selecting an interval starts playback immediately.',
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.82),
+                      color: ZoraColors.text.withValues(alpha: 0.82),
                       height: 1.5,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: Space.s12),
                   Text(
                     '$photoLabel · ${widget.totalAssetCount} items in this view',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.textMuted,
+                      color: ZoraColors.textMuted,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: Space.s24),
                   Text(
                     'Interval',
                     style: theme.textTheme.titleMedium?.copyWith(
-                      color: Colors.white,
+                      color: ZoraColors.text,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: Space.s12),
                   SizedBox(
                     height: 104,
                     child: ListView.builder(
                       controller: _durationScrollController,
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.xs,
+                        vertical: Space.s8,
                       ),
                       itemCount: widget.durationOptions.length,
                       itemBuilder: (context, index) {
                         return Padding(
-                          padding: const EdgeInsets.only(right: AppSpacing.sm),
+                          padding: const EdgeInsets.only(right: Space.s12),
                           child: _SlideshowDurationOption(
                             seconds: widget.durationOptions[index],
                             isSelected:
@@ -276,18 +276,18 @@ class _SlideshowConfigDialogState extends State<_SlideshowConfigDialog> {
                       },
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: Space.s24),
                   _SlideshowDialogButton(
                     label: 'Cancel',
                     focusNode: _cancelFocusNode,
                     expanded: true,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: Space.s12),
                   Text(
                     'Left/Right: interval · Up/Down: buttons · Enter: select · Esc: cancel',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.textMuted,
+                      color: ZoraColors.textMuted,
                       fontSize: 11,
                     ),
                   ),
@@ -341,18 +341,18 @@ class _SlideshowDialogButton extends StatelessWidget {
           return AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+              horizontal: Space.s24,
+              vertical: Space.s16,
             ),
             decoration: BoxDecoration(
               color: focusState.isFocused
-                  ? AppColors.focus.withValues(alpha: 0.28)
-                  : Colors.white.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(AppRadii.md),
+                  ? ZoraColors.focus.withValues(alpha: 0.28)
+                  : ZoraColors.text.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(Radii.control),
               border: Border.all(
                 color: focusState.isFocused
-                    ? AppColors.focus
-                    : Colors.white.withValues(alpha: 0.14),
+                    ? ZoraColors.focus
+                    : ZoraColors.text.withValues(alpha: 0.14),
                 width: focusState.isFocused ? 2.4 : 1.2,
               ),
             ),
@@ -360,7 +360,7 @@ class _SlideshowDialogButton extends StatelessWidget {
               child: Text(
                 label,
                 style: theme.textTheme.labelLarge?.copyWith(
-                  color: Colors.white,
+                  color: ZoraColors.text,
                   fontWeight: FontWeight.w800,
                 ),
               ),

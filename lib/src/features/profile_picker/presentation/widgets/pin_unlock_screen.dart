@@ -7,11 +7,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/domain/entities/saved_profile.dart';
 import '../../../../core/domain/repositories/auth_repository.dart';
-import '../../../../core/design_system/foundations/app_colors.dart';
 import '../../../../core/design_system/foundations/app_scale.dart';
-import '../../../../core/design_system/foundations/app_spacing.dart';
 import '../../../../core/design_system/components/on_screen_keyboard/on_screen_keyboard.dart';
 import 'profile_avatar_color.dart';
+import '../../../../core/design_system/foundations/zora_colors.dart';
+import '../../../../core/design_system/foundations/zora_layout.dart';
 
 class PinUnlockScreen extends StatefulWidget {
   const PinUnlockScreen({super.key, required this.profile});
@@ -57,9 +57,9 @@ class _PinUnlockScreenState extends State<PinUnlockScreen> {
     final profileColor = profileAvatarColor(widget.profile);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: ZoraColors.canvas,
       body: ColoredBox(
-        color: AppColors.background,
+        color: ZoraColors.canvas,
         child: SafeArea(
           child: Center(
             child: Padding(
@@ -73,7 +73,7 @@ class _PinUnlockScreenState extends State<PinUnlockScreen> {
                     CircleAvatar(
                       radius: 40,
                       backgroundColor: profileColor,
-                      foregroundColor: Colors.white,
+                      foregroundColor: ZoraColors.text,
                       child: Text(
                         widget.profile.initials,
                         style:
@@ -82,7 +82,7 @@ class _PinUnlockScreenState extends State<PinUnlockScreen> {
                                 ?.copyWith(fontWeight: FontWeight.w800),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
+                    const SizedBox(height: Space.s24),
                     Text(
                       widget.profile.name,
                       textAlign: TextAlign.center,
@@ -94,12 +94,12 @@ class _PinUnlockScreenState extends State<PinUnlockScreen> {
                                 fontSize: scale.text(24, min: 19, max: 24),
                               ),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: Space.s12),
                     Text(
                       'Enter your 4-digit PIN',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: ZoraColors.textSecondary,
                         fontSize: scale.text(13, min: 11, max: 14),
                         height: 1.45,
                       ),
@@ -160,12 +160,12 @@ class _PinUnlockScreenState extends State<PinUnlockScreen> {
                       onDone: _isSubmitting ? null : _submit,
                     ),
                     if (_errorMessage != null) ...[
-                      const SizedBox(height: AppSpacing.lg),
+                      const SizedBox(height: Space.s24),
                       Text(
                         _errorMessage!,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyLarge?.copyWith(
-                          color: AppColors.error,
+                          color: ZoraColors.negativeText,
                         ),
                       ),
                     ],

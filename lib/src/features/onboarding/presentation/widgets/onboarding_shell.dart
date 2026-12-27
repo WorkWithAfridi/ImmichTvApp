@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/design_system/foundations/app_colors.dart';
 import '../../../../core/design_system/foundations/app_breakpoints.dart';
 import '../../../../core/design_system/foundations/app_scale.dart';
+import '../../../../core/design_system/foundations/zora_colors.dart';
 
 class OnboardingShell extends StatefulWidget {
   const OnboardingShell({super.key, required this.child});
@@ -67,10 +67,10 @@ class _OnboardingShellState extends State<OnboardingShell> {
     final mediaQuery = MediaQuery.of(context);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: ZoraColors.canvas,
       resizeToAvoidBottomInset: true,
       body: ColoredBox(
-        color: AppColors.background,
+        color: ZoraColors.canvas,
         child: LayoutBuilder(
           builder: (context, viewportConstraints) {
             final viewportWidth = viewportConstraints.maxWidth;

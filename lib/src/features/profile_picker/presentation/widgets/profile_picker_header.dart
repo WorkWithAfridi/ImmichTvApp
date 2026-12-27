@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/design_system/foundations/zora_colors.dart';
 
-import '../../../../core/design_system/foundations/app_colors.dart';
 
 class ProfilePickerHeader extends StatelessWidget {
   const ProfilePickerHeader({
@@ -30,7 +30,7 @@ class ProfilePickerHeader extends StatelessWidget {
               (isTvLayout
                       ? theme.textTheme.headlineSmall
                       : theme.textTheme.titleMedium)
-                  ?.copyWith(color: AppColors.textSecondary, height: 1.5),
+                  ?.copyWith(color: ZoraColors.textSecondary, height: 1.5),
         ),
       ],
     );
