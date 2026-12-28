@@ -19,7 +19,8 @@ feature notes, platform guidance, or release guidance are indexed in
   errors, config, network setup and services elsewhere under `lib/src/core/`.
 - Keep features in `lib/src/features/<feature>/` as `presentation/` (screens,
   widgets, `view_models/`), `domain/` and `data/`. ViewModels are Cubits with
-  immutable state; keep business logic out of widgets.
+  immutable state; keep business logic out of widgets. Layer rules are in the
+  `clean-architecture` skill and enforced by `test/architecture/`.
 - Keep the ZORA design system in `lib/src/core/design_system/` and TV focus
   infrastructure in `lib/src/core/tv/`.
 - Keep platform-specific adapters under `lib/src/platform/<capability>/`.
