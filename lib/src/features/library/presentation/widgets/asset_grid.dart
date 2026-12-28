@@ -177,7 +177,7 @@ class _AssetGridState extends State<AssetGrid> {
     return LayoutBuilder(
       builder: (context, constraints) {
         // Room on every side for the focus ring and scale of edge tiles.
-        const inset = Space.s8;
+        const inset = Space.s16;
         final width = constraints.maxWidth - inset * 2;
         final columns = widget.columns;
         final tile = (width - TvMetrics.gridGap * (columns - 1)) / columns;
