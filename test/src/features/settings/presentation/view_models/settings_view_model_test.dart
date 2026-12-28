@@ -5,6 +5,8 @@ import 'package:immichtv/src/core/domain/entities/server_config.dart';
 import 'package:immichtv/src/core/domain/entities/user_profile.dart';
 import 'package:immichtv/src/core/domain/repositories/auth_repository.dart';
 import 'package:immichtv/src/core/domain/repositories/playback_preferences.dart';
+import 'package:immichtv/src/core/domain/repositories/screensaver_preferences.dart';
+import 'package:immichtv/src/core/domain/repositories/system_screensaver.dart';
 import 'package:immichtv/src/features/settings/presentation/view_models/settings_view_model.dart';
 
 void main() {
@@ -15,6 +17,7 @@ void main() {
     final cubit = SettingsViewModel(
       authRepository: repository,
       session: _session(),
+      playbackPreferences: InMemoryPlaybackPreferences(),
     );
     addTearDown(cubit.close);
 
@@ -32,6 +35,7 @@ void main() {
     final cubit = SettingsViewModel(
       authRepository: repository,
       session: _session(),
+      playbackPreferences: InMemoryPlaybackPreferences(),
     );
     addTearDown(cubit.close);
     await cubit.load();
@@ -70,6 +74,97 @@ void main() {
     expect(cubit.state.hlsEnabled, isFalse);
     expect(preferences.hlsEnabled, isFalse);
   });
+
+  test('screensaver rows cycle and follow saved preferences', () async {
+    final preferences = InMemoryScreensaverPreferences();
+    final cubit = SettingsViewModel(
+      authRepository: _FakeAuthRepository(
+        profile: _savedProfile(pinEnabled: false),
+      ),
+      session: _session(),
+      playbackPreferences: InMemoryPlaybackPreferences(),
+      screensaverPreferences: preferences,
+    );
+    addTearDown(cubit.close);
+
+    expect(cubit.state.screensaver.idleMinutes, 10);
+    await cubit.cycleScreensaverDelay();
+    expect(cubit.state.screensaver.idleMinutes, 15);
+    expect(preferences.settings.value.idleMinutes, 15);
+
+    await cubit.cycleScreensaverSource();
+    expect(cubit.state.screensaver.source, ScreensaverSource.favorites);
+
+    // The last choice wraps round to Off.
+    await cubit.cycleScreensaverDelay();
+    await cubit.cycleScreensaverDelay();
+    expect(cubit.state.screensaver.enabled, isFalse);
+  });
+
+  test(
+    'system screensaver uses this profile and forgets it when off',
+    () async {
+      final system = _FakeSystemScreensaver();
+      final preferences = InMemoryScreensaverPreferences();
+      final cubit = SettingsViewModel(
+        authRepository: _FakeAuthRepository(
+          profile: _savedProfile(pinEnabled: false),
+        ),
+        session: _session(),
+        playbackPreferences: InMemoryPlaybackPreferences(),
+        screensaverPreferences: preferences,
+        systemScreensaver: system,
+      );
+      addTearDown(cubit.close);
+      await cubit.load();
+      expect(cubit.state.systemScreensaverSupported, isTrue);
+
+      await cubit.setSystemScreensaver(true);
+      expect(cubit.state.systemScreensaverOn, isTrue);
+      expect(preferences.settings.value.systemProfileId, 'profile-1');
+      expect(system.openedSettings, 1);
+
+      await cubit.setSystemScreensaver(false);
+      expect(cubit.state.systemScreensaverOn, isFalse);
+      expect(system.forgotSession, 1);
+    },
+  );
+
+  test('a profile with a PIN never becomes the system screensaver', () async {
+    final system = _FakeSystemScreensaver();
+    final cubit = SettingsViewModel(
+      authRepository: _FakeAuthRepository(
+        profile: _savedProfile(pinEnabled: true),
+      ),
+      session: _session(),
+      playbackPreferences: InMemoryPlaybackPreferences(),
+      screensaverPreferences: InMemoryScreensaverPreferences(),
+      systemScreensaver: system,
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    await cubit.setSystemScreensaver(true);
+    expect(cubit.state.systemScreensaverOn, isFalse);
+    expect(system.openedSettings, 0);
+  });
+}
+
+class _FakeSystemScreensaver implements SystemScreensaver {
+  int openedSettings = 0;
+  int forgotSession = 0;
+
+  @override
+  bool get isSupported => true;
+
+  @override
+  Future<bool> openSettings() async {
+    openedSettings++;
+    return true;
+  }
+
+  @override
+  Future<void> forgetSession() async => forgotSession++;
 }
 
 class _FakePlaybackPreferences implements PlaybackPreferences {

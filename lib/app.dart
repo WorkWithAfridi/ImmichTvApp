@@ -16,6 +16,7 @@ import 'src/core/domain/repositories/media_repository.dart';
 import 'src/core/domain/repositories/search_repository.dart';
 import 'src/core/domain/repositories/playback_preferences.dart';
 import 'src/core/domain/repositories/screensaver_preferences.dart';
+import 'src/core/domain/repositories/system_screensaver.dart';
 import 'src/core/domain/repositories/voice_input.dart';
 import 'src/core/domain/repositories/server_repository.dart';
 import 'src/core/services/server_url_normalizer.dart';
@@ -39,6 +40,7 @@ import 'src/features/remote_pairing/presentation/tv_remote_actions.dart';
 import 'src/platform/storage/platform_playback_preferences.dart';
 import 'src/platform/storage/platform_profile_storage.dart';
 import 'src/platform/storage/platform_screensaver_preferences.dart';
+import 'src/platform/screensaver/system_screensaver_channel.dart';
 import 'src/platform/voice/platform_voice_input.dart';
 import 'src/core/design_system/components/performance_overlay.dart';
 import 'src/core/tv/tv_canvas.dart';
@@ -62,6 +64,7 @@ class ImmichTvApp extends StatelessWidget {
     PlaybackPreferences? playbackPreferences,
     ScreensaverPreferences? screensaverPreferences,
     VoiceInput? voiceInput,
+    SystemScreensaver? systemScreensaver,
     HlsSessionRepository? hlsSessionRepository,
     PhonePairingService? phonePairingService,
     RemoteActionHandler? remoteActionHandler,
@@ -72,6 +75,8 @@ class ImmichTvApp extends StatelessWidget {
        _screensaverPreferences =
            screensaverPreferences ?? PlatformScreensaverPreferences.shared,
        _voiceInput = voiceInput ?? const PlatformVoiceInput(),
+       _systemScreensaver =
+           systemScreensaver ?? const PlatformSystemScreensaver(),
        _hlsSessionRepository =
            hlsSessionRepository ??
            ImmichHlsSessionRepository(dio: ImmichDioFactory.create()),
@@ -128,6 +133,7 @@ class ImmichTvApp extends StatelessWidget {
   final PlaybackPreferences _playbackPreferences;
   final ScreensaverPreferences _screensaverPreferences;
   final VoiceInput _voiceInput;
+  final SystemScreensaver _systemScreensaver;
   final HlsSessionRepository _hlsSessionRepository;
   late final AuthRepository _authRepository;
   late final AssetDetailRepository _assetDetailRepository;
@@ -159,6 +165,7 @@ class ImmichTvApp extends StatelessWidget {
         value: _screensaverPreferences,
       ),
       RepositoryProvider<VoiceInput>.value(value: _voiceInput),
+      RepositoryProvider<SystemScreensaver>.value(value: _systemScreensaver),
       RepositoryProvider<HlsSessionRepository>.value(
         value: _hlsSessionRepository,
       ),

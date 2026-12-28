@@ -11,6 +11,8 @@ import '../../../core/domain/repositories/auth_repository.dart';
 import '../../../core/domain/repositories/media_repository.dart';
 import '../../../core/domain/repositories/playback_preferences.dart';
 import '../../../core/domain/repositories/search_repository.dart';
+import '../../../core/domain/repositories/screensaver_preferences.dart';
+import '../../../core/domain/repositories/system_screensaver.dart';
 import '../../../core/tv/tv_traversal_policy.dart';
 import '../../library/presentation/sections/collections_sections.dart';
 import '../../library/presentation/sections/favorites_section.dart';
@@ -324,6 +326,8 @@ class _HomeShellState extends State<_HomeShell> {
           authRepository: context.read<AuthRepository>(),
           session: session,
           playbackPreferences: context.read<PlaybackPreferences>(),
+          screensaverPreferences: context.read<ScreensaverPreferences>(),
+          systemScreensaver: context.read<SystemScreensaver>(),
         ),
         child: SettingsSection(session: session),
       ),

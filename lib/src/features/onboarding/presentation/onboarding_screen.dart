@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/config/demo_mode.dart';
 import '../../../core/config/app_environment.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/domain/entities/authenticated_session.dart';

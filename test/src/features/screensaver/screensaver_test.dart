@@ -12,6 +12,7 @@ import 'package:immichtv/src/core/domain/repositories/screensaver_preferences.da
 import 'package:immichtv/src/features/home/presentation/home_screen.dart';
 import 'package:immichtv/src/features/mock/data/mock_media_repository.dart';
 import 'package:immichtv/src/features/screensaver/domain/screensaver_feed.dart';
+import 'package:immichtv/src/features/screensaver/domain/system_screensaver_content.dart';
 import 'package:immichtv/src/features/screensaver/presentation/screensaver_screen.dart';
 import 'package:immichtv/src/features/screensaver/presentation/system_screensaver_app.dart';
 import 'package:immichtv/src/core/design_system/components/immich_logo.dart';

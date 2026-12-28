@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'app.dart';
+import 'src/features/screensaver/data/system_screensaver_loader.dart';
 import 'src/features/screensaver/presentation/system_screensaver_app.dart';
 
 Future<void> main() async {
@@ -39,5 +40,5 @@ void screensaverMain() {
   final imageCache = PaintingBinding.instance.imageCache;
   imageCache.maximumSize = 12;
   imageCache.maximumSizeBytes = 32 << 20;
-  runApp(const SystemScreensaverApp());
+  runApp(const SystemScreensaverApp(loader: loadSystemScreensaver));
 }

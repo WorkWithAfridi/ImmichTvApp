@@ -32,7 +32,6 @@ import '../../../core/design_system/foundations/zora_colors.dart';
 import '../../../core/design_system/foundations/zora_layout.dart';
 import '../../../core/design_system/foundations/zora_typography.dart';
 import '../../../core/design_system/components/zora_focus_frame.dart';
-import '../../../core/design_system/components/zora_buttons.dart';
 
 part 'asset_viewer_controls.part.dart';
 part 'asset_viewer_info.part.dart';

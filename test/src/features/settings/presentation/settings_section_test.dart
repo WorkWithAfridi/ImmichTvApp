@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:immichtv/src/core/domain/repositories/playback_preferences.dart';
 import 'package:immichtv/src/core/domain/repositories/screensaver_preferences.dart';
 import 'package:immichtv/src/core/design_system/components/on_screen_keyboard/on_screen_keyboard.dart';
 import 'package:immichtv/src/core/domain/entities/authenticated_session.dart';
@@ -28,8 +29,11 @@ Future<void> _pumpSettings(
   await pumpTv(
     tester,
     BlocProvider(
-      create: (_) =>
-          SettingsViewModel(authRepository: repository, session: session),
+      create: (_) => SettingsViewModel(
+        authRepository: repository,
+        session: session,
+        playbackPreferences: InMemoryPlaybackPreferences(),
+      ),
       child: Scaffold(body: SettingsSection(session: session)),
     ),
     providers: [

@@ -1,7 +1,4 @@
-import '../../../core/domain/repositories/screensaver_preferences.dart';
-import '../../../platform/screensaver/system_screensaver_channel.dart';
 import '../../screensaver/presentation/screensaver_host.dart';
-import '../../screensaver/presentation/system_screensaver_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -224,10 +221,7 @@ class _SettingsList extends StatelessWidget {
                 },
               ),
               const _GroupLabel('Screensaver'),
-              _ScreensaverRows(
-                profileId: state.profileId,
-                pinEnabled: state.pinEnabled,
-              ),
+              _ScreensaverRows(state: state),
               const _GroupLabel('Server'),
               ZoraInfoRow(
                 leading: Icons.dns_outlined,
@@ -295,59 +289,40 @@ class _PhoneRemoteRows extends StatelessWidget {
 /// Each row cycles through its choices on select, which needs no dialog and
 /// works the same from a remote, a keyboard or a phone.
 class _ScreensaverRows extends StatelessWidget {
-  const _ScreensaverRows({required this.profileId, required this.pinEnabled});
+  const _ScreensaverRows({required this.state});
 
-  final String? profileId;
-  final bool pinEnabled;
+  final SettingsState state;
 
   @override
   Widget build(BuildContext context) {
-    final preferences = context.read<ScreensaverPreferences>();
-    return ValueListenableBuilder<ScreensaverSettings>(
-      valueListenable: preferences.settings,
-      builder: (context, settings, _) {
-        final choices = ScreensaverSettings.idleChoices;
-        final nextMinutes =
-            choices[(choices.indexOf(settings.idleMinutes) + 1) %
-                choices.length];
-        final sources = ScreensaverSource.values;
-        final nextSource =
-            sources[(settings.source.index + 1) % sources.length];
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ZoraListRow(
-              leading: Icons.timer_outlined,
-              title: 'Start after',
-              subtitle: 'Shows your photos when the TV has been idle',
-              value: settings.enabled ? '${settings.idleMinutes} min' : 'Off',
-              onPressed: () => preferences.update(
-                settings.copyWith(idleMinutes: nextMinutes),
-              ),
-            ),
-            ZoraListRow(
-              leading: Icons.collections_outlined,
-              title: 'Photos from',
-              subtitle: 'Uses the whole library when this has no photos',
-              value: settings.source.label,
-              onPressed: () =>
-                  preferences.update(settings.copyWith(source: nextSource)),
-            ),
-            ZoraListRow(
-              leading: Icons.slideshow_outlined,
-              title: 'Preview screensaver',
-              subtitle: 'Press any key to come back',
-              onPressed: () => ScreensaverHost.startNow(context),
-            ),
-            if (SystemScreensaverChannel.isSupported && profileId != null)
-              _SystemScreensaverRow(
-                settings: settings,
-                profileId: profileId!,
-                pinEnabled: pinEnabled,
-              ),
-          ],
-        );
-      },
+    final viewModel = context.read<SettingsViewModel>();
+    final settings = state.screensaver;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ZoraListRow(
+          leading: Icons.timer_outlined,
+          title: 'Start after',
+          subtitle: 'Shows your photos when the TV has been idle',
+          value: settings.enabled ? '${settings.idleMinutes} min' : 'Off',
+          onPressed: viewModel.cycleScreensaverDelay,
+        ),
+        ZoraListRow(
+          leading: Icons.collections_outlined,
+          title: 'Photos from',
+          subtitle: 'Uses the whole library when this has no photos',
+          value: settings.source.label,
+          onPressed: viewModel.cycleScreensaverSource,
+        ),
+        ZoraListRow(
+          leading: Icons.slideshow_outlined,
+          title: 'Preview screensaver',
+          subtitle: 'Press any key to come back',
+          onPressed: () => ScreensaverHost.startNow(context),
+        ),
+        if (state.systemScreensaverSupported && state.profileId != null)
+          _SystemScreensaverRow(state: state),
+      ],
     );
   }
 }
@@ -356,24 +331,17 @@ class _ScreensaverRows extends StatelessWidget {
 /// while the app is closed. A profile with a PIN can't be used, because
 /// nobody unlocks the TV before it starts.
 class _SystemScreensaverRow extends StatelessWidget {
-  const _SystemScreensaverRow({
-    required this.settings,
-    required this.profileId,
-    required this.pinEnabled,
-  });
+  const _SystemScreensaverRow({required this.state});
 
-  final ScreensaverSettings settings;
-  final String profileId;
-  final bool pinEnabled;
+  final SettingsState state;
 
   @override
   Widget build(BuildContext context) {
-    final preferences = context.read<ScreensaverPreferences>();
-    final on = !pinEnabled && settings.systemProfileId == profileId;
+    final on = state.systemScreensaverOn;
     return ZoraSwitchRow(
       leading: Icons.tv_outlined,
       title: 'Show when the app is closed',
-      subtitle: pinEnabled
+      subtitle: state.pinEnabled
           ? 'Turn off the profile PIN first. Photos from a profile with a '
                 'PIN never show while the app is closed.'
           : on
@@ -381,20 +349,7 @@ class _SystemScreensaverRow extends StatelessWidget {
                 'settings.'
           : "Use this profile's photos as the TV's own screen saver.",
       value: on,
-      onChanged: (value) async {
-        if (pinEnabled) return;
-        if (value) {
-          await preferences.update(
-            settings.copyWith(systemProfileId: profileId),
-          );
-          await SystemScreensaverChannel.openSystemSettings();
-        } else {
-          await preferences.update(settings.copyWith(clearSystemProfile: true));
-          try {
-            await systemScreensaverSessionStorage().clearSession();
-          } catch (_) {}
-        }
-      },
+      onChanged: context.read<SettingsViewModel>().setSystemScreensaver,
     );
   }
 }
