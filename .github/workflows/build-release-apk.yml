@@ -145,6 +145,31 @@ jobs:
             exit 1
           fi
 
+      # Runs before tagging so a missing secret never leaves a tag without a
+      # release. Gradle silently builds an unsigned APK without key.properties.
+      - name: Set up release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        shell: bash
+        run: |
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_STORE_PASSWORD ANDROID_KEY_PASSWORD ANDROID_KEY_ALIAS; do
+            if [[ -z "${!name}" ]]; then
+              echo "Missing repository secret ${name}; refusing to publish an unsigned APK." >&2
+              exit 1
+            fi
+          done
+          mkdir -p android/signing
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/signing/upload-keystore.jks
+          {
+            printf 'storePassword=%s\n' "$ANDROID_STORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$ANDROID_KEY_PASSWORD"
+            printf 'keyAlias=%s\n' "$ANDROID_KEY_ALIAS"
+            printf 'storeFile=../signing/upload-keystore.jks\n'
+          } > android/key.properties
+
       - name: Create version tag for master release
         if: github.ref_type != 'tag' && steps.release_meta.outputs.release_channel == 'versioned'
         env:
@@ -168,6 +193,19 @@ jobs:
           flutter build apk --release
           --build-name "${{ steps.version.outputs.version_name }}"
           --build-number "${{ steps.version.outputs.build_number }}"
+
+      - name: Verify APK signature
+        shell: bash
+        run: |
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          apksigner="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)/apksigner"
+          certs="$("$apksigner" verify --print-certs "$apk")"
+          if grep -q 'CN=Android Debug' <<< "$certs"; then
+            echo "APK is debug-signed; refusing to publish it." >&2
+            exit 1
+          fi
+          grep 'certificate SHA-256 digest' <<< "$certs"
+          rm -f android/key.properties android/signing/upload-keystore.jks
 
       - name: Rename APK
         shell: bash
