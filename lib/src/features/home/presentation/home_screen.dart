@@ -13,6 +13,7 @@ import '../../../core/domain/repositories/playback_preferences.dart';
 import '../../../core/domain/repositories/search_repository.dart';
 import '../../../core/domain/repositories/screensaver_preferences.dart';
 import '../../../core/domain/repositories/system_screensaver.dart';
+import '../../../core/domain/repositories/voice_input.dart';
 import '../../../core/tv/tv_traversal_policy.dart';
 import '../../library/presentation/sections/collections_sections.dart';
 import '../../library/presentation/sections/favorites_section.dart';
@@ -46,8 +47,11 @@ class HomeScreen extends StatelessWidget {
         ),
         // Lives with Home so a query and its results survive tab switches.
         BlocProvider(
-          create: (context) =>
-              SearchViewModel(context.read<SearchRepository>(), session),
+          create: (context) => SearchViewModel(
+            context.read<SearchRepository>(),
+            session,
+            voiceInput: context.read<VoiceInput>(),
+          ),
         ),
       ],
       child: ScreensaverHost(

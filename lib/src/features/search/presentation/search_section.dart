@@ -12,7 +12,6 @@ import '../../../core/design_system/foundations/zora_layout.dart';
 import '../../../core/design_system/foundations/zora_typography.dart';
 import '../../../core/domain/entities/authenticated_session.dart';
 import '../../../core/domain/repositories/search_repository.dart';
-import '../../../core/domain/repositories/voice_input.dart';
 import '../../../core/tv/tv_text_field_keys.dart';
 import '../../../core/tv/tv_traversal_policy.dart';
 import '../../library/presentation/widgets/asset_grid.dart';
@@ -74,9 +73,6 @@ class _SearchSectionState extends State<SearchSection> {
   final _fieldNode = FocusNode(debugLabel: 'searchField');
   final _keyboardNode = FocusNode(debugLabel: 'searchKeyboard');
 
-  bool _voiceAvailable = false;
-  bool _listening = false;
-
   SearchViewModel get _viewModel => context.read<SearchViewModel>();
 
   @override
@@ -87,12 +83,12 @@ class _SearchSectionState extends State<SearchSection> {
       text: context.read<SearchViewModel>().state.query,
     );
     widget.voiceRequests?.addListener(_onVoiceRequest);
-    context.read<VoiceInput>().isAvailable().then((available) {
-      if (!mounted) return;
-      setState(() => _voiceAvailable = available);
-      _onVoiceRequest();
+    _viewModel.checkVoice().then((_) {
+      if (mounted) _onVoiceRequest();
     });
   }
+
+  bool get _voiceAvailable => _viewModel.state.voiceAvailable;
 
   void _onVoiceRequest() {
     if (_voiceAvailable && (widget.voiceRequests?.take() ?? false)) {
@@ -101,16 +97,8 @@ class _SearchSectionState extends State<SearchSection> {
   }
 
   Future<void> _listen() async {
-    if (!_voiceAvailable || _listening) return;
-    _listening = true;
-    try {
-      final text = await context.read<VoiceInput>().listen(
-        prompt: 'Describe the photos you want to find',
-      );
-      if (mounted && text != null) _searchFor(text);
-    } finally {
-      _listening = false;
-    }
+    final text = await _viewModel.searchByVoice();
+    if (mounted && text != null) _showQuery(text);
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
@@ -131,11 +119,15 @@ class _SearchSectionState extends State<SearchSection> {
   }
 
   void _searchFor(String query) {
+    _showQuery(query);
+    _viewModel.search(query);
+  }
+
+  void _showQuery(String query) {
     _controller.value = TextEditingValue(
       text: query,
       selection: TextSelection.collapsed(offset: query.length),
     );
-    _viewModel.search(query);
   }
 
   @override
@@ -176,7 +168,9 @@ class _SearchSectionState extends State<SearchSection> {
                   children: [
                     Text('Search', style: ZoraType.h1),
                     const SizedBox(height: Space.s12),
-                    if (!_voiceAvailable)
+                    if (!context.select(
+                      (SearchViewModel vm) => vm.state.voiceAvailable,
+                    ))
                       field
                     else
                       Row(

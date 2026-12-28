@@ -66,6 +66,24 @@ void main() {
       expect(vm.state.recentQueries, ['B', 'g', 'f', 'e', 'd', 'c']);
       await vm.close();
     });
+
+    test('voice search runs what was heard and ignores silence', () async {
+      final repo = _RecordingSearch();
+      final voice = _FakeVoice('  dogs  ');
+      final vm = SearchViewModel(repo, demoSession(), voiceInput: voice);
+      expect(await vm.searchByVoice(), isNull, reason: 'not checked yet');
+
+      await vm.checkVoice();
+      expect(vm.state.voiceAvailable, isTrue);
+      expect(await vm.searchByVoice(), 'dogs');
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.queries, ['dogs']);
+
+      voice.heard = null;
+      expect(await vm.searchByVoice(), isNull);
+      expect(repo.queries, ['dogs']);
+      await vm.close();
+    });
   });
 
   testWidgets('Search is on the rail and finds photos typed on a keyboard', (
@@ -133,6 +151,7 @@ void main() {
       await settle(tester);
       await press(tester, LogicalKeyboardKey.arrowRight);
       await press(tester, LogicalKeyboardKey.enter);
+      await settle(tester);
 
       expect(voice.listens, 1);
       expect(find.textContaining('for “vid”'), findsOneWidget);
@@ -188,7 +207,7 @@ Future<void> _openSearch(WidgetTester tester, VoiceInput voice) async {
 class _FakeVoice implements VoiceInput {
   _FakeVoice(this.heard);
 
-  final String? heard;
+  String? heard;
   var listens = 0;
 
   @override

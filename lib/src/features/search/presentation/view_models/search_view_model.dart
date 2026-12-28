@@ -8,6 +8,7 @@ import '../../../../core/domain/entities/asset_summary.dart';
 import '../../../../core/domain/entities/authenticated_session.dart';
 import '../../../../core/domain/entities/server_capabilities.dart';
 import '../../../../core/domain/repositories/search_repository.dart';
+import '../../../../core/domain/repositories/voice_input.dart';
 import '../../../../core/errors/app_exception.dart';
 
 enum SearchStatus { idle, loading, success, failure }
@@ -22,6 +23,7 @@ class SearchState extends Equatable {
     this.nextPage,
     this.isLoadingMore = false,
     this.recentQueries = const [],
+    this.voiceAvailable = false,
     this.errorMessage,
   });
 
@@ -36,6 +38,9 @@ class SearchState extends Equatable {
 
   /// Most recent first, for this session.
   final List<String> recentQueries;
+
+  /// The device has a speech recognizer, so the mic button shows.
+  final bool voiceAvailable;
   final String? errorMessage;
 
   bool get hasMore => nextPage != null && nextPage!.isNotEmpty;
@@ -48,6 +53,7 @@ class SearchState extends Equatable {
     String? Function()? nextPage,
     bool? isLoadingMore,
     List<String>? recentQueries,
+    bool? voiceAvailable,
     String? Function()? errorMessage,
   }) {
     return SearchState(
@@ -59,6 +65,7 @@ class SearchState extends Equatable {
       nextPage: nextPage != null ? nextPage() : this.nextPage,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       recentQueries: recentQueries ?? this.recentQueries,
+      voiceAvailable: voiceAvailable ?? this.voiceAvailable,
       errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
     );
   }
@@ -73,6 +80,7 @@ class SearchState extends Equatable {
     nextPage,
     isLoadingMore,
     recentQueries,
+    voiceAvailable,
     errorMessage,
   ];
 }
@@ -80,15 +88,24 @@ class SearchState extends Equatable {
 /// Library search. Results update as the user types (after a short pause),
 /// and a stale response never replaces a newer query's results.
 class SearchViewModel extends Cubit<SearchState> {
-  SearchViewModel(this._repository, this._session, {Duration? debounce})
-    : _debounce = debounce ?? const Duration(milliseconds: 650),
-      super(_initialState(_session));
+  SearchViewModel(
+    this._repository,
+    this._session, {
+    Duration? debounce,
+    VoiceInput voiceInput = const UnavailableVoiceInput(),
+  }) : _debounce = debounce ?? const Duration(milliseconds: 650),
+       _voiceInput = voiceInput,
+       super(_initialState(_session));
 
   final SearchRepository _repository;
   final AuthenticatedSession _session;
   final Duration _debounce;
+  final VoiceInput _voiceInput;
   Timer? _timer;
   int _generation = 0;
+  bool _listening = false;
+
+  static const voicePrompt = 'Describe the photos you want to find';
 
   static const maxRecentQueries = 6;
   static const _pageSize = 60;
@@ -99,6 +116,28 @@ class SearchViewModel extends Cubit<SearchState> {
       mode: smart ? AssetSearchMode.smart : AssetSearchMode.fileName,
       smartSearchAvailable: smart,
     );
+  }
+
+  /// Asks the device once whether it can recognise speech.
+  Future<void> checkVoice() async {
+    final available = await _voiceInput.isAvailable();
+    if (!isClosed) emit(state.copyWith(voiceAvailable: available));
+  }
+
+  /// Listens through the platform recognizer and searches for what was
+  /// heard. Returns the recognised text, or null when nothing was heard,
+  /// voice is unavailable or a recognizer is already open.
+  Future<String?> searchByVoice() async {
+    if (!state.voiceAvailable || _listening) return null;
+    _listening = true;
+    try {
+      final text = (await _voiceInput.listen(prompt: voicePrompt))?.trim();
+      if (text == null || text.isEmpty || isClosed) return null;
+      unawaited(search(text));
+      return text;
+    } finally {
+      _listening = false;
+    }
   }
 
   /// Called on every edit: searches once typing pauses.
