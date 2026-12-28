@@ -74,7 +74,7 @@ Browse a personal library from the couch with a remote-friendly interface. These
 - Save multiple profiles for quick re-entry on shared TVs
 - Optional 4-digit PIN with a remote-friendly numeric keypad
 - Secrets in platform secure storage; metadata in SharedPreferences
-- Password or personal API-key sign-in
+- Password, personal API-key or SSO (OAuth) sign-in; SSO saves a read-only "Immich TV" API key
 
 ### Phone-assisted setup and remote (preview)
 

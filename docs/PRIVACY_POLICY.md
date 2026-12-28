@@ -1,6 +1,6 @@
 # Privacy Policy for Immich TV
 
-Effective date: December 5, 2026
+Effective date: December 28, 2026
 
 Immich TV is developed and maintained by Khondakar Afridi.
 
@@ -19,6 +19,7 @@ When you use Immich TV, the app may access:
 - Your Immich server URL
 - Your Immich account email address
 - Your Immich account password during sign-in
+- Your identity provider's sign-in page, when you choose to sign in with SSO; what you type there goes to that provider, not to Immich TV
 - Your Immich account access token returned by the Immich server
 - Your Immich profile information returned by the Immich server, such as your name, email address, and user ID
 - Photo, video, album, favorites, and related media metadata made available by your Immich server
@@ -48,6 +49,7 @@ If you choose to save a profile on your device, Immich TV may store:
 - Last-used timestamp
 - An optional 4-digit profile PIN
 - Your Immich password for saved-profile sign-in
+- An Immich API key, either one you enter or the read-only key Immich TV creates after an SSO sign-in
 
 Immich TV stores profile metadata using local device preferences and stores saved credentials and PIN data using secure device storage where available.
 
