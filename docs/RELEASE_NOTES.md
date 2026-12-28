@@ -16,6 +16,7 @@ Highlights for this release:
 - **Faster typing on the TV keyboard** — server addresses get a digit row and `https://`, `http://`, `:2283`, `.com` and `/` keys; email gets `@` and domain keys. Rows wrap at their ends, holding select on Delete keeps deleting, and Shift reaches caps lock without a double press.
 - **Any keyboard works** — a Bluetooth or USB keyboard and the remote's number keys type into the field, including PINs.
 - **Phone and BLE typing respect the field** — text lands at the caret (never at the start), PIN fields take digits only and submit when complete, and the phone offers typing while the TV keyboard is focused.
+- **A better phone remote** — the phone app and the TV's browser companion are redesigned in ZORA. Typing on the phone appears on the TV as you type, with no Send button; Done submits. Passwords stay hidden on the phone, and switching fields on the TV starts the phone text over. The round pad takes taps, holds to repeat, and swipes like a touchpad, and taps no longer get dropped while the TV responds.
 - **No focus traps** — Up and Down always leave a text field, in both keyboard modes; passwords can be shown with the remote.
 
 ## 2.0.0+24

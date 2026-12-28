@@ -1,456 +1,225 @@
-import 'dart:async';
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import '../data/ble_remote_channel.dart';
-import '../data/phone_remote_client.dart' hide PhoneRemoteInvitation;
-import 'phone_remote_dashboard.dart';
-import '../domain/phone_remote_invitation.dart';
-import '../domain/remote_command.dart';
+import '../../../core/design_system/components/zora_buttons.dart';
 import '../../../core/design_system/foundations/zora_colors.dart';
 import '../../../core/design_system/foundations/zora_layout.dart';
+import '../../../core/design_system/foundations/zora_typography.dart';
+import '../domain/phone_remote.dart';
+import 'phone_remote_dashboard.dart';
+import 'view_models/phone_remote_view_model.dart';
 
-/// Phone-side remote landing screen. The QR selects the transport chosen on TV.
-class PhoneRemoteScreen extends StatefulWidget {
-  const PhoneRemoteScreen({super.key, this.bleChannel});
-
-  final BleRemoteChannel? bleChannel;
+/// Phone-side remote: scan the TV's pairing QR, then use the dashboard. The
+/// QR decides whether the phone uses TV Server Wi-Fi or Bluetooth.
+class PhoneRemoteScreen extends StatelessWidget {
+  const PhoneRemoteScreen({super.key});
 
   @override
-  State<PhoneRemoteScreen> createState() => _PhoneRemoteScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) =>
+          PhoneRemoteViewModel(context.read<PhoneRemoteFactory>()()),
+      child: const _PhoneRemoteView(),
+    );
+  }
 }
 
-class _PhoneRemoteScreenState extends State<PhoneRemoteScreen> {
-  late final BleRemoteChannel _ble = widget.bleChannel ?? BleRemoteChannel();
-  late final PhoneRemoteClient _wifiClient = PhoneRemoteClient();
-  StreamSubscription<PhoneRemoteStatus>? _wifiStatusSubscription;
-  StreamSubscription<BleRemoteCandidate>? _bleCandidateSubscription;
-  StreamSubscription<Uint8List>? _bleMessageSubscription;
-  StreamSubscription<BleRemoteChannelState>? _bleStateSubscription;
-  final Set<String> _attemptedCandidates = <String>{};
-  Completer<Map<String, Object?>>? _bleReply;
-  String? _bleSessionId;
-  String? _bleBootstrapToken;
-  String? _bleSessionToken;
-  String? _error;
-  String _connectionLabel = 'Not connected';
-  bool _connected = false;
-  bool _textEntryActive = false;
-  bool _isScanning = false;
-  bool _isConnecting = false;
-  int _bleSequence = 0;
+class _PhoneRemoteView extends StatelessWidget {
+  const _PhoneRemoteView();
 
   @override
-  void initState() {
-    super.initState();
-    _wifiStatusSubscription = _wifiClient.statusUpdates.listen((status) {
-      if (!mounted) return;
-      setState(() {
-        _connected = status.isConnected;
-        _textEntryActive = status.isTextEntryActive;
-        _connectionLabel = status.isConnected ? 'TV Server' : 'Disconnected';
-        if (!status.isConnected) {
-          _error = 'Connection lost. Scan the TV QR again.';
+  Widget build(BuildContext context) {
+    final viewModel = context.read<PhoneRemoteViewModel>();
+    return BlocBuilder<PhoneRemoteViewModel, PhoneRemoteViewState>(
+      builder: (context, state) {
+        if (state.isConnected) {
+          return PhoneRemoteDashboard(
+            connectionLabel: state.connectionLabel,
+            textEntry: state.textEntry,
+            message: state.message,
+            onNavigate: viewModel.navigate,
+            onSelect: () => viewModel.command(const PhoneCommand.select()),
+            onBack: () => viewModel.command(const PhoneCommand.back()),
+            onTextChanged: viewModel.typed,
+            onClearText: viewModel.clearTyping,
+            onSubmitText: viewModel.submitTyping,
+            onDisconnect: viewModel.disconnect,
+            onTogglePlayback: () =>
+                viewModel.command(const PhoneCommand.togglePlayback()),
+            onSeekBackward: () =>
+                viewModel.command(const PhoneCommand.seekBy(-10)),
+            onSeekForward: () =>
+                viewModel.command(const PhoneCommand.seekBy(10)),
+          );
         }
-      });
-    });
-    _bleCandidateSubscription = _ble.candidates.listen((candidate) {
-      if (_isConnecting ||
-          !_isScanning ||
-          _attemptedCandidates.contains(candidate.address)) {
-        return;
-      }
-      _attemptedCandidates.add(candidate.address);
-      unawaited(_tryBleCandidate(candidate));
-    });
-    _bleMessageSubscription = _ble.messages.listen(_onBleMessage);
-    _bleStateSubscription = _ble.states.listen((state) {
-      if (!mounted) return;
-      if (state == BleRemoteChannelState.disconnected && _connected) {
-        setState(() {
-          _connected = false;
-          _textEntryActive = false;
-          _connectionLabel = 'Disconnected';
-          _error = 'Bluetooth connection lost. Scan the TV QR again.';
-        });
-      }
-    });
+        return _ConnectView(state: state);
+      },
+    );
   }
+}
 
-  @override
-  void dispose() {
-    _wifiStatusSubscription?.cancel();
-    _bleCandidateSubscription?.cancel();
-    _bleMessageSubscription?.cancel();
-    _bleStateSubscription?.cancel();
-    unawaited(_wifiClient.dispose());
-    unawaited(_ble.dispose());
-    super.dispose();
-  }
+class _ConnectView extends StatelessWidget {
+  const _ConnectView({required this.state});
 
-  Future<void> _scanAndConnect() async {
-    setState(() {
-      _error = null;
-      _isConnecting = true;
-    });
-    final qrValue = await Navigator.of(
+  final PhoneRemoteViewState state;
+
+  Future<void> _scan(BuildContext context) async {
+    final viewModel = context.read<PhoneRemoteViewModel>();
+    final value = await Navigator.of(
       context,
     ).push<String>(MaterialPageRoute(builder: (_) => const _RemoteQrScanner()));
-    if (!mounted) return;
-    if (qrValue == null) {
-      setState(() => _isConnecting = false);
-      return;
-    }
-    await _connectFromQr(qrValue);
+    if (value != null) await viewModel.connectFromQr(value);
   }
 
-  Future<void> _connectFromQr(String qrValue) async {
-    if (!mounted) return;
-    setState(() {
-      _error = null;
-      _isConnecting = true;
-    });
-    try {
-      final invitation = PhoneRemoteInvitation.parse(qrValue);
-      if (invitation.transport == PhoneRemoteTransportKind.wifiServer) {
-        await _stopBleScan();
-        await _wifiClient.connect(invitation.qrValue!);
-        if (!mounted) return;
-        setState(() {
-          _connected = true;
-          _connectionLabel = 'TV Server';
-          _textEntryActive = _wifiClient.status.isTextEntryActive;
-          _isConnecting = false;
-        });
-      } else {
-        await _wifiClient.disconnect();
-        _bleSessionId = invitation.sessionId;
-        _bleBootstrapToken = invitation.bootstrapToken;
-        _bleSessionToken = null;
-        _bleSequence = 0;
-        _attemptedCandidates.clear();
-        final readiness = await _ble.startScanning();
-        if (readiness != BleRemoteReadiness.ready) {
-          throw StateError(_bleReadinessMessage(readiness));
-        }
-        if (!mounted) return;
-        setState(() {
-          _isScanning = true;
-          _connectionLabel = 'Finding TV…';
-          _isConnecting = false;
-        });
-      }
-    } on Object catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _isConnecting = false;
-        _isScanning = false;
-        _error = _friendlyError(error);
-      });
-      await _stopBleScan();
-    }
-  }
-
-  Future<void> _enterQrManually() async {
-    final controller = TextEditingController();
+  Future<void> _paste(BuildContext context) async {
+    final viewModel = context.read<PhoneRemoteViewModel>();
     final value = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Paste TV pairing link'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: TextInputType.url,
-          decoration: const InputDecoration(
-            hintText: 'Paste the link encoded by the TV QR',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            child: const Text('Connect'),
-          ),
-        ],
-      ),
+      builder: (context) => const _PasteLinkDialog(),
     );
-    controller.dispose();
-    if (value != null && value.isNotEmpty) await _connectFromQr(value);
-  }
-
-  Future<void> _tryBleCandidate(BleRemoteCandidate candidate) async {
-    if (_bleSessionId == null || _bleBootstrapToken == null) return;
-    setState(() {
-      _isConnecting = true;
-      _connectionLabel = 'Connecting to TV…';
-    });
-    try {
-      await _ble.connect(candidate);
-      final reply = Completer<Map<String, Object?>>();
-      _bleReply = reply;
-      await _ble.writeMessage(
-        utf8.encode(
-          jsonEncode({
-            'v': 1,
-            'type': 'pair',
-            'sessionId': _bleSessionId,
-            'bootstrapToken': _bleBootstrapToken,
-          }),
-        ),
-      );
-      final response = await reply.future.timeout(const Duration(seconds: 4));
-      if (response['type'] != 'paired' || response['sessionToken'] is! String) {
-        throw StateError('The TV did not accept this pairing code.');
-      }
-      if (!mounted) return;
-      setState(() {
-        _bleSessionToken = response['sessionToken']! as String;
-        _connected = true;
-        _isScanning = false;
-        _isConnecting = false;
-        _textEntryActive = response['textEntryActive'] == true;
-        _connectionLabel = candidate.name?.isNotEmpty == true
-            ? candidate.name!
-            : 'Bluetooth TV';
-        _error = null;
-      });
-      await _ble.stopScanning();
-    } on Object {
-      _bleReply = null;
-      await _ble.disconnect();
-      if (!mounted || _bleSessionToken != null) return;
-      setState(() {
-        _isConnecting = false;
-        _isScanning = true;
-        _connectionLabel = 'Finding TV…';
-      });
+    if (value != null && value.isNotEmpty) {
+      await viewModel.connectFromQr(value);
     }
-  }
-
-  void _onBleMessage(Uint8List bytes) {
-    try {
-      final decoded = jsonDecode(utf8.decode(bytes));
-      if (decoded is! Map<String, Object?>) return;
-      final reply = _bleReply;
-      if (reply != null && !reply.isCompleted) {
-        reply.complete(decoded);
-        _bleReply = null;
-        return;
-      }
-      if (decoded['type'] == 'status' && mounted) {
-        setState(() => _textEntryActive = decoded['textEntryActive'] == true);
-      } else if (decoded['type'] == 'ack' &&
-          decoded['command'] == 'disconnect' &&
-          mounted) {
-        setState(() {
-          _connected = false;
-          _textEntryActive = false;
-          _connectionLabel = 'Disconnected';
-        });
-      }
-    } on Object {
-      // Ignore malformed notifications; subsequent frames remain usable.
-    }
-  }
-
-  Future<void> _send(
-    String command, {
-    String? direction,
-    String? text,
-    int? seconds,
-  }) async {
-    try {
-      HapticFeedback.selectionClick();
-      if (_bleSessionToken == null) {
-        await _wifiClient.sendCommand(
-          command: command,
-          direction: direction,
-          text: text,
-          seconds: seconds,
-        );
-        return;
-      }
-      final seq = ++_bleSequence;
-      final payload = <String, Object?>{
-        'v': RemoteCommand.protocolVersion,
-        'type': 'remoteCommand',
-        'seq': seq,
-        'command': command,
-        'sessionId': _bleSessionId,
-        'sessionToken': _bleSessionToken,
-      };
-      if (direction != null) payload['direction'] = direction;
-      if (text != null) payload['text'] = text;
-      if (seconds != null) payload['seconds'] = seconds;
-      await _ble.writeMessage(utf8.encode(jsonEncode(payload)));
-      if (command == 'disconnect') await _disconnect();
-    } on Object catch (error) {
-      if (!mounted) return;
-      setState(() => _error = _friendlyError(error));
-    }
-  }
-
-  Future<void> _disconnect() async {
-    if (_bleSessionToken != null) {
-      await _ble.disconnect();
-      _bleSessionToken = null;
-      _bleSessionId = null;
-      _bleBootstrapToken = null;
-    } else {
-      await _wifiClient.disconnect();
-    }
-    if (!mounted) return;
-    setState(() {
-      _connected = false;
-      _isScanning = false;
-      _isConnecting = false;
-      _textEntryActive = false;
-      _connectionLabel = 'Not connected';
-    });
-  }
-
-  Future<void> _stopBleScan() async {
-    if (_ble.isScanning) await _ble.stopScanning();
-    _isScanning = false;
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_connected) {
-      return PhoneRemoteDashboard(
-        connectionLabel: _connectionLabel,
-        isConnected: true,
-        isTextEntryActive: _textEntryActive,
-        onNavigate: (direction) => _send('navigate', direction: direction.name),
-        onSelect: () => _send('select'),
-        onBack: () => _send('back'),
-        onSendText: (text) => _send('textInput', text: text),
-        onBackspace: () => _send('backspace'),
-        onClearText: () => _send('clearText'),
-        onSubmitText: () => _send('submitText'),
-        onDisconnect: _disconnect,
-        onTogglePlayback: () => _send('togglePlayback'),
-        onSeekBackward: () => _send('seekBy', seconds: -10),
-        onSeekForward: () => _send('seekBy', seconds: 10),
-      );
-    }
-
+    final finding = state.link == PhoneRemoteLink.finding;
+    final busy = state.isBusy;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(Space.s32),
+        padding: const EdgeInsets.all(Space.s24),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
+          constraints: const BoxConstraints(maxWidth: 420),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Icon(
-                _isScanning || _isConnecting
-                    ? Icons.bluetooth_searching_rounded
+                busy
+                    ? Icons.wifi_tethering_rounded
                     : Icons.qr_code_scanner_rounded,
-                size: 72,
-                color: ZoraColors.primary,
+                size: 64,
+                color: ZoraColors.text,
               ),
               const SizedBox(height: Space.s24),
               Text(
-                _isScanning
+                finding
                     ? 'Finding your TV'
-                    : _isConnecting
+                    : busy
                     ? 'Connecting to your TV'
                     : 'Connect to your TV',
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: ZoraColors.text,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: ZoraType.h2,
               ),
               const SizedBox(height: Space.s12),
               Text(
-                _isScanning
-                    ? 'Keep the TV pairing screen open. The QR selects Wi‑Fi or Bluetooth.'
-                    : 'Open Settings on the TV, choose TV Server or Bluetooth, then scan its QR code here.',
+                finding
+                    ? 'Keep the pairing screen open on the TV.'
+                    : 'On the TV, open Settings, then Phone remote, and scan '
+                          'the QR code it shows. The code picks Wi-Fi or '
+                          'Bluetooth for you.',
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                style: ZoraType.bodyLarge.copyWith(
                   color: ZoraColors.textSecondary,
                 ),
               ),
-              if (_isScanning || _isConnecting) ...[
+              if (busy) ...[
                 const SizedBox(height: Space.s24),
-                const CircularProgressIndicator(),
+                const Center(
+                  child: SizedBox.square(
+                    dimension: 28,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                ),
               ],
-              if (_error case final error?) ...[
+              if (state.message case final message?) ...[
                 const SizedBox(height: Space.s24),
-                Text(
-                  error,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: ZoraColors.negativeText,
+                Container(
+                  padding: const EdgeInsets.all(Space.s12),
+                  decoration: BoxDecoration(
+                    color: ZoraColors.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(Radii.control),
+                    border: Border.all(color: ZoraColors.borderStrong),
+                  ),
+                  child: Text(
+                    '! $message',
+                    textAlign: TextAlign.center,
+                    style: ZoraType.secondary.copyWith(color: ZoraColors.text),
                   ),
                 ),
               ],
               const SizedBox(height: Space.s32),
-              FilledButton.icon(
-                onPressed: _isConnecting ? null : _scanAndConnect,
-                icon: const Icon(Icons.qr_code_scanner_rounded),
-                label: Text(_isScanning ? 'Scan QR again' : 'Scan TV QR code'),
+              ZoraButton(
+                label: finding ? 'Scan QR again' : 'Scan TV QR code',
+                icon: Icons.qr_code_scanner_rounded,
+                variant: ZoraButtonVariant.primary,
+                expand: true,
+                onPressed: busy && !finding ? null : () => _scan(context),
               ),
-              TextButton(
-                onPressed: _isConnecting ? null : _enterQrManually,
-                child: const Text('Paste pairing link instead'),
+              const SizedBox(height: Space.s8),
+              ZoraButton(
+                label: finding ? 'Cancel' : 'Paste pairing link',
+                variant: ZoraButtonVariant.quiet,
+                expand: true,
+                onPressed: finding
+                    ? context.read<PhoneRemoteViewModel>().cancel
+                    : busy
+                    ? null
+                    : () => _paste(context),
               ),
-              if (_isScanning) ...[
-                const SizedBox(height: Space.s12),
-                TextButton(
-                  onPressed: () async {
-                    await _stopBleScan();
-                    if (mounted) setState(() => _error = null);
-                  },
-                  child: const Text('Cancel'),
-                ),
-              ],
             ],
           ),
         ),
       ),
     );
   }
+}
 
-  String _bleReadinessMessage(
-    BleRemoteReadiness readiness,
-  ) => switch (readiness) {
-    BleRemoteReadiness.permissionDenied =>
-      'Allow Bluetooth access to connect to your TV.',
-    BleRemoteReadiness.bluetoothOff => 'Turn on Bluetooth, then scan again.',
-    BleRemoteReadiness.unsupported =>
-      'Bluetooth is not available on this phone.',
-    BleRemoteReadiness.unavailable => 'Bluetooth could not start. Try again.',
-    BleRemoteReadiness.ready => 'Ready',
-  };
+class _PasteLinkDialog extends StatefulWidget {
+  const _PasteLinkDialog();
 
-  String _friendlyError(Object error) {
-    if (error is PhoneRemoteClientException) {
-      return switch (error.failure) {
-        PhoneRemoteClientFailure.invalidInvitation =>
-          'That QR code is not a valid Immich TV remote invitation.',
-        PhoneRemoteClientFailure.pairingRejected =>
-          'The TV rejected this pairing. Start a new pairing QR on the TV.',
-        PhoneRemoteClientFailure.disconnected =>
-          'The connection has ended. Scan the TV QR again.',
-        PhoneRemoteClientFailure.invalidResponse ||
-        PhoneRemoteClientFailure.requestFailed =>
-          'Could not reach the TV. Check the connection and try again.',
-      };
-    }
-    if (error is BleRemoteChannelException || error is TimeoutException) {
-      return 'Could not connect over Bluetooth. Keep the TV pairing screen open and try again.';
-    }
-    if (error is StateError) return error.message;
-    return 'Could not connect. Check that the TV pairing screen is open and try again.';
+  @override
+  State<_PasteLinkDialog> createState() => _PasteLinkDialogState();
+}
+
+class _PasteLinkDialogState extends State<_PasteLinkDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: ZoraColors.surface,
+      title: const Text('Paste the pairing link', style: ZoraType.h3),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        keyboardType: TextInputType.url,
+        decoration: const InputDecoration(
+          hintText: 'The link in the TV QR code',
+        ),
+        onSubmitted: (value) => Navigator.of(context).pop(value.trim()),
+      ),
+      actions: [
+        ZoraButton(
+          label: 'Cancel',
+          variant: ZoraButtonVariant.quiet,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        ZoraButton(
+          label: 'Connect',
+          variant: ZoraButtonVariant.primary,
+          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+        ),
+      ],
+    );
   }
 }
 
@@ -504,15 +273,15 @@ class _RemoteQrScannerState extends State<_RemoteQrScanner> {
                 padding: const EdgeInsets.all(Space.s24),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: ZoraColors.canvas.withValues(alpha: 0.85),
-                    borderRadius: BorderRadius.circular(18),
+                    color: ZoraColors.mediaScrim,
+                    borderRadius: BorderRadius.circular(Radii.card),
                   ),
                   child: const Padding(
                     padding: EdgeInsets.all(Space.s16),
                     child: Text(
-                      'Point your camera at the QR code shown on the TV.',
+                      'Point the camera at the QR code on the TV.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: ZoraColors.text),
+                      style: TextStyle(color: ZoraColors.onMedia),
                     ),
                   ),
                 ),

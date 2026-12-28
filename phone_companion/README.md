@@ -13,6 +13,12 @@ and uses either the TV Server Wi-Fi transport or TV-selected Bluetooth BLE
 transport. The native dashboard is implemented in Flutter; its command schema
 and focus-aware text behavior should stay aligned with this companion page.
 
+The page follows the ZORA design system (grays only; state in words and glyphs)
+and shares the native remote's behavior, described in
+`../docs/features/mobile-remote.md`: live typing via `editText`, a field reset
+when the TV focus moves, masked password fields, and a touch pad with tap, hold
+and swipe.
+
 `plain.js` is the transport used by `app.js`. It sends versioned onboarding input and remote commands over plain HTTP on the local network. `crypto.js` is retained for the legacy externally hosted HTTPS companion mode; the current `app.js` does not use it.
 
 Security note: the browser's local HTTP transport and native BLE transport do

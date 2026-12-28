@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:path/path.dart' as p;
 
 /// Enforces the dependency rule described in the `clean-architecture` skill:
 /// domain depends on nothing outward, presentation reaches data only through
@@ -84,15 +83,6 @@ const _allowed = <String, String>{
   // auth headers can't be set on an <img>; it still uses ImmichDioFactory.
   'core/design_system/components/authenticated_asset_image.dart -> package:dio/dio.dart':
       'web image loading',
-  // Phone-side remote: the screen still builds its own transports.
-  'features/remote_pairing/presentation/phone_remote_screen.dart -> features/remote_pairing/data/ble_remote_channel.dart':
-      'phone remote transports',
-  'features/remote_pairing/presentation/phone_remote_screen.dart -> features/remote_pairing/data/phone_remote_client.dart':
-      'phone remote transports',
-  'features/remote_pairing/domain/phone_remote_invitation.dart -> features/remote_pairing/data/ble_remote_channel.dart':
-      'phone remote transports',
-  'features/remote_pairing/domain/phone_remote_invitation.dart -> features/remote_pairing/data/phone_remote_client.dart':
-      'phone remote transports',
 };
 
 const _uiPackages = [
@@ -151,28 +141,27 @@ class _SourceFile {
 }
 
 List<_SourceFile> _sourceFiles() {
-  final root = p.normalize(p.absolute('lib', 'src'));
+  final root = Directory('lib/src').absolute.uri;
   final importPattern = RegExp(r"^(?:import|export)\s+'([^']+)'");
   return [
-    for (final entity in Directory(root).listSync(recursive: true))
+    for (final entity in Directory.fromUri(root).listSync(recursive: true))
       if (entity is File && entity.path.endsWith('.dart'))
-        _SourceFile(
-          entity.path,
-          p.posix.joinAll(p.split(p.relative(entity.path, from: root))),
-          [
-            for (final line in entity.readAsLinesSync())
-              if (importPattern.firstMatch(line)?.group(1) case final uri?)
-                _resolve(uri, entity.path, root),
-          ],
-        ),
+        _SourceFile(entity.path, _relative(entity.absolute.uri, root), [
+          for (final line in entity.readAsLinesSync())
+            if (importPattern.firstMatch(line)?.group(1) case final uri?)
+              _resolve(uri, entity.absolute.uri, root),
+        ]),
   ];
 }
 
-String _resolve(String uri, String from, String root) {
+/// [file]'s path under lib/src, with forward slashes on every platform.
+String _relative(Uri file, Uri root) =>
+    Uri.decodeComponent(file.path.substring(root.path.length));
+
+String _resolve(String uri, Uri from, Uri root) {
   if (uri.startsWith('package:immichtv/src/')) {
     return uri.substring('package:immichtv/src/'.length);
   }
   if (uri.startsWith('package:') || uri.startsWith('dart:')) return uri;
-  final resolved = p.normalize(p.join(p.dirname(from), uri));
-  return p.posix.joinAll(p.split(p.relative(resolved, from: root)));
+  return _relative(from.resolve(uri), root);
 }

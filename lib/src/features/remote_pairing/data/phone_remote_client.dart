@@ -2,127 +2,40 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../domain/pairing_service.dart';
+import '../domain/phone_remote.dart';
+import '../domain/phone_remote_invitation.dart';
 import '../domain/remote_command.dart';
 
-enum PhoneRemoteClientFailure {
-  invalidInvitation,
-  pairingRejected,
-  disconnected,
-  invalidResponse,
-  requestFailed,
-}
-
-class PhoneRemoteClientException implements Exception {
-  const PhoneRemoteClientException(this.failure);
-
-  final PhoneRemoteClientFailure failure;
-
-  @override
-  String toString() => 'PhoneRemoteClientException($failure)';
-}
-
-/// A validated QR invitation for a TV-hosted Wi-Fi remote session.
-class PhoneRemoteInvitation {
-  const PhoneRemoteInvitation({
-    required this.endpoint,
-    required this.sessionId,
-  });
-
-  final Uri endpoint;
-  final String sessionId;
-
-  factory PhoneRemoteInvitation.parse(String qrValue) {
-    try {
-      final qrUri = Uri.parse(qrValue);
-      if (qrUri.scheme != 'http' ||
-          qrUri.userInfo.isNotEmpty ||
-          qrUri.hasQuery ||
-          qrUri.port < 1 ||
-          (qrUri.path.isNotEmpty && qrUri.path != '/')) {
-        throw const PhoneRemoteClientException(
-          PhoneRemoteClientFailure.invalidInvitation,
-        );
-      }
-
-      final host = qrUri.host.toLowerCase();
-      if (!_isPrivateIpv4(host) && !host.endsWith('.local')) {
-        throw const PhoneRemoteClientException(
-          PhoneRemoteClientFailure.invalidInvitation,
-        );
-      }
-
-      final decoded = utf8.decode(
-        base64Url.decode(base64Url.normalize(qrUri.fragment)),
-        allowMalformed: false,
-      );
-      final payload = jsonDecode(decoded);
-      if (payload is! Map<String, dynamic> ||
-          payload['v'] != 1 ||
-          payload['mode'] != 'remote' ||
-          (payload['transport'] != null &&
-              payload['transport'] != 'wifiServer') ||
-          payload['sessionId'] is! String ||
-          payload['endpoint'] is! String) {
-        throw const PhoneRemoteClientException(
-          PhoneRemoteClientFailure.invalidInvitation,
-        );
-      }
-
-      final sessionId = payload['sessionId']! as String;
-      if (sessionId.isEmpty ||
-          sessionId.length > 128 ||
-          !RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(sessionId)) {
-        throw const PhoneRemoteClientException(
-          PhoneRemoteClientFailure.invalidInvitation,
-        );
-      }
-
-      final endpoint = Uri.parse(payload['endpoint']! as String);
-      if (endpoint.scheme != 'http' ||
-          endpoint.userInfo.isNotEmpty ||
-          endpoint.hasQuery ||
-          endpoint.hasFragment ||
-          endpoint.path.isNotEmpty ||
-          endpoint.host.toLowerCase() != host ||
-          endpoint.port != qrUri.port) {
-        throw const PhoneRemoteClientException(
-          PhoneRemoteClientFailure.invalidInvitation,
-        );
-      }
-
-      return PhoneRemoteInvitation(endpoint: endpoint, sessionId: sessionId);
-    } on PhoneRemoteClientException {
-      rethrow;
-    } on Object {
-      throw const PhoneRemoteClientException(
-        PhoneRemoteClientFailure.invalidInvitation,
-      );
-    }
-  }
-
-  static bool _isPrivateIpv4(String host) {
-    final parts = host.split('.');
-    if (parts.length != 4) return false;
-    final octets = parts.map(int.tryParse).toList(growable: false);
-    if (octets.any((part) => part == null || part < 0 || part > 255)) {
-      return false;
-    }
-    final first = octets[0]!;
-    final second = octets[1]!;
-    return first == 10 ||
-        (first == 172 && second >= 16 && second <= 31) ||
-        (first == 192 && second == 168);
-  }
-}
+export '../domain/phone_remote.dart'
+    show PhoneRemoteClientException, PhoneRemoteClientFailure;
+export '../domain/phone_remote_invitation.dart' show PhoneRemoteInvitation;
 
 class PhoneRemoteStatus {
   const PhoneRemoteStatus({
     required this.isConnected,
-    required this.isTextEntryActive,
+    this.textEntry = TextEntryStatus.inactive,
   });
 
+  static const disconnected = PhoneRemoteStatus(isConnected: false);
+
   final bool isConnected;
-  final bool isTextEntryActive;
+  final TextEntryStatus textEntry;
+
+  bool get isTextEntryActive => textEntry.active;
+
+  /// Reads the TV's status reply. An older TV sends only `textEntryActive`.
+  static TextEntryStatus textEntryFrom(Map<String, Object?> json) {
+    final active = json['textEntryActive'] == true;
+    if (!active) return TextEntryStatus.inactive;
+    final field = json['textField'];
+    return TextEntryStatus(
+      active: true,
+      field: field is int ? field : 1,
+      obscured: json['textObscured'] == true,
+      numeric: json['textNumeric'] == true,
+    );
+  }
 }
 
 /// Minimal injectable HTTP boundary used by the native remote client.
@@ -197,10 +110,7 @@ class PhoneRemoteClient {
   Timer? _pollTimer;
   int _sequence = 0;
   bool _disposed = false;
-  PhoneRemoteStatus _status = const PhoneRemoteStatus(
-    isConnected: false,
-    isTextEntryActive: false,
-  );
+  PhoneRemoteStatus _status = PhoneRemoteStatus.disconnected;
 
   Stream<PhoneRemoteStatus> get statusUpdates => _statusController.stream;
   PhoneRemoteStatus get status => _status;
@@ -210,6 +120,11 @@ class PhoneRemoteClient {
     _requireNotDisposed();
     await disconnect();
     final invitation = PhoneRemoteInvitation.parse(qrValue);
+    if (invitation.endpoint == null) {
+      throw const PhoneRemoteClientException(
+        PhoneRemoteClientFailure.invalidInvitation,
+      );
+    }
     final response = await _post(invitation, '/api/pair', {
       'sessionId': invitation.sessionId,
     });
@@ -225,21 +140,14 @@ class PhoneRemoteClient {
     _invitation = invitation;
     _sessionToken = token;
     _sequence = 0;
-    _setStatus(
-      const PhoneRemoteStatus(isConnected: true, isTextEntryActive: false),
-    );
+    _setStatus(const PhoneRemoteStatus(isConnected: true));
     await refreshStatus();
     _pollTimer = Timer.periodic(pollInterval, (_) {
       unawaited(refreshStatus().then<void>((_) {}, onError: (Object _) {}));
     });
   }
 
-  Future<RemoteCommandAck> sendCommand({
-    required String command,
-    String? direction,
-    String? text,
-    int? seconds,
-  }) async {
+  Future<RemoteCommandAck> sendCommand(PhoneCommand command) async {
     final invitation = _invitation;
     final token = _sessionToken;
     if (invitation == null || token == null) {
@@ -247,59 +155,23 @@ class PhoneRemoteClient {
         PhoneRemoteClientFailure.disconnected,
       );
     }
-    final sequence = ++_sequence;
-    final payload = <String, Object?>{
-      'v': RemoteCommand.protocolVersion,
-      'type': 'remoteCommand',
-      'seq': sequence,
-      'command': command,
-    };
-    switch (command) {
-      case 'navigate':
-        if (!const {'up', 'down', 'left', 'right'}.contains(direction)) {
-          throw const PhoneRemoteClientException(
-            PhoneRemoteClientFailure.invalidResponse,
-          );
-        }
-        payload['direction'] = direction;
-      case 'textInput':
-        if (text == null ||
-            text.isEmpty ||
-            text.length > RemoteCommand.maxTextLength) {
-          throw const PhoneRemoteClientException(
-            PhoneRemoteClientFailure.invalidResponse,
-          );
-        }
-        payload['text'] = text;
-      case 'seekBy':
-        if (seconds == null ||
-            seconds == 0 ||
-            seconds.abs() > RemoteCommand.maxSeekSeconds) {
-          throw const PhoneRemoteClientException(
-            PhoneRemoteClientFailure.invalidResponse,
-          );
-        }
-        payload['seconds'] = seconds;
-      case 'select':
-      case 'back':
-      case 'backspace':
-      case 'clearText':
-      case 'submitText':
-      case 'togglePlayback':
-      case 'disconnect':
-        break;
-      default:
-        throw const PhoneRemoteClientException(
-          PhoneRemoteClientFailure.invalidResponse,
-        );
+    final Map<String, Object?> payload;
+    try {
+      payload = command.toJson(_sequence + 1);
+    } on RemoteCommandException {
+      throw const PhoneRemoteClientException(
+        PhoneRemoteClientFailure.invalidResponse,
+      );
     }
+    // Consume the number before sending so a timeout never replays it.
+    ++_sequence;
     final response = await _post(invitation, '/api/command', {
       'sessionId': invitation.sessionId,
       'sessionToken': token,
       ...payload,
     });
     final ack = _parseAck(response);
-    if (command == 'disconnect') {
+    if (command.type == RemoteCommandType.disconnect) {
       _clearConnection();
     }
     return ack;
@@ -322,7 +194,7 @@ class PhoneRemoteClient {
       }
       final status = PhoneRemoteStatus(
         isConnected: true,
-        isTextEntryActive: response['textEntryActive'] == true,
+        textEntry: PhoneRemoteStatus.textEntryFrom(response),
       );
       _setStatus(status);
       return status;
@@ -353,7 +225,7 @@ class PhoneRemoteClient {
     String path,
     Map<String, Object?> body,
   ) => _transport.post(
-    invitation.endpoint.replace(path: path, query: null, fragment: null),
+    invitation.endpoint!.replace(path: path, query: null, fragment: null),
     body,
     timeout: requestTimeout,
   );
@@ -389,9 +261,7 @@ class PhoneRemoteClient {
     _invitation = null;
     _sessionToken = null;
     _sequence = 0;
-    _setStatus(
-      const PhoneRemoteStatus(isConnected: false, isTextEntryActive: false),
-    );
+    _setStatus(PhoneRemoteStatus.disconnected);
   }
 
   void _requireNotDisposed() {

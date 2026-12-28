@@ -28,6 +28,8 @@ import 'src/features/library/data/immich_asset_image_repository.dart';
 import 'src/features/library/data/immich_media_repository.dart';
 import 'src/features/viewer/data/immich_hls_session_repository.dart';
 import 'src/features/viewer/domain/hdr_playback_preference.dart';
+import 'src/features/remote_pairing/data/phone_remote_session.dart';
+import 'src/features/remote_pairing/domain/phone_remote.dart';
 import 'src/features/mock/data/mock_asset_detail_repository.dart';
 import 'src/features/mock/data/mock_auth_repository.dart';
 import 'src/features/mock/data/mock_media_repository.dart';
@@ -68,6 +70,7 @@ class ImmichTvApp extends StatelessWidget {
     VoiceInput? voiceInput,
     SystemScreensaver? systemScreensaver,
     HdrPlaybackPreference? hdrPlaybackPreference,
+    PhoneRemoteFactory? phoneRemoteFactory,
     HlsSessionRepository? hlsSessionRepository,
     PhonePairingService? phonePairingService,
     RemoteActionHandler? remoteActionHandler,
@@ -82,6 +85,7 @@ class ImmichTvApp extends StatelessWidget {
            systemScreensaver ?? const PlatformSystemScreensaver(),
        _hdrPlaybackPreference =
            hdrPlaybackPreference ?? const PlatformHdrPlaybackPreference(),
+       _phoneRemoteFactory = phoneRemoteFactory ?? PhoneRemoteSession.new,
        _hlsSessionRepository =
            hlsSessionRepository ??
            ImmichHlsSessionRepository(dio: ImmichDioFactory.create()),
@@ -140,6 +144,7 @@ class ImmichTvApp extends StatelessWidget {
   final VoiceInput _voiceInput;
   final SystemScreensaver _systemScreensaver;
   final HdrPlaybackPreference _hdrPlaybackPreference;
+  final PhoneRemoteFactory _phoneRemoteFactory;
   final HlsSessionRepository _hlsSessionRepository;
   late final AuthRepository _authRepository;
   late final AssetDetailRepository _assetDetailRepository;
@@ -175,6 +180,7 @@ class ImmichTvApp extends StatelessWidget {
       RepositoryProvider<HdrPlaybackPreference>.value(
         value: _hdrPlaybackPreference,
       ),
+      RepositoryProvider<PhoneRemoteFactory>.value(value: _phoneRemoteFactory),
       RepositoryProvider<HlsSessionRepository>.value(
         value: _hlsSessionRepository,
       ),

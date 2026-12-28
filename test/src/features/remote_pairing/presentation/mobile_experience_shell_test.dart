@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:immichtv/src/features/remote_pairing/domain/phone_remote.dart';
 import 'package:immichtv/src/features/remote_pairing/presentation/mobile_experience_shell.dart';
 
 void main() {
@@ -16,9 +18,12 @@ void main() {
     });
 
     await tester.pumpWidget(
-      const MaterialApp(
-        home: MobileExperienceShell(
-          tvExperience: Scaffold(body: Text('Onboarding')),
+      RepositoryProvider<PhoneRemoteFactory>.value(
+        value: _IdleRemote.new,
+        child: const MaterialApp(
+          home: MobileExperienceShell(
+            tvExperience: Scaffold(body: Text('Onboarding')),
+          ),
         ),
       ),
     );
@@ -76,4 +81,18 @@ void main() {
     expect(find.text('TV app'), findsOneWidget);
     expect(find.text('Remote'), findsNothing);
   });
+}
+
+class _IdleRemote implements PhoneRemote {
+  @override
+  PhoneRemoteSnapshot get snapshot => const PhoneRemoteSnapshot();
+
+  @override
+  Stream<PhoneRemoteSnapshot> get snapshots => const Stream.empty();
+
+  @override
+  Future<void> dispose() async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

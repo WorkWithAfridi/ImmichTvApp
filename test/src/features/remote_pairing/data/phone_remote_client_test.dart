@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:immichtv/src/features/remote_pairing/data/phone_remote_client.dart';
+import 'package:immichtv/src/features/remote_pairing/domain/phone_remote.dart';
+import 'package:immichtv/src/features/remote_pairing/domain/remote_command.dart';
 
 void main() {
   group('PhoneRemoteInvitation', () {
@@ -17,7 +19,7 @@ void main() {
         _qrValue(host: 'immichtv.local', includeTransport: false),
       );
 
-      expect(invitation.endpoint.host, 'immichtv.local');
+      expect(invitation.endpoint!.host, 'immichtv.local');
     });
 
     test(
@@ -63,6 +65,31 @@ void main() {
 
     tearDown(() async {
       await client.dispose();
+    });
+
+    test('reads which TV field has focus and whether it is masked', () async {
+      http.handler = (uri, body) async {
+        if (uri.path == '/api/pair') {
+          return {'phase': 'active', 'sessionToken': _sessionToken};
+        }
+        if (uri.path == '/api/status') {
+          return {
+            'phase': 'active',
+            'textEntryActive': true,
+            'textField': 7,
+            'textObscured': true,
+            'textNumeric': false,
+          };
+        }
+        if (uri.path == '/api/disconnect') return {'disconnected': true};
+        fail('Unexpected endpoint ${uri.path}');
+      };
+
+      await client.connect(_qrValue());
+
+      expect(client.status.textEntry.field, 7);
+      expect(client.status.textEntry.obscured, isTrue);
+      expect(client.status.textEntry.numeric, isFalse);
     });
 
     test('pairs and publishes TV text focus state', () async {
@@ -119,12 +146,10 @@ void main() {
 
         await client.connect(_qrValue());
         final first = await client.sendCommand(
-          command: 'navigate',
-          direction: 'left',
+          const PhoneCommand.navigate(RemoteDirection.left),
         );
         final second = await client.sendCommand(
-          command: 'textInput',
-          text: 'hello',
+          const PhoneCommand.editText(0, 'hello'),
         );
 
         expect(first.sequence, 1);
@@ -186,7 +211,7 @@ void main() {
       'does not send commands while disconnected and closes transport',
       () async {
         await expectLater(
-          client.sendCommand(command: 'select'),
+          client.sendCommand(const PhoneCommand.select()),
           throwsA(isA<PhoneRemoteClientException>()),
         );
 

@@ -5,6 +5,8 @@ import 'package:flutter_ble_central/flutter_ble_central.dart' as central;
 import 'package:flutter_ble_peripheral/flutter_ble_peripheral.dart'
     as peripheral;
 
+import '../domain/phone_remote_invitation.dart';
+
 /// Small transport surface used by the remote pairing feature. The channel is
 /// deliberately independent of pairing/session policy: it only moves bounded
 /// messages over GATT, while the caller authenticates each message.
@@ -32,7 +34,7 @@ class BleRemoteChannel {
     );
   }
 
-  static const String serviceUuid = '4cb8e75d-1441-4d8f-8b0a-01a330e5b2c1';
+  static const String serviceUuid = PhoneRemoteInvitation.bleServiceUuid;
   static const String txCharacteristicUuid =
       '4cb8e75d-1441-4d8f-8b0a-01a330e5b2c2';
   static const String rxCharacteristicUuid =
