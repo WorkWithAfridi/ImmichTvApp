@@ -194,7 +194,12 @@ class _AssetGridState extends State<AssetGrid> {
             child: ListView.builder(
               key: PageStorageKey<String>(widget.storageKey),
               controller: _controller,
-              padding: const EdgeInsets.all(inset),
+              padding: const EdgeInsets.fromLTRB(
+                inset,
+                inset,
+                inset,
+                TvMetrics.scrollEnd,
+              ),
               cacheExtent: rowHeight * 2,
               itemCount: _rows.length,
               itemBuilder: (context, index) => switch (_rows[index]) {

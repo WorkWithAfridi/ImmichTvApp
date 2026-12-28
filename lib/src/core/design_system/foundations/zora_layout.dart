@@ -9,13 +9,19 @@ export '../tokens/studio_tokens.dart' show Radii, Space, StudioMotion;
 abstract final class TvMetrics {
   static const canvasWidth = 1280.0;
 
-  /// Overscan-safe margins: 5 % of the canvas. Backgrounds bleed past them.
-  static const safeHorizontal = 64.0;
-  static const safeVertical = 36.0;
+  /// Screen margins: 2.5 % of the canvas wide, about 2.8 % tall. Current TVs
+  /// do not overscan, so the old 5 % title-safe margin only wasted the edges.
+  /// Backgrounds bleed past these, and scrolling content runs to the bottom
+  /// edge, ending with [scrollEnd] of padding.
+  static const safeHorizontal = 32.0;
+  static const safeVertical = 20.0;
   static const safe = EdgeInsets.symmetric(
     horizontal: safeHorizontal,
     vertical: safeVertical,
   );
+
+  /// Padding after the last item of a list that scrolls to the screen edge.
+  static const scrollEnd = safeVertical + 8.0;
 
   static const controlHeight = 48.0;
   static const rowHeight = 56.0;

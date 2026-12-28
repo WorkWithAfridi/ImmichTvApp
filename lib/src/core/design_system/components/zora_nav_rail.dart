@@ -59,7 +59,8 @@ class ZoraNavRail extends StatefulWidget {
   /// Total width while collapsed: inset, icon column, gap.
   static const collapsedWidth = _inset + _itemCollapsed + Space.s16;
   static const expandedWidth = _inset + TvMetrics.railExpanded;
-  static const _inset = Space.s32;
+  // The icon pill's own padding makes up the rest of the screen margin.
+  static const _inset = TvMetrics.safeHorizontal - Space.s8;
   static const _itemCollapsed = 56.0;
 
   @override

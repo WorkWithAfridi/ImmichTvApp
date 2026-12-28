@@ -174,7 +174,12 @@ class _SettingsList extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(
-            padding: const EdgeInsets.all(Space.s8),
+            padding: const EdgeInsets.fromLTRB(
+              Space.s8,
+              Space.s8,
+              Space.s8,
+              TvMetrics.scrollEnd,
+            ),
             children: [
               const _GroupLabel('Account'),
               ZoraListRow(

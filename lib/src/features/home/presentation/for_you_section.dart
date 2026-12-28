@@ -92,6 +92,7 @@ class ForYouSection extends StatelessWidget {
             ),
             content: () => SingleChildScrollView(
               key: const PageStorageKey<String>('for-you'),
+              padding: const EdgeInsets.only(bottom: TvMetrics.scrollEnd),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

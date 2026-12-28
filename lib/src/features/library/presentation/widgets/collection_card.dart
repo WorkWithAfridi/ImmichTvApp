@@ -121,7 +121,12 @@ class CollectionGrid extends StatelessWidget {
           primary: true,
           child: GridView.builder(
             key: PageStorageKey<String>(storageKey),
-            padding: const EdgeInsets.all(inset),
+            padding: const EdgeInsets.fromLTRB(
+              inset,
+              inset,
+              inset,
+              TvMetrics.scrollEnd,
+            ),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: columns,
               crossAxisSpacing: gap,
