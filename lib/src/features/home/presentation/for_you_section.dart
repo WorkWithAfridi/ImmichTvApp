@@ -96,7 +96,6 @@ class ForYouSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var i = 0; i < shelves.length; i++) ...[
-                    if (i > 0) const SizedBox(height: Space.s16),
                     shelves[i](i == 0),
                   ],
                 ],
@@ -331,7 +330,11 @@ class _Shelf extends StatelessWidget {
   final VoidCallback onSeeAll;
 
   /// Room around each item for the focus ring and scale.
-  static const _inset = Space.s8;
+  ///
+  /// The list clips to its own box, and a focused card grows by about 12 dp
+  /// (its focus scale plus the ring and its offset), so this must stay
+  /// larger than that on every side.
+  static const _inset = Space.s16;
 
   @override
   Widget build(BuildContext context) {
