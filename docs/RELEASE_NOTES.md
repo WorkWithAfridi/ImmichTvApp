@@ -1,8 +1,10 @@
 # Release Notes
 
-## Unreleased
+## 3.1.0+26
 
 - **Sign in with SSO** — servers that sign in through OAuth (Authentik, Keycloak, Authelia and others) now offer a third choice, labelled with the server's own button text. It opens your sign-in page on the TV and uses the redirect Immich's mobile app already registers, `app.immich:///oauth-callback`, so a server where the Immich phone app signs in with OAuth needs no changes. The TV then creates a read-only API key named "Immich TV" (you can revoke it under Account settings → API keys) and signs that temporary session out. Android and iOS only; providers that block embedded browsers, such as Google, still need an API key.
+- **Works with the remote** — the sign-in page takes focus as soon as it opens: arrows and OK move between its fields, the TV keyboard's Next and Go keys move on and submit, and Back closes the page.
+- **API key hint** — the sign-in screens now say that an API key also works for accounts that sign in with SSO.
 
 ## 3.0.0+25
 

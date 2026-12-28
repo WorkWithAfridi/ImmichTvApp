@@ -190,21 +190,46 @@ def shot(name: str) -> Image.Image:
 
 
 def hero(w: int, h: int, screenshot: str = "home") -> Image.Image:
-    """Lockup and tagline on the left, a real TV screen running off the right."""
+    """Lockup and tagline on the left, a real TV screen running off the right.
+
+    The text column stops a clear gap short of the screen: the tagline wraps
+    and the lockup shrinks rather than run into the frame.
+    """
     img = Image.new("RGBA", (w, h), (*CANVAS, 255))
     frame = framed(shot(screenshot), round(w * 0.6), round(w * 0.012))
-    img.alpha_composite(frame, (round(w * 0.5), round((h - frame.height) / 2)))
+    frame_x = round(w * 0.5)
+    img.alpha_composite(frame, (frame_x, round((h - frame.height) / 2)))
 
     x = w * 0.07
+    limit = frame_x - w * 0.045
     lockup_h = h * 0.17
-    cy = h * 0.43
+    scratch = Image.new("RGBA", (w * 2, h), (0, 0, 0, 0))
+    lockup_w = lockup(scratch, 0, h / 2, lockup_h)
+    if x + lockup_w > limit:
+        lockup_h *= (limit - x) / lockup_w
+
+    f = font("Inter", 500, h * 0.042)
+    words = TAGLINE.split()
+    lines = [TAGLINE]
+    if f.getlength(TAGLINE) > limit - x:
+        # Break where the two lines come out closest in length.
+        cut = min(range(1, len(words)), key=lambda i: abs(
+            f.getlength(" ".join(words[:i])) - f.getlength(" ".join(words[i:]))))
+        lines = [" ".join(words[:cut]), " ".join(words[cut:])]
+    line_h = h * 0.058
+    small = font("Inter", 500, h * 0.031)
+    # Centre the whole column (lockup, tagline, platform line) vertically.
+    column = lockup_h + lockup_h * 0.32 + line_h * len(lines) + h * 0.02 + h * 0.04
+    top = (h - column) / 2
+    cy = top + lockup_h / 2
     lockup(img, x, cy, lockup_h)
     draw = ImageDraw.Draw(img)
-    f = font("Inter", 500, h * 0.042)
-    draw.text((x, cy + lockup_h * 0.82), TAGLINE, font=f, fill=TEXT_SECONDARY)
-    small = font("Inter", 500, h * 0.031)
-    draw.text((x, cy + lockup_h * 0.82 + h * 0.075),
-              "Built for Android TV and Google TV", font=small, fill=TEXT_MUTED)
+    y = cy + lockup_h * 0.82
+    for line in lines:
+        draw.text((x, y), line, font=f, fill=TEXT_SECONDARY)
+        y += line_h
+    draw.text((x, y + h * 0.02), "Built for Android TV and Google TV",
+              font=small, fill=TEXT_MUTED)
     return img
 
 

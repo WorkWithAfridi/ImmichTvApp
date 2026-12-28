@@ -99,7 +99,7 @@ Browse a personal library from the couch with a remote-friendly interface. These
 
 ## Status
 
-Actively developed and usable as a focused TV browsing client. The current release line is **3.0.0**.
+Actively developed and usable as a focused TV browsing client. The current release line is **3.1.0**.
 
 ## Server Compatibility
 
