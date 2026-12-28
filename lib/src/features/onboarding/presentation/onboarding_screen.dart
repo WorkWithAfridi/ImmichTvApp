@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/config/app_environment.dart';
-import '../../../core/errors/app_exception.dart';
 import '../../../core/domain/entities/authenticated_session.dart';
 import '../../../core/domain/entities/immich_auth_method.dart';
 import '../../../core/domain/repositories/auth_repository.dart';
@@ -419,32 +418,18 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     AuthenticatedSession session, {
     required String? pin,
   }) async {
-    final authRepository = context.read<AuthRepository>();
     final appFlowViewModel = context.read<AppFlowViewModel>();
     final messenger = ScaffoldMessenger.of(context);
-
-    try {
-      await authRepository.saveProfile(
-        session: session,
-        password: session.authMethod == ImmichAuthMethod.password
-            ? _passwordController.text
-            : null,
-        apiKey: session.authMethod == ImmichAuthMethod.apiKey
-            ? _apiKeyController.text.trim()
-            : null,
-        pin: pin,
-      );
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-      final rawMessage = error is AppException
-          ? error.message
-          : error.toString().replaceFirst('Exception: ', '');
-      messenger.showSnackBar(SnackBar(content: Text(rawMessage)));
+    final error = await context.read<OnboardingViewModel>().saveProfile(
+      session: session,
+      password: _passwordController.text,
+      apiKey: _apiKeyController.text,
+      pin: pin,
+    );
+    if (error != null) {
+      if (mounted) messenger.showSnackBar(SnackBar(content: Text(error)));
       return;
     }
-
     await appFlowViewModel.completeSignIn(session);
   }
 

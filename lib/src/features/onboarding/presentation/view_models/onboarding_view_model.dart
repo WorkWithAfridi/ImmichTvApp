@@ -172,4 +172,32 @@ class OnboardingViewModel extends Cubit<OnboardingState> {
       ),
     );
   }
+
+  /// Saves the signed-in account as a profile on this device. Only the
+  /// secret for the method used is kept. Returns a message to show when it
+  /// could not be saved.
+  Future<String?> saveProfile({
+    required AuthenticatedSession session,
+    required String password,
+    required String apiKey,
+    String? pin,
+  }) async {
+    try {
+      await _authRepository.saveProfile(
+        session: session,
+        password: session.authMethod == ImmichAuthMethod.password
+            ? password
+            : null,
+        apiKey: session.authMethod == ImmichAuthMethod.apiKey
+            ? apiKey.trim()
+            : null,
+        pin: pin,
+      );
+      return null;
+    } catch (error) {
+      return error is AppException
+          ? error.message
+          : error.toString().replaceFirst('Exception: ', '');
+    }
+  }
 }
