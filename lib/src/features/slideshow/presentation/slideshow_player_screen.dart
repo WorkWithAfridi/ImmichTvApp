@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/domain/entities/asset_summary.dart';
 import '../../../core/domain/entities/immich_auth_method.dart';
+import '../../library/domain/asset_grouping.dart';
 import '../../../core/design_system/components/authenticated_asset_image.dart';
 import '../../../core/design_system/components/ken_burns.dart';
 import '../../../core/design_system/components/loading_skeleton.dart';
@@ -238,7 +239,7 @@ class _SlideshowPlayerScreenState extends State<SlideshowPlayerScreen>
                           vertical: Space.s8,
                         ),
                         child: Text(
-                          _formatDate(asset.createdAt),
+                          formatLongDate(asset.createdAt.toLocal()),
                           style: ZoraType.title.copyWith(
                             color: ZoraColors.onMedia,
                             fontFeatures: ZoraType.figures,
@@ -431,13 +432,6 @@ class _SlideshowPlayerScreenState extends State<SlideshowPlayerScreen>
     }
 
     return index;
-  }
-
-  String _formatDate(DateTime value) {
-    final year = value.year.toString().padLeft(4, '0');
-    final month = value.month.toString().padLeft(2, '0');
-    final day = value.day.toString().padLeft(2, '0');
-    return '$year-$month-$day';
   }
 }
 

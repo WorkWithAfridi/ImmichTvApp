@@ -16,7 +16,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: SlideshowPlayerScreen(
-          assets: [_asset('a1', DateTime.utc(2026, 1, 1))],
+          assets: [_asset('a1', DateTime.utc(2026, 1, 1, 12))],
           accessToken: 'token',
           initialDurationSeconds: 1,
           hasMorePages: true,
@@ -33,7 +33,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('2026-01-01'), findsOneWidget);
+    expect(find.text('January 1, 2026'), findsOneWidget);
 
     // Timer fires, the source is exhausted, so the next page is requested.
     await tester.pump(const Duration(seconds: 1));
@@ -41,12 +41,12 @@ void main() {
     await tester.pump();
 
     expect(loaderCalls, 1);
-    expect(find.text('2025-02-02'), findsOneWidget);
+    expect(find.text('February 2, 2025'), findsOneWidget);
 
     // The slideshow continues into the newly loaded page instead of wrapping.
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
-    expect(find.text('2024-03-03'), findsOneWidget);
+    expect(find.text('March 3, 2024'), findsOneWidget);
   });
 
   testWidgets('wraps around only when there are no more pages', (tester) async {
@@ -58,8 +58,8 @@ void main() {
       MaterialApp(
         home: SlideshowPlayerScreen(
           assets: [
-            _asset('a1', DateTime.utc(2026, 1, 1)),
-            _asset('a2', DateTime.utc(2025, 2, 2)),
+            _asset('a1', DateTime.utc(2026, 1, 1, 12)),
+            _asset('a2', DateTime.utc(2025, 2, 2, 12)),
           ],
           accessToken: 'token',
           initialDurationSeconds: 1,
@@ -69,16 +69,16 @@ void main() {
     await tester.pump();
 
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('2025-02-02'), findsOneWidget);
+    expect(find.text('February 2, 2025'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('2026-01-01'), findsOneWidget);
+    expect(find.text('January 1, 2026'), findsOneWidget);
   });
 }
 
 class _AssetForTest {
-  static final a2 = _asset('a2', DateTime.utc(2025, 2, 2));
-  static final a3 = _asset('a3', DateTime.utc(2024, 3, 3));
+  static final a2 = _asset('a2', DateTime.utc(2025, 2, 2, 12));
+  static final a3 = _asset('a3', DateTime.utc(2024, 3, 3, 12));
 }
 
 AssetSummary _asset(String id, DateTime createdAt) {

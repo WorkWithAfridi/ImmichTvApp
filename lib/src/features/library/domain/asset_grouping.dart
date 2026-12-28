@@ -81,6 +81,17 @@ String formatDayHeading(DateTime date) =>
 String formatLongDate(DateTime date) =>
     '${_months[date.month - 1]} ${date.day}, ${date.year}';
 
+/// `07:05`, 24-hour.
+String formatClock(DateTime date) =>
+    '${date.hour.toString().padLeft(2, '0')}:'
+    '${date.minute.toString().padLeft(2, '0')}';
+
+/// `January 5, 2025 at 07:05`, in local time.
+String formatDateAndTime(DateTime date) {
+  final local = date.toLocal();
+  return '${formatLongDate(local)} at ${formatClock(local)}';
+}
+
 /// `1 photo`, `12 photos`.
 String photoCount(int count) => '$count ${count == 1 ? 'photo' : 'photos'}';
 

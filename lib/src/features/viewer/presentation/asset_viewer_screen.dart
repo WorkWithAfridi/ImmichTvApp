@@ -25,6 +25,7 @@ import '../../slideshow/domain/slideshow_page_loader.dart';
 import '../../slideshow/presentation/slideshow_player_screen.dart';
 import '../../slideshow/presentation/slideshow_setup_dialog.dart';
 import 'view_models/asset_viewer_view_model.dart';
+import '../../library/domain/asset_grouping.dart';
 import '../domain/hdr_playback_preference.dart';
 import '../domain/video_playback_policy.dart';
 import '../domain/wallpaper_clock_policy.dart';

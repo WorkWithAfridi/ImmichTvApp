@@ -11,6 +11,7 @@ import '../../../core/design_system/foundations/zora_layout.dart';
 import '../../../core/design_system/foundations/zora_typography.dart';
 import '../../../core/domain/entities/asset_summary.dart';
 import '../../../core/domain/entities/immich_auth_method.dart';
+import '../../library/domain/asset_grouping.dart';
 
 /// Full-screen photo screensaver with a slow pan and zoom, the time, and when
 /// and where each photo was taken. Any key, click or touch closes it, and the
@@ -267,7 +268,7 @@ class _Caption extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          formatLongDate(asset.createdAt),
+          formatLongDate(asset.createdAt.toLocal()),
           style: ZoraType.h3.copyWith(
             color: ZoraColors.onMedia,
             shadows: _shadows,
@@ -287,34 +288,6 @@ class _Caption extends StatelessWidget {
       ],
     );
   }
-}
-
-const _months = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-@visibleForTesting
-String formatLongDate(DateTime value) {
-  final local = value.toLocal();
-  return '${_months[local.month - 1]} ${local.day}, ${local.year}';
-}
-
-@visibleForTesting
-String formatClock(DateTime value) {
-  final hour = value.hour.toString().padLeft(2, '0');
-  final minute = value.minute.toString().padLeft(2, '0');
-  return '$hour:$minute';
 }
 
 /// "City, Country", or whichever part is known.

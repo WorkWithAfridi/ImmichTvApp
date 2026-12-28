@@ -109,7 +109,7 @@ class _AssetInfoPanel extends StatelessWidget {
                             if (detail!.takenAt != null)
                               _InfoRow(
                                 label: 'Taken',
-                                value: detail!.takenAt!.toLocal().toString(),
+                                value: formatDateAndTime(detail!.takenAt!),
                               ),
                             if (detail!.location.isNotEmpty)
                               _InfoRow(

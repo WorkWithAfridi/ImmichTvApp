@@ -9,6 +9,7 @@ import 'package:immichtv/src/core/domain/entities/authenticated_session.dart';
 import 'package:immichtv/src/core/domain/entities/media_page.dart';
 import 'package:immichtv/src/core/domain/entities/memory_summary.dart';
 import 'package:immichtv/src/core/domain/repositories/screensaver_preferences.dart';
+import 'package:immichtv/src/features/library/domain/asset_grouping.dart';
 import 'package:immichtv/src/features/home/presentation/home_screen.dart';
 import 'package:immichtv/src/features/mock/data/mock_media_repository.dart';
 import 'package:immichtv/src/features/screensaver/domain/screensaver_feed.dart';
@@ -86,6 +87,7 @@ void main() {
   test('captions read like a date, a place and a clock', () {
     expect(formatLongDate(DateTime(2025, 4, 28, 12)), 'April 28, 2025');
     expect(formatClock(DateTime(2025, 1, 1, 7, 5)), '07:05');
+    expect(formatDateAndTime(DateTime(2025, 6, 1, 6)), 'June 1, 2025 at 06:00');
     expect(
       placeLabel(
         AssetSummary(

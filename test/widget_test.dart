@@ -1018,7 +1018,7 @@ void main() {
     await tester.tap(find.text('5'));
     await tester.pumpAndSettle();
 
-    expect(find.text('2026-11-10'), findsOneWidget);
+    expect(find.text('November 10, 2026'), findsOneWidget);
   });
 
   testWidgets('shows a video scrubber action instead of slideshow for videos', (
@@ -1076,7 +1076,7 @@ void main() {
 
     expect(find.text('Pause'), findsOneWidget);
     expect(find.text('Close'), findsOneWidget);
-    expect(find.text('2026-11-09'), findsOneWidget);
+    expect(find.text('November 9, 2026'), findsOneWidget);
   });
 
   testWidgets('slideshow setup is navigable with arrow keys', (tester) async {
