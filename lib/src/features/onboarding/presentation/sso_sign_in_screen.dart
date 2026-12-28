@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../core/design_system/components/zora_buttons.dart';
@@ -41,8 +42,18 @@ class SsoSignInScreen extends StatefulWidget {
 }
 
 class _SsoSignInScreenState extends State<SsoSignInScreen> {
+  /// Moves Android focus into the page; see MainActivity.focusWebView.
+  static const _pageChannel = MethodChannel('immichtv/web_page');
+
   late final WebViewController _controller;
-  final _pageScope = FocusScopeNode(debugLabel: 'ssoPage');
+
+  /// Holds Flutter focus while the page is up and lets every key through to
+  /// the page: arrows and OK move between its fields, the system keyboard
+  /// types into them, and Back still reaches PopScope through the activity.
+  late final _pageFocus = FocusNode(
+    debugLabel: 'ssoPage',
+    onKeyEvent: (_, _) => KeyEventResult.skipRemainingHandlers,
+  );
   bool _loading = true;
   bool _finished = false;
   String? _error;
@@ -88,7 +99,7 @@ class _SsoSignInScreenState extends State<SsoSignInScreen> {
 
   @override
   void dispose() {
-    _pageScope.dispose();
+    _pageFocus.dispose();
     super.dispose();
   }
 
@@ -117,13 +128,16 @@ class _SsoSignInScreenState extends State<SsoSignInScreen> {
 
   /// Hands focus to the page so the remote's arrows and the keyboard reach
   /// its fields.
-  void _focusPage() {
-    if (!mounted) return;
-    for (final node in _pageScope.descendants) {
-      if (node.canRequestFocus) {
-        node.requestFocus();
-        return;
-      }
+  Future<void> _focusPage() async {
+    if (!mounted || _error != null) return;
+    _pageFocus.requestFocus();
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await _pageChannel.invokeMethod<bool>('focus');
+    } on PlatformException {
+      // Pointer and touch still reach the page.
+    } on MissingPluginException {
+      // Same.
     }
   }
 
@@ -190,8 +204,8 @@ class _SsoSignInScreenState extends State<SsoSignInScreen> {
                   children: [
                     // Stays mounted so "Try again" reuses the same browser.
                     Positioned.fill(
-                      child: FocusScope(
-                        node: _pageScope,
+                      child: Focus(
+                        focusNode: _pageFocus,
                         child: WebViewWidget(controller: _controller),
                       ),
                     ),
