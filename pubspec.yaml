@@ -35,7 +35,7 @@ dependencies:
   dio: ^5.9.0
   equatable: ^3.0.0
   flutter_bloc: ^9.1.1
-  flutter_secure_storage: ^10.3.4
+  flutter_secure_storage: ^11.2.0
   logger: ^2.6.1
   pretty_dio_logger: ^1.4.0
   shared_preferences: ^2.5.3
@@ -46,7 +46,7 @@ dependencies:
   qr_flutter: 4.1.0
   cryptography: 2.9.0
   mobile_scanner: ^7.5.0
-  flutter_ble_central: ^1.1.1
+  flutter_ble_central: ^2.0.0
   flutter_ble_peripheral: ^3.2.0
 
 dev_dependencies:
