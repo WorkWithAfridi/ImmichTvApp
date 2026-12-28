@@ -17,7 +17,7 @@ python tool/brand/generate_brand.py   # needs Pillow
 | `play/icon-512.png` | Play Console app icon |
 | `play/feature-graphic-1024x500.png` | Play Console feature graphic |
 | `play/tv-banner-1280x720.png` | Play Console Android TV banner |
-| `play/showcase-*.png` | Captioned 1920 × 1080 showcase images |
+| `play/showcase-*.png` | Eight captioned 1920 × 1080 showcase images (the Play Console maximum for TV) |
 | `github/social-preview-1280x640.png` | GitHub repository social preview (Settings → General) |
 | `mark-1024.png` | Transparent mark for other uses |
 | `../png/banner.png` | README banner and web `og:image` |
@@ -40,5 +40,12 @@ export ANDROID_SERIAL=emulator-5554
 adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png assets/brand/screenshots/timeline.png
 ```
 
-Keep the file names the script expects: `timeline`, `search`, `viewer`,
-`navigation`, `places`, `profiles` and `memories`.
+Keep the file names the script and README expect: `home`, `search`, `viewer`,
+`slideshow`, `screensaver`, `navigation`, `places`, `profiles`, `settings`,
+`timeline` and `memories`. Use Settings → Screensaver → Preview screensaver for
+the screensaver shot. Don't capture the profile picker or the phone pairing
+dialog with other accounts or a live QR on screen.
+
+`phone-remote.png` is the companion page at 390 × 844 CSS px (2× scale) in
+headless Chrome, talking to a local stand-in for the TV Server API so no real
+session appears.

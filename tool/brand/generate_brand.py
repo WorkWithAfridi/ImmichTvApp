@@ -189,7 +189,7 @@ def shot(name: str) -> Image.Image:
     return Image.open(os.path.join(SHOTS, f"{name}.png"))
 
 
-def hero(w: int, h: int, screenshot: str = "timeline") -> Image.Image:
+def hero(w: int, h: int, screenshot: str = "home") -> Image.Image:
     """Lockup and tagline on the left, a real TV screen running off the right."""
     img = Image.new("RGBA", (w, h), (*CANVAS, 255))
     frame = framed(shot(screenshot), round(w * 0.6), round(w * 0.012))
@@ -209,9 +209,11 @@ def hero(w: int, h: int, screenshot: str = "timeline") -> Image.Image:
 
 
 SHOWCASE = [
-    ("timeline", "Your whole timeline", "Jump between years with the remote. Every photo and video, newest first."),
-    ("search", "Find any moment", "Smart search understands what is in a photo. File-name search works on every server."),
-    ("viewer", "Made for the big screen", "Full-screen photos and video, with slideshows and image fit on the remote."),
+    ("home", "Made for you", "Opens on this day, your latest photos, favorites, albums, people and places."),
+    ("search", "Find any moment", "Smart search understands what is in a photo. Type, use a phone, or just say it."),
+    ("viewer", "Made for the big screen", "Full-screen photos and video, with the details one press away."),
+    ("slideshow", "Slideshow from anywhere", "Any album, person, place or search result, with shuffle and a slow pan and zoom."),
+    ("screensaver", "Your photos when the TV rests", "A screensaver of memories or favorites, with the time and when each was taken."),
     ("navigation", "Built for the remote", "Every screen works with a D-pad alone. Focus is always clear."),
     ("places", "Places and memories", "Browse by city and relive past days, straight from your Immich server."),
     ("profiles", "Profiles for the family", "Each person signs in to their own Immich account, with an optional PIN."),
