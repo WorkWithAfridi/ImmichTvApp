@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:immichtv/src/core/config/demo_mode.dart';
+import 'package:immichtv/src/core/errors/app_exception.dart';
 import 'package:immichtv/src/core/domain/entities/authenticated_session.dart';
 import 'package:immichtv/src/core/domain/entities/immich_auth_method.dart';
 import 'package:immichtv/src/core/domain/entities/user_profile.dart';
@@ -300,6 +301,121 @@ void main() {
       );
     },
   );
+  ServerConfig httpsConfig() => ServerConfig(
+    rawInput: 'https://photos.example.com',
+    serverUrl: Uri.parse('https://photos.example.com'),
+    apiUrl: Uri.parse('https://photos.example.com/api'),
+  );
+
+  ResponseBody userBody() => ResponseBody.fromString(
+    jsonEncode({'id': 'u1', 'email': 'tv@example.com', 'name': 'TV'}),
+    200,
+    headers: {
+      Headers.contentTypeHeader: ['application/json'],
+    },
+  );
+
+  group('API key sign-in', () {
+    test('spaces and line breaks inside a pasted key are removed', () async {
+      final adapter = _RecordingHttpClientAdapter(
+        responses: {'GET https://photos.example.com/api/users/me': userBody()},
+      );
+      final repository = ImmichAuthRepository(
+        dio: Dio()..httpClientAdapter = adapter,
+        profileStorage: _InMemoryProfileStorage(
+          profiles: const [],
+          secrets: const {},
+        ),
+      );
+
+      final session = await repository.signInWithApiKey(
+        serverConfig: httpsConfig(),
+        apiKey: '  abcDEF123\n456 ghi ',
+      );
+
+      expect(session.accessToken, 'abcDEF123456ghi');
+      expect(adapter.apiKeys.single, 'abcDEF123456ghi');
+    });
+
+    test(
+      'a key without the needed permissions explains what to grant',
+      () async {
+        final repository = ImmichAuthRepository(
+          dio: Dio()
+            ..httpClientAdapter = _RecordingHttpClientAdapter(
+              responses: {
+                'GET https://photos.example.com/api/users/me':
+                    ResponseBody.fromString('{}', 403),
+              },
+            ),
+          profileStorage: _InMemoryProfileStorage(
+            profiles: const [],
+            secrets: const {},
+          ),
+        );
+
+        await expectLater(
+          repository.signInWithApiKey(serverConfig: httpsConfig(), apiKey: 'k'),
+          throwsA(
+            isA<AppException>()
+                .having((e) => e.code, 'code', 'api_key_missing_permission')
+                .having(
+                  (e) => e.message,
+                  'message',
+                  contains('all permissions'),
+                ),
+          ),
+        );
+      },
+    );
+  });
+
+  test('password sign-in follows a server that moved to https', () async {
+    final adapter = _RecordingHttpClientAdapter(
+      responses: {
+        'POST http://photos.example.com/api/auth/login':
+            ResponseBody.fromString(
+              '',
+              301,
+              headers: {
+                'location': ['https://photos.example.com/api/auth/login'],
+              },
+            ),
+        'POST https://photos.example.com/api/auth/login':
+            ResponseBody.fromString(
+              jsonEncode({'accessToken': 'remote-token'}),
+              200,
+              headers: {
+                Headers.contentTypeHeader: ['application/json'],
+              },
+            ),
+        'GET https://photos.example.com/api/users/me': userBody(),
+      },
+    );
+    final repository = ImmichAuthRepository(
+      dio: Dio()..httpClientAdapter = adapter,
+      profileStorage: _InMemoryProfileStorage(
+        profiles: const [],
+        secrets: const {},
+      ),
+    );
+
+    final session = await repository.signIn(
+      serverConfig: ServerConfig(
+        rawInput: 'photos.example.com',
+        serverUrl: Uri.parse('http://photos.example.com'),
+        apiUrl: Uri.parse('http://photos.example.com/api'),
+      ),
+      email: 'tv@example.com',
+      password: 'secret',
+    );
+
+    expect(session.accessToken, 'remote-token');
+    expect(
+      session.serverConfig.apiUrl.toString(),
+      'https://photos.example.com/api',
+    );
+  });
 }
 
 AuthenticatedSession _session({
@@ -386,6 +502,7 @@ class _RecordingHttpClientAdapter implements HttpClientAdapter {
 
   final Map<String, ResponseBody> responses;
   final List<String> requests = <String>[];
+  final List<Object?> apiKeys = <Object?>[];
 
   @override
   void close({bool force = false}) {}
@@ -398,6 +515,7 @@ class _RecordingHttpClientAdapter implements HttpClientAdapter {
   ) async {
     final key = '${options.method} ${options.uri}';
     requests.add(key);
+    apiKeys.add(options.headers['x-api-key']);
     final response = responses[key];
     if (response == null) {
       throw StateError('No stubbed response for $key');

@@ -4,6 +4,8 @@
 
 Highlights for this release:
 
+- **Server addresses that just work** — type `photos.example.com`, `192.168.1.20`, `nas.local` or paste a page URL from your browser: the TV tries HTTPS first for internet hosts, HTTP and port 2283 for local ones, and keeps the address the server redirects to. This fixes sign-in on servers that redirect HTTP to HTTPS, and on reverse proxies that serve Immich under a path such as `/immich`. A sign-in page in front of Immich (Cloudflare Access, Authelia) or an untrusted certificate now gets its own explanation.
+- **API keys** — spaces or line breaks inside a pasted key are removed, and a key missing permissions says what to grant.
 - **"For you" home** — the app now opens on Home: shelves of On this day, your latest photos, favorites, albums (with their cover photos), people and places. Each shelf ends in "See all", and Back from any section returns to Home.
 - **Voice search** — a mic button next to the search field opens the TV's speech recognizer; say "dog in snow" and the results appear. Remotes with a Search key open Search and start listening from anywhere. It is hidden on devices without a recognizer, and the app itself never records audio.
 - **Screensaver** — after 10 idle minutes (or 5, 15, 30, or off in Settings) the TV shows your memories, favorites or whole library with a slow pan and zoom, the time, and when and where each photo was taken. Any key, including OK, only wakes the screen and returns to where you were.
