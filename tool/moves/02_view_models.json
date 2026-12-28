@@ -1,0 +1,10 @@
+{
+  "lib/src/features/library/presentation/view_models/library_cubit.dart": "lib/src/features/library/presentation/view_models/library_view_model.dart",
+  "lib/src/features/onboarding/presentation/view_models/onboarding_cubit.dart": "lib/src/features/onboarding/presentation/view_models/onboarding_view_model.dart",
+  "lib/src/features/app_flow/presentation/view_models/app_flow_cubit.dart": "lib/src/features/app_flow/presentation/view_models/app_flow_view_model.dart",
+  "test/src/features/library/presentation/view_models/library_cubit_test.dart": "test/src/features/library/presentation/view_models/library_view_model_test.dart",
+  "lib/src/features/viewer/presentation/view_models/asset_viewer_cubit.dart": "lib/src/features/viewer/presentation/view_models/asset_viewer_view_model.dart",
+  "test/src/features/app_flow/presentation/view_models/app_flow_cubit_test.dart": "test/src/features/app_flow/presentation/view_models/app_flow_view_model_test.dart",
+  "lib/src/features/settings/presentation/view_models/settings_cubit.dart": "lib/src/features/settings/presentation/view_models/settings_view_model.dart",
+  "test/src/features/settings/presentation/view_models/settings_cubit_test.dart": "test/src/features/settings/presentation/view_models/settings_view_model_test.dart"
+}

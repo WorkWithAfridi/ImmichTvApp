@@ -41,8 +41,10 @@ of truth for exact CI behavior.
   each phone/TV transport intended for release.
 - [ ] Verify TV navigation, on-screen keyboard, playback, HLS fallback,
   slideshow, sign-out, and recovery on constrained networks.
-- [ ] Capture TV screenshots at 1280x720 for onboarding, profile picker,
+- [ ] Capture TV screenshots at 1920x1080 for onboarding, profile picker,
   timeline, browsing views, viewer, slideshow, settings, and offline state.
+  Listing captures use the demo profile only and live in
+  `assets/brand/screenshots`; see [brand assets](../../assets/brand/README.md).
 - [ ] Capture a phone screenshot where the release listing requires one.
 - [ ] Confirm privacy policy and Play Store disclosure match actual permissions
   and data flows.
@@ -58,7 +60,8 @@ of truth for exact CI behavior.
 2. Upload the APK or App Bundle to the Play Console and confirm Android TV /
    Google TV compatibility.
 3. Update listing screenshots, TV banner, description, data safety, and the
-   privacy-policy URL.
+   privacy-policy URL. The icon, feature graphic, TV banner and showcase
+   images are in `assets/brand/play`.
 4. Paste the current Play Store text from
    [`../PLAY_STORE_RELEASE_NOTES.md`](../PLAY_STORE_RELEASE_NOTES.md). Use the full
    [`../RELEASE_NOTES.md`](../RELEASE_NOTES.md) history as reference.

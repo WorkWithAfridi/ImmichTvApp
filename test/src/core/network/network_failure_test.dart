@@ -13,7 +13,10 @@ void main() {
     ]) {
       expect(
         NetworkFailure.isConnectivityIssue(
-          DioException(requestOptions: RequestOptions(path: '/x'), type: type),
+          DioException(
+            requestOptions: RequestOptions(path: '/x'),
+            type: type,
+          ),
         ),
         isTrue,
         reason: '$type should be treated as offline',

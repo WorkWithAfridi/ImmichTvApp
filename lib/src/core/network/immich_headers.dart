@@ -1,5 +1,5 @@
-import '../models/immich_auth_method.dart';
-import '../models/authenticated_session.dart';
+import '../domain/entities/immich_auth_method.dart';
+import '../domain/entities/authenticated_session.dart';
 
 class ImmichHeaders {
   const ImmichHeaders._();

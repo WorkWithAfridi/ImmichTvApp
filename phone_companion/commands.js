@@ -57,6 +57,31 @@ export function buildTextInputCommand(sequence, text) {
   return { ...base(sequence, 'textInput'), text };
 }
 
+// Deletes `deleteCount` UTF-16 units before the TV caret, then inserts `text`.
+export function buildEditTextCommand(sequence, deleteCount, text) {
+  if (!Number.isSafeInteger(deleteCount) || deleteCount < 0 || deleteCount > 256 ||
+      typeof text !== 'string' || text.length > 256 ||
+      (deleteCount === 0 && text.length === 0)) {
+    throw new Error('invalid_command');
+  }
+  return { ...base(sequence, 'editText'), deleteCount, text };
+}
+
+// The smallest edit at the end of `previous` that turns it into `next`, or
+// null when they match. Lengths are UTF-16 units, as the TV deletes them;
+// a surrogate pair is never split.
+export function textEdit(previous, next) {
+  if (previous === next) return null;
+  let common = 0;
+  const limit = Math.min(previous.length, next.length);
+  while (common < limit && previous.charCodeAt(common) === next.charCodeAt(common)) common++;
+  if (common > 0 && common < previous.length) {
+    const unit = previous.charCodeAt(common - 1);
+    if (unit >= 0xd800 && unit <= 0xdbff) common--;
+  }
+  return { deleteCount: previous.length - common, text: next.slice(common) };
+}
+
 export function buildBackspaceCommand(sequence) {
   return base(sequence, 'backspace');
 }

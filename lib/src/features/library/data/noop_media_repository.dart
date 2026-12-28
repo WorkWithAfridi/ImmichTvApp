@@ -1,12 +1,12 @@
-import '../../../core/models/album_summary.dart';
-import '../../../core/models/asset_sort_order.dart';
-import '../../../core/models/authenticated_session.dart';
-import '../../../core/models/asset_summary.dart';
-import '../../../core/models/media_page.dart';
-import '../../../core/models/memory_summary.dart';
-import '../../../core/models/person_summary.dart';
-import '../../../core/models/place_summary.dart';
-import '../../../core/repositories/media_repository.dart';
+import '../../../core/domain/entities/album_summary.dart';
+import '../../../core/domain/entities/asset_sort_order.dart';
+import '../../../core/domain/entities/authenticated_session.dart';
+import '../../../core/domain/entities/asset_summary.dart';
+import '../../../core/domain/entities/media_page.dart';
+import '../../../core/domain/entities/memory_summary.dart';
+import '../../../core/domain/entities/person_summary.dart';
+import '../../../core/domain/entities/place_summary.dart';
+import '../../../core/domain/repositories/media_repository.dart';
 
 class NoopMediaRepository implements MediaRepository {
   @override
@@ -22,7 +22,9 @@ class NoopMediaRepository implements MediaRepository {
   }
 
   @override
-  Future<List<MemorySummary>> fetchMemories(AuthenticatedSession session) async {
+  Future<List<MemorySummary>> fetchMemories(
+    AuthenticatedSession session,
+  ) async {
     await Future<void>.delayed(const Duration(milliseconds: 220));
     return const [];
   }

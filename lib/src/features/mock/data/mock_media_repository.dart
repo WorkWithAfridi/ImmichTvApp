@@ -1,14 +1,15 @@
-import '../../../core/models/album_summary.dart';
-import '../../../core/models/asset_sort_order.dart';
-import '../../../core/models/authenticated_session.dart';
-import '../../../core/models/asset_summary.dart';
-import '../../../core/models/media_page.dart';
-import '../../../core/models/memory_summary.dart';
-import '../../../core/models/person_summary.dart';
-import '../../../core/models/place_summary.dart';
-import '../../../core/repositories/media_repository.dart';
+import '../../../core/domain/repositories/search_repository.dart';
+import '../../../core/domain/entities/album_summary.dart';
+import '../../../core/domain/entities/asset_sort_order.dart';
+import '../../../core/domain/entities/authenticated_session.dart';
+import '../../../core/domain/entities/asset_summary.dart';
+import '../../../core/domain/entities/media_page.dart';
+import '../../../core/domain/entities/memory_summary.dart';
+import '../../../core/domain/entities/person_summary.dart';
+import '../../../core/domain/entities/place_summary.dart';
+import '../../../core/domain/repositories/media_repository.dart';
 
-class MockMediaRepository implements MediaRepository {
+class MockMediaRepository implements MediaRepository, SearchRepository {
   MockMediaRepository()
     : _timeline = _buildTimeline(),
       _favorites = _buildFavorites(),
@@ -39,7 +40,9 @@ class MockMediaRepository implements MediaRepository {
   }
 
   @override
-  Future<List<MemorySummary>> fetchMemories(AuthenticatedSession session) async {
+  Future<List<MemorySummary>> fetchMemories(
+    AuthenticatedSession session,
+  ) async {
     await Future<void>.delayed(const Duration(milliseconds: 280));
     return _memories;
   }
@@ -61,8 +64,7 @@ class MockMediaRepository implements MediaRepository {
     await Future<void>.delayed(const Duration(milliseconds: 280));
     final assets = _timeline
         .where(
-          (asset) =>
-              asset.city == place.city && asset.country == place.country,
+          (asset) => asset.city == place.city && asset.country == place.country,
         )
         .toList(growable: false);
     return _pageAssets(
@@ -117,6 +119,39 @@ class MockMediaRepository implements MediaRepository {
       page: page,
       pageSize: pageSize,
     );
+  }
+
+  /// Demo search: matches place names and "video", otherwise returns a
+  /// stable sample for the query, as smart search always ranks something.
+  @override
+  Future<MediaPage<AssetSummary>> searchAssets(
+    AuthenticatedSession session, {
+    required String query,
+    AssetSearchMode mode = AssetSearchMode.smart,
+    String? page,
+    int pageSize = _pageSizeDefault,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    final needle = query.trim().toLowerCase();
+    if (needle.isEmpty) return const MediaPage(items: []);
+    bool matches(AssetSummary asset) => [
+      asset.city,
+      asset.state,
+      asset.country,
+      asset.type,
+    ].any((value) => value?.toLowerCase().contains(needle) ?? false);
+    var results = _timeline.where(matches).toList(growable: false);
+    if (results.isEmpty && mode == AssetSearchMode.smart) {
+      final seed = needle.codeUnits.fold<int>(
+        7,
+        (a, b) => (a * 31 + b) & 0xffff,
+      );
+      results = [
+        for (var i = 0; i < _timeline.length; i++)
+          if ((i + seed) % 5 == 0) _timeline[i],
+      ];
+    }
+    return _pageAssets(results, page: page, pageSize: pageSize);
   }
 
   @override
@@ -303,13 +338,25 @@ List<AssetSummary> _buildFavorites() {
 }
 
 List<AlbumSummary> _buildAlbums() {
-  return const [
-    AlbumSummary(id: 'album-1', name: 'Summer by the Coast', assetCount: 184),
-    AlbumSummary(id: 'album-2', name: 'Family Weekend', assetCount: 96),
-    AlbumSummary(id: 'album-3', name: 'Kitchen Experiments', assetCount: 58),
-    AlbumSummary(id: 'album-4', name: 'City Walks at Night', assetCount: 132),
-    AlbumSummary(id: 'album-5', name: 'Mountains and Cabins', assetCount: 73),
-    AlbumSummary(id: 'album-6', name: 'Portrait Favorites', assetCount: 41),
+  const albums = [
+    ('album-1', 'Summer by the Coast', 184),
+    ('album-2', 'Family Weekend', 96),
+    ('album-3', 'Kitchen Experiments', 58),
+    ('album-4', 'City Walks at Night', 132),
+    ('album-5', 'Mountains and Cabins', 73),
+    ('album-6', 'Portrait Favorites', 41),
+  ];
+  return [
+    for (final (id, name, count) in albums)
+      AlbumSummary(
+        id: id,
+        name: name,
+        assetCount: count,
+        coverUrls: _buildAlbumAssets(
+          id,
+        ).firstWhere((asset) => !asset.isVideo).thumbnailUrls,
+        coverRequiresAuth: false,
+      ),
   ];
 }
 

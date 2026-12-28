@@ -1,5 +1,24 @@
 # Release Notes
 
+## Unreleased
+
+Highlights for this release:
+
+- **Server addresses that just work** — type `photos.example.com`, `192.168.1.20`, `nas.local` or paste a page URL from your browser: the TV tries HTTPS first for internet hosts, HTTP and port 2283 for local ones, and keeps the address the server redirects to. This fixes sign-in on servers that redirect HTTP to HTTPS, and on reverse proxies that serve Immich under a path such as `/immich`. A sign-in page in front of Immich (Cloudflare Access, Authelia) or an untrusted certificate now gets its own explanation.
+- **API keys** — spaces or line breaks inside a pasted key are removed, and a key missing permissions says what to grant.
+- **"For you" home** — the app now opens on Home: shelves of On this day, your latest photos, favorites, albums (with their cover photos), people and places. Each shelf ends in "See all", and Back from any section returns to Home.
+- **Voice search** — a mic button next to the search field opens the TV's speech recognizer; say "dog in snow" and the results appear. Remotes with a Search key open Search and start listening from anywhere. It is hidden on devices without a recognizer, and the app itself never records audio.
+- **Screensaver** — after 10 idle minutes (or 5, 15, 30, or off in Settings) the TV shows your memories, favorites or whole library with a slow pan and zoom, the time, and when and where each photo was taken. Any key, including OK, only wakes the screen and returns to where you were.
+- **TV screen saver** — Settings → Screensaver → "Show when the app is closed" offers a profile's photos as the Android TV system screen saver ("Immich TV photos"). It works only for profiles without a PIN and shows just a clock otherwise.
+- **Slideshow from anywhere** — albums, people, places, memories, Favorites and search results have a Slideshow button. The setup adds Shuffle and a slow pan-and-zoom, and remembers your last choice.
+- **Search** — a new Search destination at the top of the rail. Describe a photo ("beach at sunset") and Immich smart search finds it, or search by file name; results update as you type, and recent searches and suggestions are one press away.
+- **Straight to sign-in** — onboarding opens on the server form; the separate "select input method" step is gone. "Type on your phone" and "Use system keyboard" sit above the field.
+- **Faster typing on the TV keyboard** — server addresses get a digit row and `https://`, `http://`, `:2283`, `.com` and `/` keys; email gets `@` and domain keys. Rows wrap at their ends, holding select on Delete keeps deleting, and Shift reaches caps lock without a double press.
+- **Any keyboard works** — a Bluetooth or USB keyboard and the remote's number keys type into the field, including PINs.
+- **Phone and BLE typing respect the field** — text lands at the caret (never at the start), PIN fields take digits only and submit when complete, and the phone offers typing while the TV keyboard is focused.
+- **A better phone remote** — the phone app and the TV's browser companion are redesigned in ZORA. Typing on the phone appears on the TV as you type, with no Send button; Done submits. Passwords stay hidden on the phone, and switching fields on the TV starts the phone text over. The round pad takes taps, holds to repeat, and swipes like a touchpad, and taps no longer get dropped while the TV responds.
+- **No focus traps** — Up and Down always leave a text field, in both keyboard modes; passwords can be shown with the remote.
+
 ## 2.0.0+24
 
 Highlights for this release:

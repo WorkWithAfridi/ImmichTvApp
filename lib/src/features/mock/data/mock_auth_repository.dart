@@ -1,14 +1,14 @@
 import 'dart:convert';
 
 import '../../../core/errors/app_exception.dart';
-import '../../../core/models/authenticated_session.dart';
-import '../../../core/models/immich_auth_method.dart';
-import '../../../core/models/saved_profile.dart';
-import '../../../core/models/saved_profile_secret.dart';
-import '../../../core/models/server_capabilities.dart';
-import '../../../core/models/server_config.dart';
-import '../../../core/models/user_profile.dart';
-import '../../../core/repositories/auth_repository.dart';
+import '../../../core/domain/entities/authenticated_session.dart';
+import '../../../core/domain/entities/immich_auth_method.dart';
+import '../../../core/domain/entities/saved_profile.dart';
+import '../../../core/domain/entities/saved_profile_secret.dart';
+import '../../../core/domain/entities/server_capabilities.dart';
+import '../../../core/domain/entities/server_config.dart';
+import '../../../core/domain/entities/user_profile.dart';
+import '../../../core/domain/repositories/auth_repository.dart';
 import '../../../platform/storage/profile_storage.dart';
 
 class MockAuthRepository implements AuthRepository {

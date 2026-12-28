@@ -15,9 +15,24 @@ The phone scans that QR and follows the selected transport. The phone UI is
 restricted to compact native Android/iOS viewports, including landscape
 phones; tablet, TV, desktop, and web layouts do not show the TV/Remote switch.
 
-The dashboard uses a touch D-pad with a center **OK**, Back, playback controls,
-and text controls. Text controls are visible only while the TV reports a text
-field as focused. The hosted browser companion follows the same focus state.
+Both phone UIs use the ZORA design system: grays only, with connection and
+field state shown in words and glyphs rather than colour.
+
+The phone remote has a round touch pad: tap an arrow or the center **OK**,
+hold an arrow to repeat (after 420 ms, then every 160 ms), or swipe anywhere on
+the pad like a touchpad, one step per swipe length. Back, Play/Pause and
+−10 s/+10 s sit below it. While the TV has a text field focused, a **Typing on
+TV** card appears above the pad. What you type is mirrored into the TV field
+live: after a 120 ms pause the phone sends only the difference
+(backspaces plus inserted text) as one `editText` command. Done submits and
+Clear empties the TV field. When the TV moves focus to another field, the phone
+field starts over, so text never lands in the wrong field. Password and PIN
+fields are masked on the phone and labelled **Hidden**; numeric fields open a
+number keyboard.
+
+Commands go out one at a time, in order. Controls never lock while waiting for
+the TV; surplus arrow moves beyond four queued are dropped so a held arrow
+doesn't build up lag.
 
 ## Transport flows
 
@@ -66,9 +81,18 @@ Phone dashboard or companion page
 
 `RemoteCommand` defines the strict command schema shared by Dart and the
 browser's `commands.js`. Keep both implementations and their tests in sync.
-`RemoteCommandController` listens to `FocusManager` and reports whether the
-primary focus belongs to a `TextField` / `EditableText`. Wi-Fi status polling
-and BLE status notifications convey that state to the respective phone UI.
+`editText` carries `deleteCount` (0–256 backspaces at the caret) and `text`
+(0–256 characters inserted after them); at least one must be non-empty.
+
+`RemoteCommandController` listens to `FocusManager` and publishes a
+`TextEntryStatus`. Status payloads (Wi-Fi `/api/pair` and `/api/status`, and BLE
+status notifications) carry `textEntryActive`, `textField` (an id that changes
+whenever the TV focuses a different field), `textObscured` and `textNumeric`.
+They never carry the field's text. A phone talking to an older TV without
+`textField` treats the field as unchanged.
+
+Each client may send up to 120 commands per 10 seconds, enough for live typing
+and held arrows.
 
 Disconnect, session expiry, service stop, and app lifecycle cleanup must clear
 client/session state. Pairing tokens and session values remain in memory and
@@ -78,9 +102,17 @@ must never be logged or persisted.
 
 - App toggle and phone-only gating: `mobile_experience_shell.dart`,
   `phone_form_factor.dart`, `app_shell.dart`.
-- Native QR parsing, Wi-Fi client, scanner, and dashboard:
-  `phone_remote_invitation.dart`, `phone_remote_client.dart`,
-  `phone_remote_screen.dart`, `phone_remote_dashboard.dart`.
+- Native phone remote, by layer:
+  - domain: `phone_remote_invitation.dart` (QR parsing for both transports) and
+    `phone_remote.dart` (the `PhoneRemote` port, `PhoneCommand`,
+    `textEditBetween`, snapshots and problems);
+  - data: `phone_remote_session.dart` (implements `PhoneRemote`: command
+    queue, BLE candidate pairing, Wi-Fi status), `phone_remote_client.dart`
+    (TV Server HTTP client);
+  - presentation: `view_models/phone_remote_view_model.dart` (connect, typing
+    diff, messages), `phone_remote_screen.dart` (scanner and connect states),
+    `phone_remote_dashboard.dart` (pad and keyboard card).
+  `app.dart` provides the `PhoneRemoteFactory`.
 - GATT framing and platform plugin wrappers: `ble_remote_channel.dart`.
 - TV service, QR generation, routes, BLE pairing, and command dispatch:
   `pairing_service.dart`, `pairing_service_io.dart`,

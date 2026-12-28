@@ -5,112 +5,110 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="referrer" content="no-referrer">
     <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#080808">
     <meta http-equiv="Cache-Control" content="no-store, max-age=0">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http:; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'">
-    <title>Immich TV setup</title>
+    <title>Immich TV</title>
     <link rel="stylesheet" href="styles.css">
     <script type="module" src="app.js"></script>
   </head>
   <body>
     <main class="shell">
       <header class="brand">
-        <div class="brand-mark" aria-hidden="true">I</div>
-        <div>
-          <p class="eyebrow">IMMICH TV</p>
+        <svg class="mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <circle cx="24" cy="12" r="8.2" fill="#f5f5f5" fill-opacity=".92"/>
+          <circle cx="32.5" cy="15.5" r="8.2" fill="#e6e6e6" fill-opacity=".92"/>
+          <circle cx="36" cy="24" r="8.2" fill="#d2d2d2" fill-opacity=".92"/>
+          <circle cx="32.5" cy="32.5" r="8.2" fill="#bebebe" fill-opacity=".92"/>
+          <circle cx="24" cy="36" r="8.2" fill="#aaaaaa" fill-opacity=".92"/>
+          <circle cx="15.5" cy="32.5" r="8.2" fill="#969696" fill-opacity=".92"/>
+          <circle cx="12" cy="24" r="8.2" fill="#828282" fill-opacity=".92"/>
+          <circle cx="15.5" cy="15.5" r="8.2" fill="#6e6e6e" fill-opacity=".92"/>
+        </svg>
+        <div class="brand-text">
+          <p class="overline">Immich TV</p>
           <h1 id="pageTitle">Set up with your phone</h1>
         </div>
+        <span id="remoteConnection" class="pill" hidden><span class="pill-glyph" aria-hidden="true">●</span><span id="remoteConnectionLabel">Connected</span></span>
       </header>
 
-      <section class="card" aria-live="polite">
+      <section id="statusCard" class="card status" aria-live="polite">
         <div id="statusIcon" class="status-icon" aria-hidden="true">↔</div>
-        <h2 id="statusTitle">Connecting…</h2>
-        <p id="statusMessage" class="muted">Keep both devices on the same Wi‑Fi.</p>
-        <p id="helpMessage" class="help">Keep this page open.</p>
-        <button id="continueRemoteButton" class="primary" type="button" hidden>Use as TV remote</button>
+        <div>
+          <h2 id="statusTitle">Connecting…</h2>
+          <p id="statusMessage" class="secondary">Keep both devices on the same Wi‑Fi.</p>
+          <p id="helpMessage" class="muted small">Keep this page open.</p>
+        </div>
+        <button id="continueRemoteButton" class="button primary" type="button" hidden>Use as TV remote</button>
       </section>
 
-      <form id="setupForm" class="card form-card" autocomplete="off" hidden>
-        <div class="section-heading">
-          <div><h2>Your Immich server</h2><p class="muted">Use the same server address you use in Immich.</p></div>
-        </div>
-        <label for="serverUrl">Server URL</label>
-        <input id="serverUrl" name="serverUrl" type="url" inputmode="url" placeholder="https://photos.example.com" autocomplete="url" autocapitalize="none" spellcheck="false" required maxlength="2048">
+      <form id="setupForm" class="card" autocomplete="off" hidden>
+        <h2>Your Immich server</h2>
+        <p class="secondary">Use the address you open Immich with. Local and cloud servers both work.</p>
+        <label for="serverUrl">Server address</label>
+        <input id="serverUrl" name="serverUrl" type="url" inputmode="url" placeholder="photos.example.com or 192.168.1.20:2283" autocomplete="url" autocapitalize="none" spellcheck="false" required maxlength="2048">
 
-        <fieldset>
-          <legend>Sign-in method</legend>
-          <label class="choice"><input type="radio" name="authMethod" value="password" checked><span><strong>Email and password</strong><small>Sign in with your Immich account.</small></span></label>
-          <label class="choice"><input type="radio" name="authMethod" value="apiKey"><span><strong>API key</strong><small>Use a personal API key from your Immich server.</small></span></label>
+        <fieldset class="segmented">
+          <legend>Sign in with</legend>
+          <label class="segment"><input type="radio" name="authMethod" value="password" checked><span>Email &amp; password</span></label>
+          <label class="segment"><input type="radio" name="authMethod" value="apiKey"><span>API key</span></label>
         </fieldset>
 
-        <div id="passwordFields" class="credential-fields">
+        <div id="passwordFields">
           <label for="email">Email</label>
           <input id="email" name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="320">
           <label for="password">Password</label>
           <input id="password" name="password" type="password" autocomplete="new-password" maxlength="4096">
         </div>
-        <div id="apiKeyFields" class="credential-fields" hidden>
-          <label for="apiKey">Personal API key</label>
+        <div id="apiKeyFields" hidden>
+          <label for="apiKey">API key</label>
           <input id="apiKey" name="apiKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="4096">
+          <p class="muted small">In Immich, open Account settings, then API keys. Give the key all permissions.</p>
         </div>
 
-        <p class="privacy-note"><span aria-hidden="true">●</span> Use on a trusted network. Your details go straight to the TV and are not stored here.</p>
-        <button id="sendButton" class="primary" type="submit">Send to TV</button>
-        <p id="formError" class="error" role="alert" hidden></p>
+        <p class="note small">Your details go straight to the TV over this Wi‑Fi without extra encryption, and this page keeps nothing. Use a network you trust.</p>
+        <button id="sendButton" class="button primary" type="submit">Send to TV</button>
+        <p id="formError" class="error small" role="alert" hidden></p>
       </form>
 
-      <section id="remotePanel" class="card remote-card" aria-label="TV remote" hidden>
-        <div class="remote-identity">
-          <span id="remoteStatusDot" class="status-dot" aria-hidden="true"></span>
-          <div class="remote-name">
-            <strong>Immich TV</strong>
+      <section id="remotePanel" class="remote" aria-label="TV remote" hidden>
+        <section id="remoteTextGroup" class="card keyboard" aria-label="Type on TV" hidden>
+          <div class="keyboard-head">
+            <label for="remoteText" class="overline">Typing on TV</label>
+            <span id="remoteTextHint" class="muted small">Live</span>
           </div>
-          <span id="remoteConnection" class="connection-pill">Disconnected</span>
+          <input id="remoteText" name="remoteText" type="text" maxlength="256" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Type here; it appears on the TV">
+          <div class="row">
+            <button class="button secondary" type="button" data-command="clearText">Clear</button>
+            <button class="button primary" type="button" data-command="submitText">Done</button>
+          </div>
+        </section>
+
+        <div id="pad" class="pad" role="group" aria-label="Navigation. Tap the arrows, or swipe on the pad.">
+          <button class="pad-key up" type="button" data-command="up" aria-label="Up"><span aria-hidden="true">▲︎</span></button>
+          <button class="pad-key left" type="button" data-command="left" aria-label="Left"><span aria-hidden="true">◀︎</span></button>
+          <button class="pad-key ok" type="button" data-command="select" aria-label="OK">OK</button>
+          <button class="pad-key right" type="button" data-command="right" aria-label="Right"><span aria-hidden="true">▶︎</span></button>
+          <button class="pad-key down" type="button" data-command="down" aria-label="Down"><span aria-hidden="true">▼︎</span></button>
         </div>
-        <p id="remoteFeedback" class="feedback" aria-live="polite">Ready</p>
+        <p class="muted small center">Tap, hold to repeat, or swipe on the pad.</p>
 
-        <button id="backButton" class="remote-back" type="button" data-command="back"><span aria-hidden="true">←</span> Back</button>
-
-        <div class="remote-group">
-          <h3>Remote</h3>
-          <div class="dpad" aria-label="Navigation controls">
-            <span aria-hidden="true"></span>
-            <button class="remote-key dpad-up" type="button" data-command="up" aria-label="Up">↑</button>
-            <span aria-hidden="true"></span>
-            <button class="remote-key dpad-left" type="button" data-command="left" aria-label="Left">←</button>
-            <button class="remote-key dpad-select" type="button" data-command="select" aria-label="OK / Select">OK</button>
-            <button class="remote-key dpad-right" type="button" data-command="right" aria-label="Right">→</button>
-            <span aria-hidden="true"></span>
-            <button class="remote-key dpad-down" type="button" data-command="down" aria-label="Down">↓</button>
-            <span aria-hidden="true"></span>
-          </div>
+        <div class="row three">
+          <button class="button secondary" type="button" data-command="back"><span aria-hidden="true">↩︎</span> Back</button>
+          <button class="button secondary" type="button" data-command="togglePlayback"><span aria-hidden="true">⏯︎</span> Play</button>
+          <button id="keyboardButton" class="button secondary" type="button" data-local="keyboard" disabled><span aria-hidden="true">⌨︎</span> Type</button>
         </div>
-
-        <div class="remote-group" id="remoteTextGroup" hidden>
-          <h3>Type on TV</h3>
-          <label for="remoteText">Enter text for the focused TV field</label>
-          <input id="remoteText" name="remoteText" type="text" maxlength="256" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type something…">
-          <div class="button-grid two">
-            <button class="remote-action" type="button" data-command="sendText">Send</button>
-            <button class="remote-action" type="button" data-command="backspace">Backspace</button>
-            <button class="remote-action" type="button" data-command="clearText">Clear</button>
-            <button class="remote-action" type="button" data-command="submitText">Submit</button>
-          </div>
+        <div class="row">
+          <button class="button secondary" type="button" data-command="seekBack" aria-label="Back 10 seconds">−10 s</button>
+          <button class="button secondary" type="button" data-command="seekForward" aria-label="Forward 10 seconds">+10 s</button>
         </div>
 
-        <div class="remote-group">
-          <h3>Playback</h3>
-          <div class="button-grid three">
-            <button class="remote-action" type="button" data-command="seekBack">Back 10s</button>
-            <button class="remote-action" type="button" data-command="togglePlayback">Play/Pause</button>
-            <button class="remote-action" type="button" data-command="seekForward">Forward 10s</button>
-          </div>
-        </div>
-
-        <button id="disconnectButton" class="disconnect" type="button" data-command="disconnect">Disconnect</button>
+        <p id="remoteFeedback" class="feedback small" aria-live="polite"></p>
+        <button id="disconnectButton" class="button tertiary" type="button" data-command="disconnect">Disconnect</button>
       </section>
 
-      <footer>
-        <p>Having trouble? Use the keyboard on your TV instead.</p>
+      <footer class="muted small">
+        <p>Having trouble? The TV keyboard always works.</p>
       </footer>
     </main>
   </body>

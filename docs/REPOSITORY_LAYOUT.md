@@ -9,13 +9,20 @@ Use the existing feature boundaries before adding new top-level structure.
 ├── assets/                              # App imagery and other bundled media
 ├── docs/                                 # Engineering context and retained artifacts
 ├── lib/
-│   ├── app.dart                          # Dependency wiring and theme
+│   ├── app.dart                          # Dependency wiring, theme, TV root
 │   ├── main.dart                         # Startup and cache setup
 │   └── src/
-│       ├── core/                         # Shared models, repos, networking, services
-│       ├── features/<feature>/           # Feature UI, cubits, data, policies
-│       ├── platform/<capability>/        # Platform adapters
-│       └── shared/presentation/          # Design system and reusable widgets
+│       ├── app/                          # App shell: maps the app stage to a screen
+│       ├── core/
+│       │   ├── design_system/            # ZORA tokens, foundations, theme, components
+│       │   ├── domain/                   # Shared entities and repository contracts
+│       │   ├── tv/                       # Key map, focus regions, canvas, shelf
+│       │   └── config/, network/, errors/, logging/, services/ ...
+│       ├── features/<feature>/
+│       │   ├── presentation/             # Screens, widgets, view_models/
+│       │   ├── domain/                   # Feature rules and pure helpers
+│       │   └── data/                     # API-backed repository implementations
+│       └── platform/<capability>/        # Platform adapters
 ├── phone_companion/                      # TV-hosted static web companion
 ├── test/
 │   ├── integration/                      # Cross-stage user flows
@@ -28,13 +35,14 @@ Use the existing feature boundaries before adding new top-level structure.
 
 - Put a new model or repository interface in `lib/src/core/` only if multiple
   features own/use it. Otherwise keep it within the owning feature.
-- Put feature states in `features/<name>/cubit/`, API-backed repositories in
-  `features/<name>/data/`, and the feature's screens/widgets beside their
-  feature entry point or under `widgets/` when the feature already uses that
-  convention.
-- Put cross-feature design tokens and primitives in
-  `lib/src/shared/presentation/`. Keep feature-specific widgets with the
-  feature.
+- Put a feature's ViewModel (a Cubit named `*ViewModel`) and its immutable
+  state in `features/<name>/presentation/view_models/`, screens and widgets in
+  `presentation/` (`widgets/` for pieces), pure rules in `domain/`, and
+  API-backed repositories in `data/`. Add a use case only when logic is shared
+  by several ViewModels.
+- Put design tokens and cross-feature components in
+  `lib/src/core/design_system/` and TV focus infrastructure in
+  `lib/src/core/tv/`. Keep feature-specific widgets with the feature.
 - Put a platform implementation behind a conditional import or platform
   adapter in `lib/src/platform/`; do not add `Platform.is...` decisions to
   reusable UI unless existing architecture requires it.

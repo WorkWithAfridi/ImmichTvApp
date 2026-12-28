@@ -31,11 +31,18 @@ path is useful while iterating. Run the companion tests when changing
 `phone_companion/`. Run platform builds after changing plugins, manifests,
 registrants, or native configuration.
 
+`.github/workflows/ci.yml` runs the same checks on every pull request and push
+to `master`: `lib` formatting, `flutter analyze` (infos don't fail it),
+`flutter test`, a debug APK build and the companion tests. It publishes
+nothing; releases come from `build-release-apk.yml`.
+
 ## Test patterns
 
 - Widget tests should set a deterministic viewport and device-pixel ratio.
-- Use a TV-class viewport such as `1280x720` for TV flows. Add phone and tablet
-  sizes when adaptive behavior changes.
+- For TV flows use `test/support/tv_harness.dart` (`pumpTv`: 1920 × 1080 at
+  DPR 2, a 960 dp window like an Android TV) and assert focus with `focusedLabel`. Add
+  phone portrait/landscape sizes when `MobileExperienceShell` behavior
+  changes.
 - Inject fake repositories/services; tests must not use a live Immich server.
 - Cover arrows, Enter/Select, Back, pointer, and focus visibility when changing
   TV navigation.

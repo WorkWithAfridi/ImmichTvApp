@@ -2,24 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:immichtv/app.dart';
-import 'package:immichtv/src/core/models/album_summary.dart';
-import 'package:immichtv/src/core/models/asset_sort_order.dart';
-import 'package:immichtv/src/core/models/asset_summary.dart';
-import 'package:immichtv/src/core/models/authenticated_session.dart';
-import 'package:immichtv/src/core/models/immich_auth_method.dart';
-import 'package:immichtv/src/core/models/media_page.dart';
-import 'package:immichtv/src/core/models/memory_summary.dart';
-import 'package:immichtv/src/core/models/person_summary.dart';
-import 'package:immichtv/src/core/models/place_summary.dart';
-import 'package:immichtv/src/core/models/saved_profile.dart';
-import 'package:immichtv/src/core/models/server_config.dart';
-import 'package:immichtv/src/core/models/server_validation_result.dart';
-import 'package:immichtv/src/core/models/user_profile.dart';
-import 'package:immichtv/src/core/repositories/asset_image_repository.dart';
-import 'package:immichtv/src/core/repositories/auth_repository.dart';
-import 'package:immichtv/src/core/repositories/media_repository.dart';
-import 'package:immichtv/src/core/repositories/server_repository.dart';
-import 'package:immichtv/src/shared/presentation/widgets/on_screen_keyboard/on_screen_keyboard.dart';
+import 'package:immichtv/src/core/domain/entities/album_summary.dart';
+import 'package:immichtv/src/core/domain/entities/asset_sort_order.dart';
+import 'package:immichtv/src/core/domain/entities/asset_summary.dart';
+import 'package:immichtv/src/core/domain/entities/authenticated_session.dart';
+import 'package:immichtv/src/core/domain/entities/immich_auth_method.dart';
+import 'package:immichtv/src/core/domain/entities/media_page.dart';
+import 'package:immichtv/src/core/domain/entities/memory_summary.dart';
+import 'package:immichtv/src/core/domain/entities/person_summary.dart';
+import 'package:immichtv/src/core/domain/entities/place_summary.dart';
+import 'package:immichtv/src/core/domain/entities/saved_profile.dart';
+import 'package:immichtv/src/core/domain/entities/server_config.dart';
+import 'package:immichtv/src/core/domain/entities/server_validation_result.dart';
+import 'package:immichtv/src/core/domain/entities/user_profile.dart';
+import 'package:immichtv/src/core/domain/repositories/asset_image_repository.dart';
+import 'package:immichtv/src/core/domain/repositories/auth_repository.dart';
+import 'package:immichtv/src/core/domain/repositories/media_repository.dart';
+import 'package:immichtv/src/core/domain/repositories/server_repository.dart';
+import 'package:immichtv/src/core/design_system/components/on_screen_keyboard/on_screen_keyboard.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -27,8 +27,8 @@ void main() {
   testWidgets(
     'onboarding, browsing, switching profiles and signing out work together',
     (tester) async {
-      tester.view.physicalSize = const Size(1280, 720);
-      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(1920, 1080);
+      tester.view.devicePixelRatio = 2.0;
       addTearDown(tester.view.reset);
 
       final auth = _IntegrationAuthRepository();
@@ -43,15 +43,18 @@ void main() {
       await _settle(tester);
 
       // Bootstrap -> onboarding.
-      expect(find.text('Screen keyboard'), findsOneWidget);
-      await tester.tap(find.text('Screen keyboard'));
-      await tester.pumpAndSettle();
+      // Onboarding opens on the server form with the screen keyboard.
+      expect(find.text('Type on your phone'), findsOneWidget);
       expect(
         find.widgetWithText(TextField, 'Immich server URL'),
         findsOneWidget,
       );
 
-      await _setField(tester, 'Immich server URL', 'https://photos.example.com');
+      await _setField(
+        tester,
+        'Immich server URL',
+        'https://photos.example.com',
+      );
       await _tapKeyboardAction(tester, 'Next');
       expect(find.text('Email / Password'), findsOneWidget);
 
@@ -66,21 +69,19 @@ void main() {
       await _enterDigits(tester, '1234');
       expect(find.text('Confirm your 4-digit PIN'), findsOneWidget);
       await _enterDigits(tester, '1234');
-      expect(find.text('Timeline'), findsWidgets);
+      expect(find.text('For you'), findsWidgets);
 
-      // Browse a different library tab.
-      await tester.tap(find.byTooltip('Show menu'));
-      await tester.pumpAndSettle();
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pumpAndSettle();
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
+      // Browse a different library tab with the remote.
+      await _openSection(tester, 'albums');
       expect(find.text('Summer Trip'), findsWidgets);
 
-      // Sign out returns to the saved-profile picker.
-      await tester.tap(find.byTooltip('Show menu'));
-      await tester.pumpAndSettle();
+      // Sign out lives in Settings and asks for confirmation; it returns to
+      // the saved-profile picker.
+      await _openSection(tester, 'settings');
       await tester.tap(find.text('Sign out'));
+      await _frames(tester);
+      expect(find.text('Sign out'), findsNWidgets(2));
+      await tester.tap(find.text('Sign out').last);
       await tester.pumpAndSettle();
       expect(find.text('Add profile'), findsOneWidget);
       expect(find.textContaining('family@example.com'), findsOneWidget);
@@ -91,9 +92,32 @@ void main() {
       expect(find.text('Enter your 4-digit PIN'), findsOneWidget);
       await _enterDigits(tester, '1234');
       await tester.pumpAndSettle();
-      expect(find.text('Timeline'), findsWidgets);
+      expect(find.text('For you'), findsWidgets);
     },
   );
+}
+
+Future<void> _frames(WidgetTester tester, [int count = 8]) async {
+  for (var i = 0; i < count; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// Enters the rail (which lands on the open destination), walks down to [tab]
+/// and selects it, as a remote would.
+Future<void> _openSection(WidgetTester tester, String tab) async {
+  final node = FocusManager.instance.rootScope.descendants.firstWhere(
+    (node) => node.debugLabel == 'rail-$tab',
+  );
+  node.requestFocus();
+  await _frames(tester, 3);
+  for (var i = 0; i < 8 && !node.hasPrimaryFocus; i++) {
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await _frames(tester, 3);
+  }
+  expect(node.hasPrimaryFocus, isTrue, reason: 'rail-$tab not reachable');
+  await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+  await _frames(tester);
 }
 
 Future<void> _settle(WidgetTester tester) async {
@@ -102,11 +126,7 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _setField(
-  WidgetTester tester,
-  String label,
-  String value,
-) async {
+Future<void> _setField(WidgetTester tester, String label, String value) async {
   final finder = find.widgetWithText(TextField, label, skipOffstage: false);
   await tester.ensureVisible(finder);
   final field = tester.widget<TextField>(finder);
@@ -251,17 +271,16 @@ class _FakeMediaRepository implements MediaRepository {
 
   @override
   Future<List<AlbumSummary>> fetchAlbums(AuthenticatedSession session) async =>
-      const [
-        AlbumSummary(id: 'album-1', name: 'Summer Trip', assetCount: 42),
-      ];
+      const [AlbumSummary(id: 'album-1', name: 'Summer Trip', assetCount: 42)];
 
   @override
   Future<List<PersonSummary>> fetchPeople(AuthenticatedSession session) async =>
       const [];
 
   @override
-  Future<List<MemorySummary>> fetchMemories(AuthenticatedSession session) async =>
-      const [];
+  Future<List<MemorySummary>> fetchMemories(
+    AuthenticatedSession session,
+  ) async => const [];
 
   @override
   Future<List<PlaceSummary>> fetchPlaces(AuthenticatedSession session) async =>

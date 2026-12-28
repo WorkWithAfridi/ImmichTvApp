@@ -3,31 +3,40 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:immichtv/app.dart';
-import 'package:immichtv/src/core/models/album_summary.dart';
-import 'package:immichtv/src/core/models/authenticated_session.dart';
-import 'package:immichtv/src/core/models/asset_summary.dart';
-import 'package:immichtv/src/core/models/asset_sort_order.dart';
-import 'package:immichtv/src/core/models/immich_auth_method.dart';
-import 'package:immichtv/src/core/models/media_page.dart';
-import 'package:immichtv/src/core/models/memory_summary.dart';
-import 'package:immichtv/src/core/models/person_summary.dart';
-import 'package:immichtv/src/core/models/place_summary.dart';
-import 'package:immichtv/src/core/models/saved_profile.dart';
-import 'package:immichtv/src/core/models/server_config.dart';
-import 'package:immichtv/src/core/models/server_validation_result.dart';
-import 'package:immichtv/src/core/models/user_profile.dart';
-import 'package:immichtv/src/core/repositories/auth_repository.dart';
-import 'package:immichtv/src/core/repositories/asset_image_repository.dart';
-import 'package:immichtv/src/core/repositories/media_repository.dart';
-import 'package:immichtv/src/core/repositories/server_repository.dart';
-import 'package:immichtv/src/features/onboarding/widgets/onboarding_input_method.dart';
-import 'package:immichtv/src/shared/presentation/widgets/authenticated_asset_image.dart';
-import 'package:immichtv/src/shared/presentation/widgets/on_screen_keyboard/on_screen_keyboard.dart';
+import 'package:immichtv/src/core/domain/entities/album_summary.dart';
+import 'package:immichtv/src/core/domain/entities/authenticated_session.dart';
+import 'package:immichtv/src/core/domain/entities/asset_summary.dart';
+import 'package:immichtv/src/core/domain/entities/asset_sort_order.dart';
+import 'package:immichtv/src/core/domain/entities/immich_auth_method.dart';
+import 'package:immichtv/src/core/domain/entities/media_page.dart';
+import 'package:immichtv/src/core/domain/entities/memory_summary.dart';
+import 'package:immichtv/src/core/domain/entities/person_summary.dart';
+import 'package:immichtv/src/core/domain/entities/place_summary.dart';
+import 'package:immichtv/src/core/domain/entities/saved_profile.dart';
+import 'package:immichtv/src/core/domain/entities/server_config.dart';
+import 'package:immichtv/src/core/domain/entities/server_validation_result.dart';
+import 'package:immichtv/src/core/domain/entities/user_profile.dart';
+import 'package:immichtv/src/core/domain/repositories/auth_repository.dart';
+import 'package:immichtv/src/core/domain/repositories/asset_image_repository.dart';
+import 'package:immichtv/src/core/domain/repositories/media_repository.dart';
+import 'package:immichtv/src/core/domain/repositories/server_repository.dart';
+import 'package:immichtv/src/features/onboarding/presentation/widgets/onboarding_input_method.dart';
+import 'package:immichtv/src/core/design_system/components/authenticated_asset_image.dart';
+import 'package:immichtv/src/core/design_system/components/on_screen_keyboard/on_screen_keyboard.dart';
+import 'package:immichtv/src/features/slideshow/presentation/slideshow_setup_dialog.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // Pan and zoom animates for as long as a slideshow plays, so pumpAndSettle
+  // would never settle; each test also starts from the same choice.
+  setUp(
+    () => SlideshowOptions.last = const SlideshowOptions(
+      durationSeconds: 5,
+      kenBurns: false,
+    ),
+  );
 
-  testWidgets('shows input selection before onboarding', (tester) async {
+  testWidgets('opens straight to the server form', (tester) async {
     tester.view.physicalSize = const Size(1280, 720);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -43,12 +52,55 @@ void main() {
 
     await _settleAppFlow(tester);
 
-    expect(find.text('Screen keyboard'), findsOneWidget);
-    expect(find.text('Device keyboard'), findsOneWidget);
-    expect(find.text('Use phone'), findsOneWidget);
+    // No input-method step: the server form opens with the screen keyboard,
+    // and the alternatives sit above the field.
+    expect(find.widgetWithText(TextField, 'Immich server URL'), findsOneWidget);
+    expect(find.byType(OnScreenKeyboard), findsOneWidget);
+    expect(find.text('Type on your phone'), findsOneWidget);
+    expect(find.text('Use system keyboard'), findsOneWidget);
+    expect(find.text('https://'), findsOneWidget);
+    expect(find.text(':2283'), findsOneWidget);
   });
 
-  testWidgets('phone setup button is reachable with the remote on the server step', (
+  testWidgets('phone setup is one press above the server field', (
+    tester,
+  ) async {
+    _useTvView(tester);
+
+    await tester.pumpWidget(
+      ImmichTvApp(
+        authRepository: FakeAuthRepository(),
+        assetImageRepository: FakeAssetImageRepository(),
+        serverRepository: FakeServerRepository(),
+        mediaRepository: FakeMediaRepository(),
+      ),
+    );
+    await _settleAppFlow(tester);
+
+    String? focused() => FocusManager.instance.primaryFocus?.debugLabel;
+    expect(focused(), contains('serverField'));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await _pumpFrames(tester, 3);
+    // Up lands on one of the two alternatives; phone setup is one of them.
+    final focus = FocusManager.instance.primaryFocus!;
+    final row = tester
+        .getRect(find.text('Type on your phone'))
+        .expandToInclude(tester.getRect(find.text('Use system keyboard')))
+        .inflate(24);
+    expect(row.contains(focus.rect.center), isTrue);
+    // The test font is wide enough to wrap the two buttons onto two lines.
+    for (final key in [
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.arrowLeft,
+    ]) {
+      if (focused().toString().contains('phoneSetup')) break;
+      await tester.sendKeyEvent(key);
+      await _pumpFrames(tester, 3);
+    }
+    expect(focused(), contains('phoneSetup'));
+  });
+
+  testWidgets('Left and Right stay on the input alternatives row', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1280, 720);
@@ -64,20 +116,52 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(tester);
 
-    expect(find.text('Set up with your phone'), findsOneWidget);
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('serverField'),
-    );
+    String? focused() => FocusManager.instance.primaryFocus?.debugLabel;
+    FocusManager.instance.rootScope.descendants
+        .firstWhere((node) => node.debugLabel == 'inputMethodToggle')
+        .requestFocus();
+    await _pumpFrames(tester, 3);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('form.phoneSetup'),
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await _pumpFrames(tester, 3);
+    expect(focused(), 'inputMethodToggle');
+
+    FocusManager.instance.rootScope.descendants
+        .firstWhere((node) => node.debugLabel?.contains('phoneSetup') ?? false)
+        .requestFocus();
+    await _pumpFrames(tester, 3);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await _pumpFrames(tester, 3);
+    expect(focused(), contains('phoneSetup'));
+  });
+
+  testWidgets('Back walks the onboarding steps instead of leaving the app', (
+    tester,
+  ) async {
+    _useTvView(tester);
+    await tester.pumpWidget(
+      ImmichTvApp(
+        authRepository: FakeAuthRepository(),
+        assetImageRepository: FakeAssetImageRepository(),
+        serverRepository: FakeServerRepository(),
+        mediaRepository: FakeMediaRepository(),
+      ),
     );
+    await _settleAppFlow(tester);
+    await _tapKeyboardAction(tester, 'Next');
+    expect(find.text('Email / Password'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await _pumpFrames(tester);
+    expect(find.widgetWithText(TextField, 'Immich server URL'), findsOneWidget);
+    expect(find.text('Email / Password'), findsNothing);
+
+    // Back from the first step leaves onboarding (here: the app, as no
+    // profile exists), so the form stays as it was.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await _pumpFrames(tester);
+    expect(find.widgetWithText(TextField, 'Immich server URL'), findsOneWidget);
   });
 
   testWidgets('shows the saved profile picker when profiles exist', (
@@ -104,12 +188,34 @@ void main() {
     expect(find.text('Add profile'), findsOneWidget);
   });
 
+  testWidgets('Add profile opens an empty server form', (tester) async {
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ImmichTvApp(
+        authRepository: FakeAuthRepository(restoredSession: _demoSession()),
+        assetImageRepository: FakeAssetImageRepository(),
+        serverRepository: FakeServerRepository(),
+        mediaRepository: FakeMediaRepository(),
+      ),
+    );
+    await _settleAppFlow(tester);
+
+    await tester.tap(find.text('Add profile'));
+    await _settleAppFlow(tester);
+
+    final field = tester.widget<TextField>(
+      find.widgetWithText(TextField, 'Immich server URL'),
+    );
+    expect(field.controller!.text, isEmpty);
+  });
+
   testWidgets('walks through validation and sign-in into home shell', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     await tester.pumpWidget(
       ImmichTvApp(
@@ -120,7 +226,6 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(tester);
 
     expect(find.widgetWithText(TextField, 'Immich server URL'), findsOneWidget);
 
@@ -147,16 +252,15 @@ void main() {
     await _enterKeyboardDigits(tester, '1234');
     await tester.pumpAndSettle();
 
-    expect(find.text('Timeline'), findsWidgets);
+    expect(find.text('For you'), findsWidgets);
+    await _openSection(tester, 'settings');
     expect(find.textContaining('family@example.com'), findsOneWidget);
   });
 
   testWidgets('supports keyboard-style submit flow on onboarding', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     await tester.pumpWidget(
       ImmichTvApp(
@@ -167,7 +271,6 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(tester);
 
     await _tapKeyboardAction(tester, 'Next');
 
@@ -189,14 +292,13 @@ void main() {
     await _enterKeyboardDigits(tester, '2468');
     await tester.pumpAndSettle();
 
-    expect(find.text('Timeline'), findsWidgets);
+    expect(find.text('For you'), findsWidgets);
+    await _openSection(tester, 'settings');
     expect(find.textContaining('keyboard@example.com'), findsOneWidget);
   });
 
   testWidgets('supports API key onboarding flow', (tester) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     await tester.pumpWidget(
       ImmichTvApp(
@@ -207,7 +309,6 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(tester);
 
     await _tapKeyboardAction(tester, 'Next');
     await tester.tap(find.text('API Key'));
@@ -225,7 +326,8 @@ void main() {
     await _enterKeyboardDigits(tester, '2468');
     await tester.pumpAndSettle();
 
-    expect(find.text('Timeline'), findsWidgets);
+    expect(find.text('For you'), findsWidgets);
+    await _openSection(tester, 'settings');
     expect(find.textContaining('apikey@example.com'), findsOneWidget);
   });
 
@@ -246,10 +348,7 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(
-      tester,
-      method: OnboardingInputMethod.nativeKeyboard,
-    );
+    await _useInputMethod(tester, OnboardingInputMethod.nativeKeyboard);
 
     final serverField = find.widgetWithText(TextField, 'Immich server URL');
     expect(
@@ -276,7 +375,7 @@ void main() {
     expect(authRepository.lastApiKey, apiKey);
     expect(find.text('Create a 4-digit PIN'), findsOneWidget);
     await _tapKeyboardAction(tester, 'Skip');
-    expect(find.text('Timeline'), findsWidgets);
+    expect(find.text('For you'), findsWidgets);
   });
 
   testWidgets('screen keyboard key activation edits the API key field', (
@@ -295,7 +394,6 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(tester);
     await _tapKeyboardAction(tester, 'Next');
     await tester.tap(find.text('API Key'));
     await tester.pumpAndSettle();
@@ -331,7 +429,6 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(tester);
 
     expect(find.byType(OnScreenKeyboard), findsOneWidget);
 
@@ -395,10 +492,6 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(
-      tester,
-      method: OnboardingInputMethod.tvKeyboard,
-    );
 
     await _tapKeyboardAction(tester, 'Next');
     await tester.tap(find.text('Email / Password'));
@@ -415,13 +508,10 @@ void main() {
     expect(find.widgetWithText(TextField, 'Password'), findsOneWidget);
   });
 
-  testWidgets('input selection can be completed entirely with the remote', (
+  testWidgets('hardware keys and remote digits type into the screen keyboard', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1280, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
+    _useTvView(tester);
     await tester.pumpWidget(
       ImmichTvApp(
         authRepository: FakeAuthRepository(),
@@ -432,33 +522,36 @@ void main() {
     );
     await _settleAppFlow(tester);
 
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.tv'),
-    );
+    final server = tester
+        .widget<TextField>(find.widgetWithText(TextField, 'Immich server URL'))
+        .controller!;
+    server.clear();
+    await tester.pump();
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    // Focus on the field: a Bluetooth keyboard types straight in.
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await tester.pump();
+    expect(server.text, 'nas');
 
+    // Focus on a key: typing still goes to the field, and Space types a
+    // space instead of pressing the focused key.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-
-    expect(find.widgetWithText(TextField, 'Immich server URL'), findsOneWidget);
+    await _pumpFrames(tester, 3);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'serverKeyboard');
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit1);
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.sendKeyEvent(LogicalKeyboardKey.period);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    expect(server.text, 'nas. ');
   });
 
-  testWidgets('input selection cards move focus with left and right arrows', (
+  testWidgets('screen keyboard rows wrap and delete repeats while held', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1280, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
+    _useTvView(tester);
     await tester.pumpWidget(
       ImmichTvApp(
         authRepository: FakeAuthRepository(),
@@ -469,33 +562,54 @@ void main() {
     );
     await _settleAppFlow(tester);
 
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.tv'),
-    );
+    final server = tester
+        .widget<TextField>(find.widgetWithText(TextField, 'Immich server URL'))
+        .controller!;
+    server.text = 'abcdef';
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await _pumpFrames(tester, 3);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.native'),
-    );
-
+    // Left from the first key of a row lands on its last key.
+    final first = FocusManager.instance.primaryFocus;
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await tester.pumpAndSettle();
+    await _pumpFrames(tester, 3);
+    final last = FocusManager.instance.primaryFocus;
+    expect(last, isNot(first));
+    expect(last!.rect.left, greaterThan(first!.rect.left));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await _pumpFrames(tester, 3);
+    expect(FocusManager.instance.primaryFocus, first);
+
+    // Walk to Delete (the last key of the shift row) and hold select.
+    final delete = find.bySemanticsLabel('Delete');
+    expect(delete, findsOneWidget);
+    for (var i = 0; i < 12; i++) {
+      final focus = FocusManager.instance.primaryFocus!;
+      if (tester.getRect(delete).contains(focus.rect.center)) break;
+      await tester.sendKeyEvent(
+        focus.rect.center.dy < tester.getCenter(delete).dy - 4
+            ? LogicalKeyboardKey.arrowDown
+            : LogicalKeyboardKey.arrowLeft,
+      );
+      await _pumpFrames(tester, 2);
+    }
     expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.tv'),
+      tester
+          .getRect(delete)
+          .contains(FocusManager.instance.primaryFocus!.rect.center),
+      isTrue,
     );
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.select);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.select);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.select);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.select);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.select);
+    await tester.pump();
+    expect(server.text, 'abc');
   });
 
-  testWidgets('input selection cards can be selected with enter', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1280, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
+  testWidgets('the system keyboard can be switched on and off', (tester) async {
+    _useTvView(tester);
     await tester.pumpWidget(
       ImmichTvApp(
         authRepository: FakeAuthRepository(),
@@ -506,27 +620,24 @@ void main() {
     );
     await _settleAppFlow(tester);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.native'),
-    );
+    final serverField = find.widgetWithText(TextField, 'Immich server URL');
+    expect(tester.widget<TextField>(serverField).readOnly, isTrue);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-
+    await _useInputMethod(tester, OnboardingInputMethod.nativeKeyboard);
     expect(find.byType(OnScreenKeyboard), findsNothing);
-    expect(find.text('Immich server URL'), findsOneWidget);
+    expect(tester.widget<TextField>(serverField).readOnly, isFalse);
+    expect(
+      FocusManager.instance.primaryFocus?.debugLabel,
+      contains('serverField'),
+    );
+
+    await _useInputMethod(tester, OnboardingInputMethod.tvKeyboard);
+    expect(find.byType(OnScreenKeyboard), findsOneWidget);
+    expect(tester.widget<TextField>(serverField).readOnly, isTrue);
   });
 
-  testWidgets('stacked input selection moves down through cards first', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(800, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
+  testWidgets('password can be shown with the remote', (tester) async {
+    _useTvView(tester);
     await tester.pumpWidget(
       ImmichTvApp(
         authRepository: FakeAuthRepository(),
@@ -536,65 +647,21 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.native'),
-    );
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await _tapKeyboardAction(tester, 'Next');
+    await tester.tap(find.text('Email / Password'));
     await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.tv'),
-    );
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    final password = find.widgetWithText(TextField, 'Password');
+    expect(tester.widget<TextField>(password).obscureText, isTrue);
+    final reveal = find.bySemanticsLabel('Show password');
+    await tester.ensureVisible(reveal);
     await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.native'),
-    );
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.tap(reveal);
     await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.phone'),
-    );
-
-    // Another down press at the bottom card is a no-op.
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.phone'),
-    );
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.native'),
-    );
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.tv'),
-    );
-
-    // Likewise, moving up from the first card keeps focus in place.
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('inputMethod.tv'),
-    );
+    expect(tester.widget<TextField>(password).obscureText, isFalse);
   });
 
-  testWidgets('device keyboard can be selected before onboarding', (
+  testWidgets('system keyboard makes the server field editable', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1280, 720);
@@ -610,10 +677,7 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(
-      tester,
-      method: OnboardingInputMethod.nativeKeyboard,
-    );
+    await _useInputMethod(tester, OnboardingInputMethod.nativeKeyboard);
 
     expect(find.byType(OnScreenKeyboard), findsNothing);
 
@@ -661,13 +725,8 @@ void main() {
 
       expect(
         FocusManager.instance.primaryFocus?.debugLabel,
-        contains('inputMethod.native'),
+        contains('serverField'),
       );
-
-      // The default focused card is already the device keyboard.
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
-
       expect(find.byType(OnScreenKeyboard), findsNothing);
 
       final serverFieldFinder = find.widgetWithText(
@@ -697,10 +756,7 @@ void main() {
       ),
     );
     await _settleAppFlow(tester);
-    await _advancePastInputSelection(
-      tester,
-      method: OnboardingInputMethod.nativeKeyboard,
-    );
+    await _useInputMethod(tester, OnboardingInputMethod.nativeKeyboard);
 
     await tester.enterText(
       find.widgetWithText(TextField, 'Immich server URL'),
@@ -745,7 +801,7 @@ void main() {
   });
 
   testWidgets(
-    'device keyboard arrow keys do not move focus out of email field',
+    'system keyboard: Up and Down leave the field instead of trapping focus',
     (tester) async {
       tester.view.physicalSize = const Size(1280, 720);
       tester.view.devicePixelRatio = 1.0;
@@ -760,10 +816,7 @@ void main() {
         ),
       );
       await _settleAppFlow(tester);
-      await _advancePastInputSelection(
-        tester,
-        method: OnboardingInputMethod.nativeKeyboard,
-      );
+      await _useInputMethod(tester, OnboardingInputMethod.nativeKeyboard);
 
       await tester.enterText(
         find.widgetWithText(TextField, 'Immich server URL'),
@@ -779,17 +832,24 @@ void main() {
       await tester.tap(emailFieldFinder);
       await tester.pumpAndSettle();
       await tester.enterText(emailFieldFinder, 'keyboard@example.com');
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pumpAndSettle();
 
+      // Left and Right stay in the field to move the caret.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
       expect(
         FocusManager.instance.primaryFocus?.debugLabel,
         contains('emailField'),
       );
 
+      // Down and Up leave it, as a single-line field does on Android TV.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(
+        FocusManager.instance.primaryFocus?.debugLabel,
+        contains('passwordField'),
+      );
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pumpAndSettle();
-
       expect(
         FocusManager.instance.primaryFocus?.debugLabel,
         contains('emailField'),
@@ -797,149 +857,52 @@ void main() {
     },
   );
 
-  testWidgets('supports remote-style navigation in the sidebar', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
+  testWidgets('opens an album from the rail with the remote', (tester) async {
+    _useTvView(tester);
     await _pumpSignedInApp(tester, mediaRepository: FakeMediaRepository());
 
-    await tester.tap(find.byTooltip('Show menu'));
-    await tester.pumpAndSettle();
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    await _openSection(tester, 'albums');
+    expect(find.text('Summer Trip'), findsOneWidget);
+    expect(find.text('42 photos'), findsOneWidget);
 
+    // The first album card has focus; Select opens the collection.
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await _pumpFrames(tester);
     expect(find.text('Summer Trip'), findsWidgets);
-    expect(find.text('42 assets'), findsOneWidget);
+    expect(_findAssetThumbnail('asset-1'), findsOneWidget);
   });
 
   testWidgets('switches between library sections and shows empty states', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
+    _useTvView(tester);
     await _pumpSignedInApp(tester, mediaRepository: FakeMediaRepository());
-
     expect(_findAssetThumbnail('asset-1'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Show menu'));
-    await tester.pumpAndSettle();
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    expect(find.text('Summer Trip'), findsWidgets);
-    expect(find.text('42 assets'), findsOneWidget);
-    expect(_findAssetThumbnail('asset-1'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Show menu'));
-    await tester.pumpAndSettle();
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    await _openSection(tester, 'favorites');
     expect(_findAssetThumbnail('favorite-1'), findsOneWidget);
+
+    await _openSection(tester, 'memories');
+    expect(find.text('No memories yet'), findsOneWidget);
   });
 
-  testWidgets('switches to the people tab and shows person assets', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
+  testWidgets('opens a person and shows their assets', (tester) async {
+    _useTvView(tester);
     await _pumpSignedInApp(tester, mediaRepository: FakeMediaRepository());
 
-    await tester.tap(find.byTooltip('Show menu'));
-    await tester.pumpAndSettle();
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    await _openSection(tester, 'people');
+    expect(find.text('Avery'), findsOneWidget);
 
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await _pumpFrames(tester);
     expect(find.text('Avery'), findsWidgets);
-    expect(find.text('3 assets'), findsWidgets);
     expect(_findAssetThumbnail('person-asset-1'), findsOneWidget);
   });
 
-  testWidgets('shows memories and opens them in the fullscreen viewer', (
+  testWidgets('groups memories by year and opens them in the viewer', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
-    final memory = MemorySummary(
-      id: 'memory-1',
-      title: '2023',
-      subtitle: '3 years ago',
-      memoryAt: DateTime.utc(2023, 11, 19),
-      assets: [
-        AssetSummary(
-          id: 'memory-asset-1',
-          thumbnailUrls: [
-            'https://photos.example.com/api/assets/memory-asset-1/thumbnail?size=preview',
-          ],
-          displayUrls: [
-            'https://photos.example.com/api/assets/memory-asset-1/original',
-          ],
-          type: 'IMAGE',
-          createdAt: DateTime.utc(2023, 11, 19),
-        ),
-      ],
-    );
-
-    await _pumpSignedInApp(
-      tester,
-      mediaRepository: FakeMediaRepository(memories: [memory]),
-    );
-
-    await tester.tap(find.byTooltip('Show menu'));
-    await tester.pumpAndSettle();
-    await tester.pumpAndSettle();
-    for (var index = 0; index < 4; index++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pumpAndSettle();
-    }
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(find.text('2023'), findsWidgets);
-    expect(find.text('November 19, 2023'), findsWidgets);
-    expect(find.textContaining('1 memory'), findsOneWidget);
-    expect(_findAssetThumbnail('memory-asset-1'), findsOneWidget);
-
-    final thumbnailFinder = _findAssetThumbnail('memory-asset-1').first;
-    await tester.ensureVisible(thumbnailFinder);
-    await tester.tap(thumbnailFinder, warnIfMissed: false);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byIcon(Icons.close_rounded), findsWidgets);
-  });
-
-  testWidgets('groups memories from the same year into one folder', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     MemorySummary buildMemory(String id, DateTime date) {
       return MemorySummary(
@@ -950,12 +913,8 @@ void main() {
         assets: [
           AssetSummary(
             id: '$id-asset',
-            thumbnailUrls: [
-              'https://photos.example.com/api/assets/$id-asset/thumbnail?size=preview',
-            ],
-            displayUrls: [
-              'https://photos.example.com/api/assets/$id-asset/original',
-            ],
+            thumbnailUrls: ['mock://$id-asset?palette=dusk&variant=thumbnail'],
+            displayUrls: ['mock://$id-asset?palette=dusk&variant=display'],
             type: 'IMAGE',
             createdAt: date,
           ),
@@ -973,37 +932,28 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byTooltip('Show menu'));
-    await tester.pumpAndSettle();
-    await tester.pumpAndSettle();
-    for (var index = 0; index < 4; index++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pumpAndSettle();
-    }
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await _openSection(tester, 'memories');
+    // One card for the year, not one per memory.
+    expect(find.text('2023'), findsOneWidget);
+    expect(find.text('1 year'), findsOneWidget);
 
-    // One rail folder plus one grid heading, not one folder per memory.
-    expect(find.text('2023'), findsNWidgets(2));
-    expect(find.textContaining('2 memories'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await _pumpFrames(tester);
     expect(_findAssetThumbnail('memory-a-asset'), findsOneWidget);
     expect(_findAssetThumbnail('memory-b-asset'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await _pumpFrames(tester);
+    expect(find.byIcon(Icons.close_rounded), findsWidgets);
   });
 
-  testWidgets('shows places grouped by city with a photo grid', (tester) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+  testWidgets('shows places by city and opens a place', (tester) async {
+    _useTvView(tester);
 
     final preview = AssetSummary(
       id: 'place-asset-1',
-      thumbnailUrls: [
-        'https://photos.example.com/api/assets/place-asset-1/thumbnail?size=preview',
-      ],
-      displayUrls: [
-        'https://photos.example.com/api/assets/place-asset-1/original',
-      ],
+      thumbnailUrls: ['mock://place-asset-1?palette=dusk&variant=thumbnail'],
+      displayUrls: ['mock://place-asset-1?palette=dusk&variant=display'],
       type: 'IMAGE',
       createdAt: DateTime.utc(2025, 6, 1),
       city: 'Lisbon',
@@ -1022,50 +972,33 @@ void main() {
       mediaRepository: FakeMediaRepository(places: [place]),
     );
 
-    await tester.tap(find.byTooltip('Show menu'));
-    await tester.pumpAndSettle();
-    await tester.pumpAndSettle();
-    for (var index = 0; index < 5; index++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pumpAndSettle();
-    }
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await _openSection(tester, 'places');
+    expect(find.text('Lisbon'), findsOneWidget);
+    expect(find.text('Portugal'), findsOneWidget);
 
-    expect(find.text('Lisbon'), findsWidgets);
-    expect(find.text('Portugal'), findsWidgets);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await _pumpFrames(tester);
     expect(_findAssetThumbnail('place-asset-1'), findsWidgets);
   });
 
-  testWidgets('loads the next timeline page as the grid scrolls', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
+  testWidgets('loads the next timeline page', (tester) async {
+    _useTvView(tester);
     await _pumpSignedInApp(
       tester,
       mediaRepository: FakeMediaRepository(paginatedTimeline: true),
     );
+    await _openSection(tester, 'timeline');
 
+    // The first page is shorter than the screen, so the grid asks for the
+    // next page without waiting for a scroll.
     expect(_findAssetThumbnail('asset-1'), findsOneWidget);
-    expect(_findAssetThumbnail('asset-3'), findsNothing);
-
-    await tester.drag(find.byType(GridView).first, const Offset(0, -1200));
-    await tester.pump();
-    await tester.pumpAndSettle();
-
     expect(_findAssetThumbnail('asset-3'), findsOneWidget);
   });
 
   testWidgets('opens the fullscreen asset viewer and navigates forward', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     await _pumpSignedInApp(tester, mediaRepository: FakeMediaRepository());
 
@@ -1085,15 +1018,13 @@ void main() {
     await tester.tap(find.text('5'));
     await tester.pumpAndSettle();
 
-    expect(find.text('2026-11-10'), findsOneWidget);
+    expect(find.text('November 10, 2026'), findsOneWidget);
   });
 
   testWidgets('shows a video scrubber action instead of slideshow for videos', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     await _pumpSignedInApp(
       tester,
@@ -1127,9 +1058,7 @@ void main() {
   });
 
   testWidgets('starts a slideshow with playback controls', (tester) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     await _pumpSignedInApp(tester, mediaRepository: FakeMediaRepository());
 
@@ -1147,13 +1076,11 @@ void main() {
 
     expect(find.text('Pause'), findsOneWidget);
     expect(find.text('Close'), findsOneWidget);
-    expect(find.text('2026-11-09'), findsOneWidget);
+    expect(find.text('November 9, 2026'), findsOneWidget);
   });
 
   testWidgets('slideshow setup is navigable with arrow keys', (tester) async {
-    tester.view.physicalSize = const Size(1100, 720);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    _useTvView(tester);
 
     await _pumpSignedInApp(tester, mediaRepository: FakeMediaRepository());
 
@@ -1165,40 +1092,42 @@ void main() {
     await tester.tap(find.byIcon(Icons.slideshow_rounded));
     await tester.pumpAndSettle();
 
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('slideshow-duration-0'),
-    );
+    String? focused() => FocusManager.instance.primaryFocus?.debugLabel;
 
+    // Focus starts on the current interval (5 s is the third option).
+    expect(focused(), 'slideshow-duration-2');
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('slideshow-duration-1'),
-    );
+    expect(focused(), 'slideshow-duration-3');
 
+    // Down: the Shuffle / Pan and zoom row, then Cancel.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('slideshow-cancel'),
-    );
+    expect(focused(), 'slideshow-shuffle');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(focused(), 'slideshow-kenburns');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(focused(), 'slideshow-cancel');
 
+    // Up returns to the selected interval, and Up again reaches Close.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('slideshow-duration-'),
-    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(focused(), 'slideshow-duration-2');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(focused(), 'slideshow-close');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
 
     for (var index = 0; index < 2; index++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
       await tester.pumpAndSettle();
     }
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('slideshow-duration-0'),
-    );
+    expect(focused(), 'slideshow-duration-0');
     expect(find.text('2'), findsOneWidget);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
@@ -1206,6 +1135,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(find.text('Pause'), findsOneWidget);
+    expect(SlideshowOptions.last.durationSeconds, 3);
   });
 }
 
@@ -1215,21 +1145,19 @@ Future<void> _settleAppFlow(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _advancePastInputSelection(
-  WidgetTester tester, {
-  OnboardingInputMethod method = OnboardingInputMethod.tvKeyboard,
-}) async {
-  final optionLabel = switch (method) {
-    OnboardingInputMethod.tvKeyboard => 'Screen keyboard',
-    OnboardingInputMethod.nativeKeyboard => 'Device keyboard',
+/// Switches onboarding to [method] with the button above the field.
+Future<void> _useInputMethod(
+  WidgetTester tester,
+  OnboardingInputMethod method,
+) async {
+  final label = switch (method) {
+    OnboardingInputMethod.tvKeyboard => 'Use screen keyboard',
+    OnboardingInputMethod.nativeKeyboard => 'Use system keyboard',
   };
-  final optionFinder = find.text(optionLabel);
-  await tester.ensureVisible(optionFinder);
-  await tester.tap(optionFinder);
+  final button = find.text(label);
+  await tester.ensureVisible(button);
+  await tester.tap(button);
   await tester.pumpAndSettle();
-
-  // Selecting a card immediately advances to the onboarding form; the
-  // selector no longer has a separate Continue button.
 }
 
 Future<void> _setFieldValueByLabel(
@@ -1290,7 +1218,6 @@ Future<void> _pumpSignedInApp(
     ),
   );
   await _settleAppFlow(tester);
-  await _advancePastInputSelection(tester);
 
   await _tapKeyboardAction(tester, 'Next');
   await tester.tap(find.text('Email / Password'));
@@ -1302,6 +1229,35 @@ Future<void> _pumpSignedInApp(
   await tester.pumpAndSettle();
   await _enterKeyboardDigits(tester, '1234');
   await tester.pumpAndSettle();
+}
+
+void _useTvView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1920, 1080);
+  tester.view.devicePixelRatio = 2.0;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> _pumpFrames(WidgetTester tester, [int count = 8]) async {
+  for (var i = 0; i < count; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// Moves focus to a rail destination and selects it, the way a remote does.
+Future<void> _openSection(WidgetTester tester, String tab) async {
+  final node = FocusManager.instance.rootScope.descendants.firstWhere(
+    (node) => node.debugLabel == 'rail-$tab',
+  );
+  // Entering the rail lands on the open destination; walk down from there.
+  node.requestFocus();
+  await _pumpFrames(tester, 3);
+  for (var i = 0; i < 8 && !node.hasPrimaryFocus; i++) {
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await _pumpFrames(tester, 3);
+  }
+  expect(node.hasPrimaryFocus, isTrue, reason: 'rail-$tab not reachable');
+  await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+  await _pumpFrames(tester);
 }
 
 Finder _findAssetThumbnail(String assetId) {
@@ -1425,8 +1381,9 @@ class FakeMediaRepository implements MediaRepository {
       [const AlbumSummary(id: 'album-1', name: 'Summer Trip', assetCount: 42)];
 
   @override
-  Future<List<MemorySummary>> fetchMemories(AuthenticatedSession session) async =>
-      memories;
+  Future<List<MemorySummary>> fetchMemories(
+    AuthenticatedSession session,
+  ) async => memories;
 
   @override
   Future<List<PersonSummary>> fetchPeople(AuthenticatedSession session) async =>

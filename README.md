@@ -17,26 +17,41 @@ Immich TV is a TV-first, read-only client for browsing photos and videos on Andr
 
 ## Product showcase
 
-Browse a personal library from the couch with a remote-friendly interface. These screenshots show the timeline, library views, and shared-TV profile picker. Personal details and media are blurred in the privacy-focused examples.
+Browse a personal library from the couch with a remote-friendly interface. These screenshots come from the built-in demo profile on a 1080p Google TV emulator.
 
-| Timeline | People |
+| For you | Search |
 |:---:|:---:|
-| ![Immich TV timeline with year navigation](assets/readme/timeline.png) | ![People gallery with blurred personal details](assets/readme/people.png) |
+| ![Home screen with On this day, Latest and Favorites shelves](assets/brand/screenshots/home.png) | ![Smart search for "beach" with the on-screen keyboard and results](assets/brand/screenshots/search.png) |
 
-| Favorites | Memories |
+| Viewer | Slideshow |
 |:---:|:---:|
-| ![Favorites gallery](assets/readme/favorites.png) | ![Memories screen with blurred media](assets/readme/memories.png) |
+| ![Full-screen photo with the asset info panel open](assets/brand/screenshots/viewer.png) | ![Slideshow setup with interval, shuffle and pan-and-zoom](assets/brand/screenshots/slideshow.png) |
+
+| Screensaver | Navigation |
+|:---:|:---:|
+| ![Screensaver photo with the clock and the date it was taken](assets/brand/screenshots/screensaver.png) | ![Expanded navigation rail over Search](assets/brand/screenshots/navigation.png) |
 
 | Places | Profiles |
 |:---:|:---:|
-| ![Places gallery](assets/readme/places.png) | ![Profile picker with private profile details blurred](assets/readme/profiles.png) |
+| ![Places grid](assets/brand/screenshots/places.png) | ![Profile picker](assets/brand/screenshots/profiles.png) |
+
+<table>
+  <tr>
+    <td width="300" align="center"><img src="assets/brand/screenshots/phone-remote.png" alt="Phone remote with the typing card and touch pad" width="260"></td>
+    <td>
+      <strong>Your phone as a remote.</strong> Scan the QR on the TV and the phone becomes a touch pad and keyboard: what you type appears in the TV field as you type, and password fields stay hidden on the phone.
+    </td>
+  </tr>
+</table>
 
 ## Features
 
 ### Browse everything, your way
 
+- **"For you" home** — opens on shelves of On this day, latest photos, favorites, albums, people and places
+- **Search** by what is in a photo (Immich smart search) or by file name, typed on the TV keyboard, a Bluetooth keyboard, a paired phone, or spoken through the TV's speech recognizer
 - **Timeline** with a horizontal year rail for instant jumps across large libraries
-- **Albums** with a folder rail and a date-grouped asset grid
+- **Albums** with cover photos and a date-grouped asset grid
 - **People** with face thumbnails and per-person media
 - **Favorites** with sortable, paginated grids
 - **Memories** — "On this day" and birthday memories grouped into one folder per year, with photos grouped by date inside
@@ -45,13 +60,14 @@ Browse a personal library from the couch with a remote-friendly interface. These
 ### Playback that fits the big screen
 
 - **Fullscreen photos and videos** with clean, screen-safe metadata and transport overlays
-- **Slideshow** with 5/8/12-second intervals, shuffle, pause/resume, and **continuous playback** that keeps loading the next page as you approach the end of the library
+- **Slideshow** from any album, person, place, memory, favorites or search result, with 2–30 second intervals, shuffle, an optional pan-and-zoom effect, pause/resume, and **continuous playback** that keeps loading the next page as you approach the end of the library
 - **Adaptive HLS video** on supported servers, with automatic fallback to transcoded and original sources
 - **Wallpaper mode** with a clock overlay for a calm, ambient display
+- **Screensaver** that shows memories, favorites or your whole library with a slow pan and zoom after the TV sits idle (5–30 minutes, or off); any key returns to where you were. It can also be the TV's own screen saver while the app is closed, for profiles without a PIN
 
 ### Details on demand
 
-- Press **`i`** in the viewer for a read-only info panel: description, camera, capture date, location, filename, metadata, and OCR-detected text
+- Press **`i`** in the viewer for a read-only info panel: description, camera, when it was taken, location, filename, metadata, and OCR-detected text
 
 ### Profiles and privacy
 
@@ -66,13 +82,13 @@ Browse a personal library from the couch with a remote-friendly interface. These
 - Enter server details and credentials on the phone; sign-in and profile saving stay on the TV
 - Scanning connects immediately, and more than one phone can control the TV at once
 - On Android and iPhone, switch between the TV library and **Remote** mode from the same app; remote mode is available before TV sign-in
-- Use a touch D-pad with a large **OK** button, Back, text entry, and playback controls
+- A round touch pad: tap an arrow or **OK**, hold to repeat, or swipe like a touchpad; plus Back, Play/Pause and ±10 s
+- **Live typing**: while a TV field is focused, what you type on the phone appears on the TV as you type; Done submits. Switching fields on the TV starts the phone text over, password fields are masked on the phone, and PIN fields open a number pad
 - Choose **TV Server** for a Wi-Fi QR connection or **Bluetooth** on the TV, then scan that TV's QR to pair by BLE GATT
-- Text controls appear while a text field is focused on the TV, in both the app remote and hosted companion page
 - The session is foreground-only and can be revoked from Settings; TV keyboard entry remains the fallback when the local network is unavailable
 - The Wi-Fi companion and BLE remote transports are not encrypted in this preview; keep pairing QR codes private and use Wi-Fi only on a trusted LAN
 - Bluetooth hosting requires BLE advertising support on the TV; unsupported devices show an availability message and can use TV Server instead
-- Physical-device setup and transport checks are in [docs/quality/mobile-remote-qa.md](docs/quality/mobile-remote-qa.md)
+- How it works: [docs/features/mobile-remote.md](docs/features/mobile-remote.md); physical-device checks: [docs/quality/mobile-remote-qa.md](docs/quality/mobile-remote-qa.md)
 
 ### Built for reliability
 
@@ -140,27 +156,34 @@ Demo mode is only triggered by that exact URL and includes sample albums, people
 
 ## Tech stack
 
-Flutter · Dart 3.11 · flutter_bloc · Dio · video_player · flutter_secure_storage · shared_preferences
+Flutter · Dart 3.11+ · flutter_bloc · Dio · video_player · flutter_secure_storage · shared_preferences · mobile_scanner · flutter_ble_central / flutter_ble_peripheral
+
+## Design
+
+The UI follows the ZORA design system: black, white and equal-channel grays, with focus and state shown by shape and wording rather than color. Tokens and components are described in [docs/design/DESIGN_SYSTEM.md](docs/design/DESIGN_SYSTEM.md). App icons, Play Store art, the GitHub social preview and these screenshots are generated by `tool/brand/generate_brand.py`; see [assets/brand/README.md](assets/brand/README.md).
 
 ## Repository map
 
 - `lib/main.dart` — startup and image cache tuning
 - `lib/app.dart` — dependency wiring and theming
-- `lib/src/app_shell.dart` — bootstrap → onboarding/profile picker → home
-- `lib/src/core` — models, repositories, networking, capability detection, performance
-- `lib/src/features` — feature UI, Cubits, and API implementations
-- `lib/src/shared` — design tokens and reusable TV widgets
-- `lib/src/platform` — platform-aware persistence and media adapters
-- `test/` — unit, widget, and integration coverage
-- `docs/` — agent context, architecture decisions, platform/quality notes, and retained release/legal artifacts
-- `.agents/skills/` — discoverable, repo-specific agent workflows
+- `lib/src/app/` — app shell: bootstrap → onboarding/profile picker → home
+- `lib/src/core/` — domain entities and repository interfaces, networking, capability detection, design system (`design_system/`) and TV focus (`tv/`)
+- `lib/src/features/<feature>/` — `domain/`, `data/` and `presentation/` per feature, with ViewModels in `presentation/view_models/`
+- `lib/src/platform/` — platform channels and storage adapters
+- `phone_companion/` — the browser page the TV serves to phones
+- `test/` — unit, widget and architecture tests (`test/architecture/` enforces the layer rules)
+- `tool/brand/` — brand asset generator
+- `docs/` — engineering context, architecture decisions, platform and quality notes
+- `.agents/skills/` — repository-specific agent workflows
 
 ## Roadmap
 
-- Measure scroll smoothness and image memory on real TV hardware
-- Browser-side HLS support for platforms without native playback
-- Search, "Surprise me", and recently added browsing
-- Broader web and desktop validation
+Open work, in order:
+
+1. **Hardware checks.** Search against a real Immich server, launcher icon and banner on a real Google TV, scroll smoothness and image memory, the system keyboard on real TVs, and phone pairing over Wi-Fi and Bluetooth with physical phones.
+2. **Phone remote security.** Decide whether the Wi-Fi and Bluetooth transports need authenticated encryption before they leave preview.
+3. **Viewer refactor.** Split the viewer's main screen state.
+4. Browser-side HLS support and broader web and desktop validation.
 
 ## Disclaimer
 

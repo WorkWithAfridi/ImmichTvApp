@@ -6,22 +6,32 @@ import {
   sendRemoteCommand,
 } from './plain.js';
 import {
-  ackFeedback,
   buildBackCommand,
-  buildBackspaceCommand,
   buildClearTextCommand,
   buildDisconnectCommand,
+  buildEditTextCommand,
   buildNavigateCommand,
   buildSeekByCommand,
   buildSelectCommand,
   buildSubmitTextCommand,
-  buildTextInputCommand,
   buildTogglePlaybackCommand,
   parseInvitation,
+  textEdit,
 } from './commands.js';
 
 (() => {
   'use strict';
+
+  // Pauses that decide how the remote feels. Typing is sent after a short
+  // pause so one command carries a burst of keys; a held arrow repeats about
+  // six times a second, inside the TV's command budget.
+  const TEXT_FLUSH_MS = 120;
+  const HOLD_DELAY_MS = 420;
+  const HOLD_REPEAT_MS = 160;
+  const SWIPE_START_PX = 28;
+  const SWIPE_STEP_PX = 56;
+  const MAX_QUEUED_MOVES = 4;
+  const STATUS_POLL_MS = 500;
 
   const $ = (id) => document.getElementById(id);
   const state = {
@@ -33,8 +43,14 @@ import {
     mode: 'setup',
     remoteActive: false,
     statusTimer: null,
+    queue: Promise.resolve(),
+    queuedMoves: 0,
+    textField: 0,
+    textSent: '',
+    textTimer: null,
   };
   const continueRemoteButton = $('continueRemoteButton');
+  const statusCard = $('statusCard');
   const statusTitle = $('statusTitle');
   const statusMessage = $('statusMessage');
   const statusIcon = $('statusIcon');
@@ -45,11 +61,12 @@ import {
   const sendButton = $('sendButton');
   const remotePanel = $('remotePanel');
   const remoteConnection = $('remoteConnection');
-  const remoteStatusDot = $('remoteStatusDot');
+  const remoteConnectionLabel = $('remoteConnectionLabel');
   const remoteFeedback = $('remoteFeedback');
   const remoteText = $('remoteText');
   const remoteTextGroup = $('remoteTextGroup');
-  const remoteButtons = [...remotePanel.querySelectorAll('button')];
+  const keyboardButton = $('keyboardButton');
+  const pad = $('pad');
 
   function setStatus(title, message, icon = '↔') {
     statusTitle.textContent = title;
@@ -104,6 +121,8 @@ import {
     return phase === 'expired' || phase === 'revoked' || phase === 'stopped';
   }
 
+  // ---- Setup form -------------------------------------------------------
+
   function setAuthMode() {
     const method = new FormData(setupForm).get('authMethod');
     $('passwordFields').hidden = method !== 'password';
@@ -129,9 +148,10 @@ import {
     sendButton.disabled = true;
     sendButton.textContent = 'Sending to TV…';
     const method = new FormData(setupForm).get('authMethod');
+    // Spaces sneak in when a key or address is pasted; the TV trims too.
     const payload = method === 'password'
-      ? { v: 1, type: 'onboardingInput', serverUrl: $('serverUrl').value, authMethod: 'password', email: $('email').value, password: $('password').value }
-      : { v: 1, type: 'onboardingInput', serverUrl: $('serverUrl').value, authMethod: 'apiKey', apiKey: $('apiKey').value };
+      ? { v: 1, type: 'onboardingInput', serverUrl: $('serverUrl').value.trim(), authMethod: 'password', email: $('email').value.trim(), password: $('password').value }
+      : { v: 1, type: 'onboardingInput', serverUrl: $('serverUrl').value.trim(), authMethod: 'apiKey', apiKey: $('apiKey').value.replace(/\s+/g, '') };
     try {
       const response = await sendOnboardingInput(
         state.invitation,
@@ -146,17 +166,17 @@ import {
       payload.serverUrl = '';
       clearCredentials();
       setupForm.hidden = true;
-        setStatus('Sent to TV', 'Finish sign-in on the TV. This page has cleared your details.', '✓');
+      setStatus('Sent to TV', 'Finish signing in on the TV. This page has cleared your details.', '✓');
       helpMessage.textContent = response.accepted
-        ? 'Close this page, or use this phone as a remote.'
+        ? 'You can close this page, or use this phone as a remote.'
         : 'Continue on the TV.';
       continueRemoteButton.hidden = false;
     } catch (error) {
       clearCredentials();
       formError.hidden = false;
       formError.textContent = error.message === 'tv_http_403'
-        ? 'Session expired. Scan a new QR code on the TV.'
-        : 'Couldn’t send your details. The fields were cleared. Scan a new QR code to try again, or continue on the TV.';
+        ? 'This session expired. Scan a new QR code on the TV.'
+        : 'Couldn’t reach the TV, so the fields were cleared. Scan a new QR code to try again, or continue on the TV.';
       sendButton.disabled = false;
       sendButton.textContent = 'Send to TV';
       state.sessionToken = null;
@@ -165,39 +185,32 @@ import {
     }
   }
 
-  function setRemoteConnection(label, tone = 'idle') {
-    remoteConnection.textContent = label;
-    remoteStatusDot.classList.toggle('is-connected', tone === 'connected');
-    remoteStatusDot.classList.toggle('is-error', tone === 'error');
+  // ---- Remote: connection ----------------------------------------------
+
+  function setConnection(label, tone) {
+    remoteConnection.hidden = false;
+    remoteConnection.dataset.state = tone;
+    remoteConnectionLabel.textContent = label;
   }
 
-  function setRemoteFeedback(text, isError = false) {
+  let feedbackTimer = null;
+  // Only problems are reported: a working remote is quiet.
+  function showProblem(text) {
     remoteFeedback.textContent = text;
-    remoteFeedback.classList.toggle('is-error', isError);
-  }
-
-  function setRemoteControlsEnabled(enabled) {
-    for (const button of remoteButtons) button.disabled = !enabled;
-    remoteText.disabled = !enabled;
-  }
-
-  function setRemoteTextEntryActive(active) {
-    remoteTextGroup.hidden = !active;
-    if (!active) remoteText.value = '';
+    clearTimeout(feedbackTimer);
+    feedbackTimer = setTimeout(() => { remoteFeedback.textContent = ''; }, 3000);
   }
 
   function enterRemoteMode() {
     state.remoteActive = true;
     setupForm.hidden = true;
     continueRemoteButton.hidden = true;
+    statusCard.hidden = true;
     clearCredentials();
-    pageTitle.textContent = 'TV Remote';
+    pageTitle.textContent = 'Remote';
     remotePanel.hidden = false;
-    setStatus('Connected', 'Use the controls to navigate and play on your TV.', '✓');
-    helpMessage.textContent = 'Keep this page open while connected.';
-    setRemoteConnection('Connected', 'connected');
-    setRemoteFeedback('Ready');
-    setRemoteControlsEnabled(true);
+    setConnection('Connected', 'connected');
+    applyTextEntry({ active: false });
     startStatusPolling();
   }
 
@@ -210,7 +223,8 @@ import {
 
   function startStatusPolling() {
     stopStatusPolling();
-    state.statusTimer = setInterval(pollRemoteStatus, 500);
+    void pollRemoteStatus();
+    state.statusTimer = setInterval(pollRemoteStatus, STATUS_POLL_MS);
   }
 
   async function pollRemoteStatus() {
@@ -220,21 +234,22 @@ import {
       const result = await pollStatus(state.invitation, state.sessionToken);
       if (!state.remoteActive) return;
       if (isTerminalPhase(result.phase)) {
-        enterDisconnected(
-          result.phase === 'expired' ? 'expired' : result.phase === 'revoked' ? 'revoked' : 'disconnected',
-        );
+        enterDisconnected(result.phase === 'expired' ? 'expired' : 'revoked');
         return;
       }
-      setRemoteTextEntryActive(
-        result.phase === 'active' && result.textEntryActive === true,
-      );
-      if (result.phase === 'active') setRemoteConnection('Connected', 'connected');
-      else setRemoteConnection('Disconnected', 'error');
+      const active = result.phase === 'active';
+      setConnection(active ? 'Connected' : 'Reconnecting…', active ? 'connected' : 'error');
+      applyTextEntry({
+        active: active && result.textEntryActive === true,
+        field: Number.isSafeInteger(result.textField) ? result.textField : 0,
+        obscured: result.textObscured === true,
+        numeric: result.textNumeric === true,
+      });
     } catch (_) {
-      // A transient network failure must not look like a successful connection.
+      // A transient network failure must not look like a working connection.
       if (state.remoteActive) {
-        setRemoteConnection('Network error', 'error');
-        setRemoteTextEntryActive(false);
+        setConnection('No connection', 'error');
+        applyTextEntry({ active: false });
       }
     } finally {
       state.polling = false;
@@ -246,100 +261,237 @@ import {
     state.remoteActive = false;
     state.sessionToken = null;
     remotePanel.hidden = true;
-    setRemoteTextEntryActive(false);
-    remoteText.value = '';
-    setRemoteControlsEnabled(false);
+    remoteConnection.hidden = true;
+    applyTextEntry({ active: false });
+    statusCard.hidden = false;
+    pageTitle.textContent = 'Remote';
     const details = {
       expired: ['Session expired', 'Scan a new QR code on the TV.'],
-      revoked: ['Disconnected', 'The TV ended this session. Scan a new QR code.'],
-      disconnected: ['Disconnected', 'Scan a new QR code on the TV to reconnect.'],
-      networkError: ['Network error', 'Check your connection, then scan a new QR code.'],
+      revoked: ['Disconnected', 'The TV ended this session. Scan a new QR code to reconnect.'],
+      disconnected: ['Disconnected', 'Scan the QR code on the TV to connect again.'],
     };
     const [title, message] = details[reason] || details.disconnected;
     setStatus(title, message, '!');
-    helpMessage.textContent = 'You can always continue with the TV keyboard.';
+    helpMessage.textContent = 'The TV remote and keyboard always work.';
   }
 
-  async function sendCommand(build) {
-    if (state.sending || !state.remoteActive || !state.sessionToken) return null;
-    state.sending = true;
-    setRemoteControlsEnabled(false);
-    setRemoteFeedback('Sending…');
+  // ---- Remote: commands -------------------------------------------------
+
+  // Commands go out one at a time, in order, because the TV accepts each
+  // sequence number exactly once and in order. Taps are never dropped while
+  // one is in flight; only surplus moves are, so a held or swiped arrow
+  // never builds up a lag.
+  function enqueue(build, { move = false } = {}) {
+    if (!state.remoteActive || !state.sessionToken) return Promise.resolve(null);
+    if (move) {
+      if (state.queuedMoves >= MAX_QUEUED_MOVES) return Promise.resolve(null);
+      state.queuedMoves++;
+    }
+    const run = state.queue.then(() => send(build)).finally(() => {
+      if (move) state.queuedMoves--;
+    });
+    state.queue = run.catch(() => null);
+    return run;
+  }
+
+  async function send(build) {
+    if (!state.remoteActive || !state.sessionToken) return null;
+    // Consume a sequence even if the network fails; a retry must never
+    // reuse a number the TV might already have seen.
+    const sequence = ++state.sequence;
+    const payload = build(sequence);
     try {
-      // Consume a sequence even if the network fails; a retry must never
-      // reuse a number the TV might already have seen.
-      const sequence = ++state.sequence;
-      const payload = build(sequence);
-      const ack = await sendRemoteCommand(
-        state.invitation,
-        state.sessionToken,
-        payload,
-      );
-      const label = ackFeedback(ack);
-      setRemoteFeedback(label, label === 'Failed' || label === 'Unavailable');
+      const ack = await sendRemoteCommand(state.invitation, state.sessionToken, payload);
+      if (ack && ack.outcome === 'unavailable' &&
+          (payload.command === 'togglePlayback' || payload.command === 'seekBy')) {
+        showProblem('Nothing is playing on the TV.');
+      } else if (ack && ack.outcome === 'invalid') {
+        showProblem('The TV didn’t accept that. Try again.');
+      }
       return ack;
     } catch (error) {
-      if (error instanceof TypeError || /^tv_http_5/.test(error.message)) {
-        setRemoteConnection('Network error', 'error');
-      }
       if (error.message === 'tv_http_401' || error.message === 'tv_http_403') {
         enterDisconnected('revoked');
+      } else if (error.message === 'tv_http_429') {
+        showProblem('Slow down a little; the TV is catching up.');
       } else if (state.remoteActive) {
         // Never surface raw error text; it could contain sensitive details.
-        setRemoteFeedback('Failed', true);
+        setConnection('No connection', 'error');
+        showProblem('Couldn’t reach the TV.');
       }
       return null;
-    } finally {
-      state.sending = false;
-      if (state.remoteActive) setRemoteControlsEnabled(true);
     }
   }
 
-  async function handleCommand(name) {
-    if (!state.remoteActive) return;
-    let build;
+  function buzz() {
+    if (typeof navigator.vibrate === 'function') navigator.vibrate(8);
+  }
+
+  const builders = {
+    up: (seq) => buildNavigateCommand(seq, 'up'),
+    down: (seq) => buildNavigateCommand(seq, 'down'),
+    left: (seq) => buildNavigateCommand(seq, 'left'),
+    right: (seq) => buildNavigateCommand(seq, 'right'),
+    select: buildSelectCommand,
+    back: buildBackCommand,
+    togglePlayback: buildTogglePlaybackCommand,
+    seekBack: (seq) => buildSeekByCommand(seq, -10),
+    seekForward: (seq) => buildSeekByCommand(seq, 10),
+  };
+  const moves = new Set(['up', 'down', 'left', 'right']);
+
+  function command(name) {
     switch (name) {
-      case 'up': build = (seq) => buildNavigateCommand(seq, 'up'); break;
-      case 'down': build = (seq) => buildNavigateCommand(seq, 'down'); break;
-      case 'left': build = (seq) => buildNavigateCommand(seq, 'left'); break;
-      case 'right': build = (seq) => buildNavigateCommand(seq, 'right'); break;
-      case 'select': build = buildSelectCommand; break;
-      case 'back': build = buildBackCommand; break;
-      case 'sendText': {
-        // Read at tap time so quick edits are never silently dropped.
-        const text = remoteText.value;
-        build = (seq) => buildTextInputCommand(seq, text);
-        break;
+      case 'clearText': clearTyping(); return;
+      case 'submitText': submitTyping(); return;
+      case 'disconnect': void disconnect(); return;
+      default: {
+        const build = builders[name];
+        if (!build) return;
+        buzz();
+        void enqueue(build, { move: moves.has(name) });
       }
-      case 'backspace': build = buildBackspaceCommand; break;
-      case 'clearText': build = buildClearTextCommand; break;
-      case 'submitText': build = buildSubmitTextCommand; break;
-      case 'togglePlayback': build = buildTogglePlaybackCommand; break;
-      case 'seekBack': build = (seq) => buildSeekByCommand(seq, -10); break;
-      case 'seekForward': build = (seq) => buildSeekByCommand(seq, 10); break;
-      case 'disconnect': build = buildDisconnectCommand; break;
-      default: return;
-    }
-    const ack = await sendCommand(build);
-    if (ack && name === 'disconnect') {
-      try {
-        await disconnectFromTv(state.invitation, state.sessionToken);
-      } catch (_) {
-        // The TV already removed this client when it handled the command.
-      }
-      enterDisconnected('disconnected');
     }
   }
+
+  async function disconnect() {
+    const token = state.sessionToken;
+    await enqueue(buildDisconnectCommand);
+    try {
+      if (token) await disconnectFromTv(state.invitation, token);
+    } catch (_) {
+      // The TV already removed this client when it handled the command.
+    }
+    enterDisconnected('disconnected');
+  }
+
+  // ---- Remote: live typing ---------------------------------------------
+
+  // The phone field mirrors what it has typed into the focused TV field.
+  // Each pause sends one edit at the caret, so text already in the TV field
+  // stays, and a new TV field starts a fresh edit.
+  function applyTextEntry({ active, field = 0, obscured = false, numeric = false }) {
+    keyboardButton.disabled = !active;
+    if (!active) {
+      clearTimeout(state.textTimer);
+      remoteTextGroup.hidden = true;
+      remoteText.value = '';
+      state.textSent = '';
+      state.textField = 0;
+      return;
+    }
+    remoteTextGroup.hidden = false;
+    if (field !== state.textField) {
+      clearTimeout(state.textTimer);
+      state.textField = field;
+      state.textSent = '';
+      remoteText.value = '';
+    }
+    const type = obscured ? 'password' : 'text';
+    if (remoteText.type !== type) remoteText.type = type;
+    remoteText.inputMode = numeric ? 'numeric' : 'text';
+    $('remoteTextHint').textContent = obscured ? 'Hidden' : 'Live';
+  }
+
+  function scheduleTextFlush() {
+    clearTimeout(state.textTimer);
+    state.textTimer = setTimeout(flushTyping, TEXT_FLUSH_MS);
+  }
+
+  function flushTyping() {
+    clearTimeout(state.textTimer);
+    const value = remoteText.value.slice(0, 256);
+    const edit = textEdit(state.textSent, value);
+    if (!edit) return;
+    state.textSent = value;
+    void enqueue((seq) => buildEditTextCommand(seq, edit.deleteCount, edit.text));
+  }
+
+  function clearTyping() {
+    clearTimeout(state.textTimer);
+    remoteText.value = '';
+    state.textSent = '';
+    void enqueue(buildClearTextCommand);
+  }
+
+  function submitTyping() {
+    flushTyping();
+    void enqueue(buildSubmitTextCommand);
+    remoteText.blur();
+  }
+
+  // ---- Remote: touch pad -----------------------------------------------
+
+  // Tap an arrow or OK; hold an arrow to repeat; or swipe anywhere on the
+  // pad, one step per swipe length, like a touchpad.
+  const gesture = { id: null, key: null, x: 0, y: 0, swiping: false, repeated: false, hold: null, repeat: null };
+
+  function endHold() {
+    clearTimeout(gesture.hold);
+    clearInterval(gesture.repeat);
+    gesture.hold = null;
+    gesture.repeat = null;
+  }
+
+  function onPadDown(event) {
+    if (gesture.id !== null || !state.remoteActive) return;
+    gesture.id = event.pointerId;
+    gesture.key = event.target.closest('.pad-key');
+    gesture.x = event.clientX;
+    gesture.y = event.clientY;
+    gesture.swiping = false;
+    gesture.repeated = false;
+    pad.setPointerCapture(event.pointerId);
+    gesture.key?.classList.add('is-pressed');
+    const name = gesture.key?.dataset.command;
+    if (moves.has(name)) {
+      gesture.hold = setTimeout(() => {
+        gesture.repeated = true;
+        command(name);
+        gesture.repeat = setInterval(() => command(name), HOLD_REPEAT_MS);
+      }, HOLD_DELAY_MS);
+    }
+  }
+
+  function onPadMove(event) {
+    if (event.pointerId !== gesture.id || gesture.repeated) return;
+    const dx = event.clientX - gesture.x;
+    const dy = event.clientY - gesture.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance < (gesture.swiping ? SWIPE_STEP_PX : SWIPE_START_PX)) return;
+    if (!gesture.swiping) {
+      gesture.swiping = true;
+      endHold();
+      gesture.key?.classList.remove('is-pressed');
+      pad.classList.add('is-swiping');
+    }
+    command(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+    gesture.x = event.clientX;
+    gesture.y = event.clientY;
+  }
+
+  function onPadUp(event) {
+    if (event.pointerId !== gesture.id) return;
+    endHold();
+    const tapped = event.type === 'pointerup' && !gesture.swiping && !gesture.repeated;
+    if (tapped && gesture.key) command(gesture.key.dataset.command);
+    gesture.key?.classList.remove('is-pressed');
+    pad.classList.remove('is-swiping');
+    gesture.id = null;
+    gesture.key = null;
+  }
+
+  // ---- Start ------------------------------------------------------------
 
   function showConnectionError(error) {
     const messages = {
-      invalid_invitation: 'This QR code is invalid. Scan a new one from your TV.',
+      invalid_invitation: 'This QR code isn’t a valid Immich TV code. Scan the one on your TV.',
       pairing_expired: 'This TV session expired. Scan a new QR code.',
       pairing_closed: 'The TV closed this session. Scan a new QR code.',
-      pairing_rejected: 'The TV could not accept this connection. Scan a new QR code.',
+      pairing_rejected: 'The TV couldn’t accept this connection. Scan a new QR code.',
     };
-    setStatus('Couldn’t connect', messages[error.message] || 'Check that both devices are on the same Wi‑Fi, then scan a new QR code.', '!');
-    helpMessage.textContent = 'You can always continue with the TV keyboard.';
+    setStatus('Couldn’t connect', messages[error.message] || 'Check that the phone and TV are on the same Wi‑Fi, then scan a new QR code.', '!');
+    helpMessage.textContent = 'The TV remote and keyboard always work.';
     state.sessionToken = null;
   }
 
@@ -348,24 +500,50 @@ import {
     setupForm.addEventListener('submit', submitSetup);
     continueRemoteButton.addEventListener('click', () => {
       if (!state.sessionToken || state.remoteActive) return;
-      continueRemoteButton.hidden = true;
       enterRemoteMode();
     });
-    remoteButtons.forEach((button) => {
-      button.addEventListener('click', () => {
-        void handleCommand(button.dataset.command);
+
+    pad.addEventListener('pointerdown', onPadDown);
+    pad.addEventListener('pointermove', onPadMove);
+    pad.addEventListener('pointerup', onPadUp);
+    pad.addEventListener('pointercancel', onPadUp);
+    pad.addEventListener('contextmenu', (event) => event.preventDefault());
+    for (const button of remotePanel.querySelectorAll('button[data-command]')) {
+      button.addEventListener('click', (event) => {
+        // Pad keys act on pointer up; a click with no pointer (detail 0) is
+        // a keyboard or screen reader, which still works.
+        if (button.classList.contains('pad-key') && event.detail !== 0) return;
+        command(button.dataset.command);
       });
+    }
+    keyboardButton.addEventListener('click', () => remoteText.focus());
+    remoteText.addEventListener('input', scheduleTextFlush);
+    remoteText.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.isComposing) {
+        event.preventDefault();
+        submitTyping();
+      }
     });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!state.remoteActive) return;
+      if (document.hidden) stopStatusPolling();
+      else startStatusPolling();
+    });
+
     try {
       state.invitation = readInvitation();
       // Scanning the link is the handshake; connect without any button or
       // approval step on either device.
       await requestPairing();
     } catch (error) {
-        showConnectionError(error);
+      showConnectionError(error);
     }
     setAuthMode();
-    window.addEventListener('pagehide', clearCredentials, { once: true });
+    window.addEventListener('pagehide', () => {
+      clearCredentials();
+      remoteText.value = '';
+    }, { once: true });
   }
 
   initialize();

@@ -19,10 +19,7 @@ class PerformanceConfig {
     if (crossAxisCount <= 0) {
       return minPrefetchWindow;
     }
-    return min(
-      max(crossAxisCount * 2, minPrefetchWindow),
-      maxPrefetchWindow,
-    );
+    return min(max(crossAxisCount * 2, minPrefetchWindow), maxPrefetchWindow);
   }
 
   static int maxPrefetchedEntriesForCrossAxisCount(int crossAxisCount) {

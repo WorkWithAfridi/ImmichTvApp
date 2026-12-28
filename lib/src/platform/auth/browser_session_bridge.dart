@@ -1,6 +1,7 @@
-import '../../core/models/server_config.dart';
+import '../../core/domain/entities/server_config.dart';
 import 'browser_session_bridge_stub.dart'
-    if (dart.library.js_interop) 'browser_session_bridge_web.dart' as impl;
+    if (dart.library.js_interop) 'browser_session_bridge_web.dart'
+    as impl;
 
 Future<void> primeBrowserImmichSession({
   required ServerConfig serverConfig,

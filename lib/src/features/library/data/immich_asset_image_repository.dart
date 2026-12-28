@@ -5,9 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
 import '../../../core/config/performance_config.dart';
-import '../../../core/models/immich_auth_method.dart';
+import '../../../core/domain/entities/immich_auth_method.dart';
 import '../../../core/network/immich_headers.dart';
-import '../../../core/repositories/asset_image_repository.dart';
+import '../../../core/domain/repositories/asset_image_repository.dart';
 
 class ImmichAssetImageRepository implements AssetImageRepository {
   ImmichAssetImageRepository({

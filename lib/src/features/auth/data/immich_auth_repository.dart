@@ -4,15 +4,15 @@ import 'package:dio/dio.dart';
 
 import '../../../core/config/demo_mode.dart';
 import '../../../core/errors/app_exception.dart';
-import '../../../core/models/authenticated_session.dart';
-import '../../../core/models/immich_auth_method.dart';
-import '../../../core/models/saved_profile.dart';
-import '../../../core/models/saved_profile_secret.dart';
-import '../../../core/models/server_config.dart';
-import '../../../core/models/user_profile.dart';
+import '../../../core/domain/entities/authenticated_session.dart';
+import '../../../core/domain/entities/immich_auth_method.dart';
+import '../../../core/domain/entities/saved_profile.dart';
+import '../../../core/domain/entities/saved_profile_secret.dart';
+import '../../../core/domain/entities/server_config.dart';
+import '../../../core/domain/entities/user_profile.dart';
 import '../../../core/network/immich_headers.dart';
-import '../../../core/repositories/auth_repository.dart';
-import '../../../core/repositories/server_capabilities_repository.dart';
+import '../../../core/domain/repositories/auth_repository.dart';
+import '../../../core/domain/repositories/server_capabilities_repository.dart';
 import '../../../features/mock/data/mock_auth_repository.dart';
 import '../../../platform/auth/browser_session_bridge.dart';
 import '../../../platform/storage/profile_storage.dart';
@@ -77,7 +77,9 @@ class ImmichAuthRepository implements AuthRepository {
     required ServerConfig serverConfig,
     required String apiKey,
   }) async {
-    final trimmedApiKey = apiKey.trim();
+    // Keys never contain whitespace; a key pasted from a phone or a note can
+    // pick up spaces or line breaks in the middle.
+    final trimmedApiKey = apiKey.replaceAll(RegExp(r'\s+'), '');
     if (trimmedApiKey.isEmpty) {
       throw const AppException(
         'Enter an API key to continue.',
@@ -278,10 +280,19 @@ class ImmichAuthRepository implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    final response = await _dio.post<Map<String, dynamic>>(
-      serverConfig.apiEndpoint('auth/login').toString(),
-      data: {'email': email, 'password': password},
-    );
+    Response<Map<String, dynamic>> response;
+    try {
+      response = await _postLogin(serverConfig, email, password);
+    } on DioException catch (error) {
+      // POSTs do not follow redirects. A server that moved (most often
+      // http:// → https://, including profiles saved before the server check
+      // kept the redirected address) answers 301/302/307/308: sign in where
+      // it points instead.
+      final moved = _redirectedConfig(serverConfig, error, 'auth/login');
+      if (moved == null) rethrow;
+      serverConfig = moved;
+      response = await _postLogin(serverConfig, email, password);
+    }
 
     final payload = response.data ?? const <String, dynamic>{};
     final token = payload['accessToken'] as String?;
@@ -307,20 +318,79 @@ class ImmichAuthRepository implements AuthRepository {
     return session;
   }
 
+  Future<Response<Map<String, dynamic>>> _postLogin(
+    ServerConfig serverConfig,
+    String email,
+    String password,
+  ) {
+    return _dio.post<Map<String, dynamic>>(
+      serverConfig.apiEndpoint('auth/login').toString(),
+      data: {'email': email, 'password': password},
+    );
+  }
+
+  /// The config a redirect response for [endpoint] points to, if any.
+  ServerConfig? _redirectedConfig(
+    ServerConfig config,
+    DioException error,
+    String endpoint,
+  ) {
+    final status = error.response?.statusCode;
+    if (status == null || status < 300 || status >= 400) return null;
+    final location = error.response?.headers.value('location');
+    if (location == null || location.isEmpty) return null;
+    final target = config.apiEndpoint(endpoint).resolve(location);
+    final segments = target.pathSegments.where((s) => s.isNotEmpty).toList();
+    final endpointSegments = endpoint.split('/');
+    if (segments.length < endpointSegments.length) return null;
+    final tail = segments.sublist(segments.length - endpointSegments.length);
+    if (tail.join('/') != endpoint) return null;
+    final apiSegments = segments.sublist(
+      0,
+      segments.length - endpointSegments.length,
+    );
+    final origin = Uri(
+      scheme: target.scheme,
+      host: target.host,
+      port: target.hasPort ? target.port : null,
+    );
+    Uri at(List<String> path) =>
+        path.isEmpty ? origin : origin.replace(pathSegments: path);
+    final serverSegments = apiSegments.isNotEmpty && apiSegments.last == 'api'
+        ? apiSegments.sublist(0, apiSegments.length - 1)
+        : apiSegments;
+    return config.copyWith(
+      serverUrl: at(serverSegments),
+      apiUrl: at(apiSegments),
+    );
+  }
+
   Future<AuthenticatedSession> _authenticateWithCredential({
     required ServerConfig serverConfig,
     required String credential,
     required ImmichAuthMethod authMethod,
   }) async {
-    final profileResponse = await _dio.get<Map<String, dynamic>>(
-      serverConfig.apiEndpoint('users/me').toString(),
-      options: Options(
-        headers: ImmichHeaders.authHeaders(
-          token: credential,
-          authMethod: authMethod,
-        ),
+    final options = Options(
+      headers: ImmichHeaders.authHeaders(
+        token: credential,
+        authMethod: authMethod,
       ),
     );
+    Response<Map<String, dynamic>> profileResponse;
+    try {
+      profileResponse = await _dio.get<Map<String, dynamic>>(
+        serverConfig.apiEndpoint('users/me').toString(),
+        options: options,
+      );
+    } on DioException catch (error) {
+      final moved = _redirectedConfig(serverConfig, error, 'users/me');
+      if (moved == null) rethrow;
+      serverConfig = moved;
+      profileResponse = await _dio.get<Map<String, dynamic>>(
+        serverConfig.apiEndpoint('users/me').toString(),
+        options: options,
+      );
+    }
 
     final user = UserProfile.fromJson(
       profileResponse.data ?? const <String, dynamic>{},
@@ -362,28 +432,59 @@ class ImmichAuthRepository implements AuthRepository {
       );
     }
 
-    return AppException(
-      'We could not complete the sign-in request right now.',
-      code: 'sign_in_failed',
-      cause: error,
-    );
+    return _connectionError(error) ??
+        AppException(
+          'We could not complete the sign-in request right now.',
+          code: 'sign_in_failed',
+          cause: error,
+        );
+  }
+
+  /// A clearer message when the request never reached Immich.
+  AppException? _connectionError(DioException error) {
+    switch (error.type) {
+      case DioExceptionType.connectionError:
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.sendTimeout:
+        return AppException(
+          'We could not reach the server. Check that the TV is online (and on '
+          'the same network for a local server) and try again.',
+          code: 'server_unreachable',
+          cause: error,
+        );
+      case DioExceptionType.badCertificate:
+        return AppException(
+          'The server\'s HTTPS certificate is not trusted by this TV.',
+          code: 'server_bad_certificate',
+          cause: error,
+        );
+      default:
+        return null;
+    }
   }
 
   AppException _mapApiKeyError(DioException error) {
     final statusCode = error.response?.statusCode;
     if (statusCode == 403) {
       return const AppException(
-        'This API key is valid but is missing permissions for this action. Create a key with read access to albums, assets, and people.',
+        'Immich accepted this API key, but it is missing a permission the '
+        'app needs. In Immich, create a key with all permissions, or with '
+        'read access to your user, assets (view and download), albums, '
+        'people, memories, the timeline and the map.',
         code: 'api_key_missing_permission',
       );
     }
     if (statusCode == 401) {
       return const AppException(
-        'Immich rejected that API key. Check that it is still valid and has not been revoked.',
+        'Immich rejected that API key. Check it was copied completely (keys '
+        'are long and case-sensitive) and has not been deleted in Immich.',
         code: 'invalid_api_key',
       );
     }
 
+    final unreachable = _connectionError(error);
+    if (unreachable != null) return unreachable;
     return AppException(
       'We could not verify that API key right now.',
       code: 'api_key_failed',

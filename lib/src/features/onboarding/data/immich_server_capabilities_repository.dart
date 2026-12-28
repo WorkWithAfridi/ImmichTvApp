@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/config/demo_mode.dart';
-import '../../../core/models/authenticated_session.dart';
-import '../../../core/models/server_capabilities.dart';
+import '../../../core/domain/entities/authenticated_session.dart';
+import '../../../core/domain/entities/server_capabilities.dart';
 import '../../../core/network/immich_headers.dart';
-import '../../../core/repositories/server_capabilities_repository.dart';
+import '../../../core/domain/repositories/server_capabilities_repository.dart';
 
 class ImmichServerCapabilitiesRepository
     implements ServerCapabilitiesRepository {

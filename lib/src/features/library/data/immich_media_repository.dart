@@ -2,22 +2,23 @@ import 'package:dio/dio.dart';
 
 import '../../../core/config/demo_mode.dart';
 import '../../../core/logging/app_logger.dart';
-import '../../../core/models/album_summary.dart';
-import '../../../core/models/asset_sort_order.dart';
-import '../../../core/models/authenticated_session.dart';
-import '../../../core/models/asset_summary.dart';
-import '../../../core/models/media_page.dart';
-import '../../../core/models/memory_summary.dart';
-import '../../../core/models/person_summary.dart';
-import '../../../core/models/place_summary.dart';
-import '../../../core/models/server_capabilities.dart';
+import '../../../core/domain/entities/album_summary.dart';
+import '../../../core/domain/entities/asset_sort_order.dart';
+import '../../../core/domain/entities/authenticated_session.dart';
+import '../../../core/domain/entities/asset_summary.dart';
+import '../../../core/domain/entities/media_page.dart';
+import '../../../core/domain/entities/memory_summary.dart';
+import '../../../core/domain/entities/person_summary.dart';
+import '../../../core/domain/entities/place_summary.dart';
+import '../../../core/domain/entities/server_capabilities.dart';
 import '../../../core/network/immich_headers.dart';
-import '../../../core/repositories/media_repository.dart';
-import '../../../core/repositories/playback_preferences.dart';
+import '../../../core/domain/repositories/media_repository.dart';
+import '../../../core/domain/repositories/search_repository.dart';
+import '../../../core/domain/repositories/playback_preferences.dart';
 import '../../../platform/storage/platform_playback_preferences.dart';
 import '../../mock/data/mock_media_repository.dart';
 
-class ImmichMediaRepository implements MediaRepository {
+class ImmichMediaRepository implements MediaRepository, SearchRepository {
   ImmichMediaRepository({
     required Dio dio,
     PlaybackPreferences? playbackPreferences,
@@ -44,7 +45,7 @@ class ImmichMediaRepository implements MediaRepository {
     final items = response.data ?? const [];
     final albums = items
         .whereType<Map<String, dynamic>>()
-        .map(_mapAlbum)
+        .map((item) => _mapAlbum(item, session))
         .whereType<AlbumSummary>()
         .toList(growable: false);
     final sortedAlbums = albums.toList(growable: false)
@@ -102,7 +103,9 @@ class ImmichMediaRepository implements MediaRepository {
   }
 
   @override
-  Future<List<MemorySummary>> fetchMemories(AuthenticatedSession session) async {
+  Future<List<MemorySummary>> fetchMemories(
+    AuthenticatedSession session,
+  ) async {
     if (DemoMode.matchesServerUrl(session.serverConfig.serverUrl)) {
       return _mockMediaRepository.fetchMemories(session);
     }
@@ -301,6 +304,67 @@ class ImmichMediaRepository implements MediaRepository {
         'page': pageNumber,
         'size': pageSize,
         'order': sortOrder.apiValue,
+        'visibility': 'timeline',
+      },
+      options: Options(
+        headers: {
+          ...ImmichHeaders.sessionHeaders(session),
+          'Content-Type': 'application/json',
+        },
+      ),
+    );
+
+    final items = _extractAssetMaps(response.data);
+    return MediaPage(
+      items: items
+          .map((item) => _mapAsset(item, session))
+          .whereType<AssetSummary>()
+          .toList(growable: false),
+      nextPage:
+          _extractNextPage(response.data) ??
+          _extractCountBasedNextPage(
+            response.data,
+            currentPage: pageNumber,
+            pageSize: pageSize,
+            currentItemCount: items.length,
+          ),
+    );
+  }
+
+  @override
+  Future<MediaPage<AssetSummary>> searchAssets(
+    AuthenticatedSession session, {
+    required String query,
+    AssetSearchMode mode = AssetSearchMode.smart,
+    String? page,
+    int pageSize = 60,
+  }) async {
+    if (DemoMode.matchesServerUrl(session.serverConfig.serverUrl)) {
+      return _mockMediaRepository.searchAssets(
+        session,
+        query: query,
+        mode: mode,
+        page: page,
+        pageSize: pageSize,
+      );
+    }
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return const MediaPage(items: []);
+
+    final pageNumber = int.tryParse(page ?? '1') ?? 1;
+    final response = await _dio.post<dynamic>(
+      session.serverConfig
+          .apiEndpoint(
+            mode == AssetSearchMode.smart ? 'search/smart' : 'search/metadata',
+          )
+          .toString(),
+      data: {
+        if (mode == AssetSearchMode.smart)
+          'query': trimmed
+        else
+          'originalFileName': trimmed,
+        'page': pageNumber,
+        'size': pageSize,
         'visibility': 'timeline',
       },
       options: Options(
@@ -592,7 +656,10 @@ class ImmichMediaRepository implements MediaRepository {
         .toList(growable: false);
   }
 
-  AlbumSummary? _mapAlbum(Map<String, dynamic> item) {
+  AlbumSummary? _mapAlbum(
+    Map<String, dynamic> item,
+    AuthenticatedSession session,
+  ) {
     final id = item['id'] as String?;
     final name = (item['albumName'] ?? item['name'] ?? item['title'])
         ?.toString();
@@ -605,7 +672,15 @@ class ImmichMediaRepository implements MediaRepository {
         ? assetCountValue
         : int.tryParse(assetCountValue?.toString() ?? '') ?? 0;
 
-    return AlbumSummary(id: id, name: name, assetCount: assetCount);
+    final coverId = item['albumThumbnailAssetId']?.toString();
+    return AlbumSummary(
+      id: id,
+      name: name,
+      assetCount: assetCount,
+      coverUrls: coverId == null || coverId.isEmpty
+          ? const []
+          : _buildThumbnailUrls(session, coverId, 'IMAGE'),
+    );
   }
 
   PersonSummary? _mapPerson(
@@ -663,12 +738,13 @@ class ImmichMediaRepository implements MediaRepository {
       displayUrls: _buildDisplayUrls(session, id, type),
       type: type,
       createdAt: createdAt ?? DateTime.fromMillisecondsSinceEpoch(0),
-      hlsUrl: _playbackPreferences.hlsEnabled &&
+      hlsUrl:
+          _playbackPreferences.hlsEnabled &&
               session.capabilities.supports(ServerFeature.hlsVideo) &&
               type.toUpperCase().contains('VIDEO')
           ? session.serverConfig
-              .apiEndpoint('assets/$id/video/stream/main.m3u8')
-              .toString()
+                .apiEndpoint('assets/$id/video/stream/main.m3u8')
+                .toString()
           : null,
       city: _locationField(item, 'city'),
       state: _locationField(item, 'state'),

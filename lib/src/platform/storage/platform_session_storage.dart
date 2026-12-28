@@ -3,15 +3,20 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/models/authenticated_session.dart';
+import '../../core/domain/entities/authenticated_session.dart';
 import 'session_storage.dart';
 
 class PlatformSessionStorage implements SessionStorage {
-  PlatformSessionStorage({FlutterSecureStorage? secureStorage})
-    : _secureStorage = secureStorage ?? const FlutterSecureStorage();
+  /// [keyPrefix] keeps separate sessions apart, e.g. the system screensaver's.
+  PlatformSessionStorage({
+    FlutterSecureStorage? secureStorage,
+    String keyPrefix = 'immichtv.session',
+  }) : _secureStorage = secureStorage ?? const FlutterSecureStorage(),
+       _sessionMetadataKey = '$keyPrefix.metadata',
+       _sessionTokenKey = '$keyPrefix.token';
 
-  static const _sessionMetadataKey = 'immichtv.session.metadata';
-  static const _sessionTokenKey = 'immichtv.session.token';
+  final String _sessionMetadataKey;
+  final String _sessionTokenKey;
 
   final FlutterSecureStorage _secureStorage;
 

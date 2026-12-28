@@ -1,0 +1,245 @@
+part of 'asset_viewer_screen.dart';
+
+class _ChromeVisibility extends StatelessWidget {
+  const _ChromeVisibility({required this.visible, required this.child});
+
+  final bool visible;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedOpacity(
+      opacity: visible ? 1 : 0,
+      duration: const Duration(milliseconds: 180),
+      child: IgnorePointer(ignoring: !visible, child: child),
+    );
+  }
+}
+
+class _ViewerIconActionButton extends StatefulWidget {
+  const _ViewerIconActionButton({
+    required this.onPressed,
+    this.icon,
+    this.label,
+    this.crossedOut = false,
+    this.enabled = true,
+    this.focusNode,
+    this.onFocusChange,
+    this.selected = false,
+    this.semanticsLabel,
+  }) : assert(icon != null || label != null);
+
+  final IconData? icon;
+  final String? label;
+  final bool crossedOut;
+  final VoidCallback onPressed;
+  final bool enabled;
+  final FocusNode? focusNode;
+  final ValueChanged<bool>? onFocusChange;
+  final bool selected;
+  final String? semanticsLabel;
+
+  @override
+  State<_ViewerIconActionButton> createState() =>
+      _ViewerIconActionButtonState();
+}
+
+class _ViewerIconActionButtonState extends State<_ViewerIconActionButton> {
+  @override
+  Widget build(BuildContext context) {
+    return TvFocusable(
+      enabled: widget.enabled,
+      focusNode: widget.focusNode,
+      onPressed: widget.enabled ? widget.onPressed : () {},
+      onFocusChange: widget.onFocusChange,
+      builder: (context, focusState) {
+        final focused = focusState.isActive;
+        final enabled = focusState.enabled;
+        // Over media: a scrim fill at rest, the inverted white fill on focus.
+        final colors = !enabled
+            ? const ZoraControlColors(
+                fill: ZoraColors.mediaScrim,
+                ink: ZoraColors.textDisabled,
+                border: ZoraColors.transparent,
+              )
+            : focused
+            ? ZoraControlColors.resolve(focused: true)
+            : ZoraControlColors(
+                fill: ZoraColors.mediaScrim,
+                ink: ZoraColors.onMedia,
+                border: widget.selected
+                    ? ZoraColors.onMedia
+                    : ZoraColors.transparent,
+              );
+
+        return ZoraControlSurface(
+          colors: colors,
+          focused: focused,
+          radius: Radii.pill,
+          width: TvMetrics.controlHeight,
+          height: TvMetrics.controlHeight,
+          child: Semantics(
+            button: true,
+            enabled: enabled,
+            selected: widget.selected,
+            label: widget.semanticsLabel,
+            child: ExcludeSemantics(
+              child: Center(
+                child: widget.label == null
+                    ? Icon(
+                        widget.icon,
+                        size: TvMetrics.iconSize,
+                        color: colors.ink,
+                      )
+                    : Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Text(
+                            widget.label!,
+                            style: ZoraType.label.copyWith(color: colors.ink),
+                          ),
+                          if (widget.crossedOut)
+                            Transform.rotate(
+                              angle: -0.58,
+                              child: Container(
+                                key: const ValueKey<String>(
+                                  'hdr-playback-disabled-slash',
+                                ),
+                                width: 30,
+                                height: 2,
+                                decoration: BoxDecoration(
+                                  color: colors.ink,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ViewerWallpaperClock extends StatelessWidget {
+  const _ViewerWallpaperClock({required this.now});
+
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: ZoraColors.media.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(Radii.card),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.s16,
+          vertical: Space.s12,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              _formatWallpaperTime(now),
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: ZoraColors.text,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              _formatWallpaperDate(now),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: ZoraColors.text.withValues(alpha: 0.84),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _formatWallpaperTime(DateTime value) {
+  final hour = value.hour % 12 == 0 ? 12 : value.hour % 12;
+  final minute = value.minute.toString().padLeft(2, '0');
+  final period = value.hour >= 12 ? 'PM' : 'AM';
+  return '$hour:$minute $period';
+}
+
+String _formatWallpaperDate(DateTime value) {
+  const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  return '${weekdays[value.weekday - 1]} ${value.day} ${months[value.month - 1]}';
+}
+
+class _ViewerArrow extends StatelessWidget {
+  const _ViewerArrow({
+    required this.icon,
+    required this.enabled,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: IconButton.filledTonal(
+        onPressed: enabled ? onPressed : null,
+        iconSize: 28,
+        style: IconButton.styleFrom(
+          backgroundColor: ZoraColors.mediaScrim,
+          disabledBackgroundColor: ZoraColors.transparent,
+          foregroundColor: ZoraColors.text,
+          disabledForegroundColor: ZoraColors.textMuted,
+          minimumSize: const Size(48, 48),
+          fixedSize: const Size(48, 48),
+          shape: const CircleBorder(),
+          padding: EdgeInsets.zero,
+        ),
+        icon: Icon(icon),
+      ),
+    );
+  }
+}
+
+class _PreviousIntent extends Intent {
+  const _PreviousIntent();
+}
+
+class _NextIntent extends Intent {
+  const _NextIntent();
+}
+
+class _FocusActionsIntent extends Intent {
+  const _FocusActionsIntent();
+}
+
+class _FocusViewerIntent extends Intent {
+  const _FocusViewerIntent();
+}

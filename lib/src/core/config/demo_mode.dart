@@ -17,7 +17,8 @@ class DemoMode {
     required String email,
     required String password,
   }) {
-    return email.trim().toLowerCase() == DemoMode.email && password == DemoMode.password;
+    return email.trim().toLowerCase() == DemoMode.email &&
+        password == DemoMode.password;
   }
 
   static String _normalizeUrl(String value) {

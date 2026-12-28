@@ -2,13 +2,13 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:immichtv/src/core/models/authenticated_session.dart';
-import 'package:immichtv/src/core/models/asset_summary.dart';
-import 'package:immichtv/src/core/models/place_summary.dart';
-import 'package:immichtv/src/core/repositories/playback_preferences.dart';
-import 'package:immichtv/src/core/models/server_capabilities.dart';
-import 'package:immichtv/src/core/models/server_config.dart';
-import 'package:immichtv/src/core/models/user_profile.dart';
+import 'package:immichtv/src/core/domain/entities/authenticated_session.dart';
+import 'package:immichtv/src/core/domain/entities/asset_summary.dart';
+import 'package:immichtv/src/core/domain/entities/place_summary.dart';
+import 'package:immichtv/src/core/domain/repositories/playback_preferences.dart';
+import 'package:immichtv/src/core/domain/entities/server_capabilities.dart';
+import 'package:immichtv/src/core/domain/entities/server_config.dart';
+import 'package:immichtv/src/core/domain/entities/user_profile.dart';
 import 'package:immichtv/src/features/library/data/immich_media_repository.dart';
 
 void main() {
@@ -97,7 +97,11 @@ void main() {
             'id': 'city-asset',
             'type': 'IMAGE',
             'fileCreatedAt': '2025-06-01T12:00:00.000Z',
-            'exifInfo': {'city': 'Lisbon', 'state': 'Lisbon', 'country': 'Portugal'},
+            'exifInfo': {
+              'city': 'Lisbon',
+              'state': 'Lisbon',
+              'country': 'Portugal',
+            },
           },
         ]),
       ],
@@ -113,13 +117,19 @@ void main() {
     expect(places, hasLength(1));
     expect(places.single.city, 'Lisbon');
     expect(places.single.country, 'Portugal');
-    expect(adapter.requests.single.uri.toString(),
-        'https://photos.example.com/api/search/cities');
+    expect(
+      adapter.requests.single.uri.toString(),
+      'https://photos.example.com/api/search/cities',
+    );
   });
 
   test('place assets are searched by city with the map gate applied', () async {
     final adapter = _RecordingHttpClientAdapter(
-      responses: [_jsonResponse({'assets': {'items': [], 'count': 0}})],
+      responses: [
+        _jsonResponse({
+          'assets': {'items': [], 'count': 0},
+        }),
+      ],
     );
     final repository = ImmichMediaRepository(
       dio: Dio()..httpClientAdapter = adapter,
@@ -217,7 +227,9 @@ void main() {
         ]),
       ],
     );
-    final repository = ImmichMediaRepository(dio: Dio()..httpClientAdapter = adapter);
+    final repository = ImmichMediaRepository(
+      dio: Dio()..httpClientAdapter = adapter,
+    );
 
     final memories = await repository.fetchMemories(_session());
 
