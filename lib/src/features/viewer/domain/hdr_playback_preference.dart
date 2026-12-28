@@ -1,17 +1,22 @@
-import 'package:shared_preferences/shared_preferences.dart';
-
-class HdrPlaybackPreference {
+/// Whether videos play in HDR when the TV supports it. Off by default:
+/// tone-mapping on many TVs looks worse than SDR.
+abstract class HdrPlaybackPreference {
   const HdrPlaybackPreference();
 
-  static const storageKey = 'viewer_hdr_playback_enabled';
+  Future<bool> load();
 
-  Future<bool> load() async {
-    final preferences = await SharedPreferences.getInstance();
-    return preferences.getBool(storageKey) ?? false;
-  }
+  Future<void> save(bool enabled);
+}
 
-  Future<void> save(bool enabled) async {
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.setBool(storageKey, enabled);
-  }
+/// Remembers the choice until the app closes; for tests and previews.
+class InMemoryHdrPlaybackPreference extends HdrPlaybackPreference {
+  InMemoryHdrPlaybackPreference({this.enabled = false});
+
+  bool enabled;
+
+  @override
+  Future<bool> load() async => enabled;
+
+  @override
+  Future<void> save(bool enabled) async => this.enabled = enabled;
 }

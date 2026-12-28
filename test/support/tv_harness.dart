@@ -20,6 +20,7 @@ import 'package:immichtv/src/core/domain/repositories/voice_input.dart';
 import 'package:immichtv/src/core/tv/tv_key_map.dart';
 import 'package:immichtv/src/features/mock/data/mock_asset_detail_repository.dart';
 import 'package:immichtv/src/features/mock/data/mock_media_repository.dart';
+import 'package:immichtv/src/features/viewer/domain/hdr_playback_preference.dart';
 
 /// Pumps [child] the way the app runs on a TV: a 960 x 540 dp window at
 /// 1080p density, the ZORA theme and the remote key map at the root.
@@ -103,6 +104,9 @@ List<RepositoryProvider<Object>> libraryProviders({
   ),
   RepositoryProvider<SystemScreensaver>.value(
     value: const UnsupportedSystemScreensaver(),
+  ),
+  RepositoryProvider<HdrPlaybackPreference>.value(
+    value: InMemoryHdrPlaybackPreference(),
   ),
   if (auth != null) RepositoryProvider<AuthRepository>.value(value: auth),
 ];

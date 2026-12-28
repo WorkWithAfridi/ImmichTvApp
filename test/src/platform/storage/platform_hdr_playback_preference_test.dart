@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:immichtv/src/features/viewer/domain/hdr_playback_preference.dart';
+import 'package:immichtv/src/platform/storage/platform_hdr_playback_preference.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -10,13 +10,13 @@ void main() {
   });
 
   test('defaults HDR playback to off', () async {
-    const preference = HdrPlaybackPreference();
+    const preference = PlatformHdrPlaybackPreference();
 
     expect(await preference.load(), isFalse);
   });
 
   test('remembers HDR playback until it is disabled', () async {
-    const preference = HdrPlaybackPreference();
+    const preference = PlatformHdrPlaybackPreference();
 
     await preference.save(true);
     expect(await preference.load(), isTrue);

@@ -46,7 +46,7 @@ class AssetViewerScreen extends StatelessWidget {
     required this.initialIndex,
     required this.accessToken,
     this.authMethod = ImmichAuthMethod.password,
-    this.hdrPlaybackPreference = const HdrPlaybackPreference(),
+    this.hdrPlaybackPreference,
     this.hlsSessionRepository,
     this.slideshowPageLoader,
     this.hasMoreSlideshowPages = false,
@@ -58,7 +58,9 @@ class AssetViewerScreen extends StatelessWidget {
   final int initialIndex;
   final String accessToken;
   final ImmichAuthMethod authMethod;
-  final HdrPlaybackPreference hdrPlaybackPreference;
+
+  /// Remembered across launches when given; otherwise only while open.
+  final HdrPlaybackPreference? hdrPlaybackPreference;
   final HlsSessionRepository? hlsSessionRepository;
   final SlideshowPageLoader? slideshowPageLoader;
   final bool hasMoreSlideshowPages;
@@ -71,7 +73,7 @@ class AssetViewerScreen extends StatelessWidget {
     required int initialIndex,
     required String accessToken,
     ImmichAuthMethod authMethod = ImmichAuthMethod.password,
-    HdrPlaybackPreference hdrPlaybackPreference = const HdrPlaybackPreference(),
+    HdrPlaybackPreference? hdrPlaybackPreference,
     HlsSessionRepository? hlsSessionRepository,
     SlideshowPageLoader? slideshowPageLoader,
     bool hasMoreSlideshowPages = false,
@@ -136,7 +138,7 @@ class _AssetViewerView extends StatefulWidget {
   const _AssetViewerView({
     required this.accessToken,
     required this.authMethod,
-    required this.hdrPlaybackPreference,
+    this.hdrPlaybackPreference,
     this.hlsSessionRepository,
     this.slideshowPageLoader,
     this.hasMoreSlideshowPages = false,
@@ -146,7 +148,7 @@ class _AssetViewerView extends StatefulWidget {
 
   final String accessToken;
   final ImmichAuthMethod authMethod;
-  final HdrPlaybackPreference hdrPlaybackPreference;
+  final HdrPlaybackPreference? hdrPlaybackPreference;
   final HlsSessionRepository? hlsSessionRepository;
   final SlideshowPageLoader? slideshowPageLoader;
   final bool hasMoreSlideshowPages;
@@ -188,6 +190,8 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
   static const _wallpaperClockReleaseDelay = Duration(minutes: 2);
   late final PageController _pageController;
   late final FocusNode _viewerFocusNode;
+  late final HdrPlaybackPreference _hdrPreference =
+      widget.hdrPlaybackPreference ?? InMemoryHdrPlaybackPreference();
   late final FocusNode _slideshowButtonFocusNode;
   late final FocusNode _videoPlayPauseButtonFocusNode;
   late final FocusNode _videoMuteButtonFocusNode;
@@ -953,7 +957,7 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
   Future<void> _loadHdrPlaybackPreference() async {
     var enabled = false;
     try {
-      enabled = await widget.hdrPlaybackPreference.load();
+      enabled = await _hdrPreference.load();
     } catch (error) {
       logger.warning('Could not load the HDR playback preference: $error');
     }
@@ -978,7 +982,7 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
 
   Future<void> _saveHdrPlaybackPreference(bool enabled) async {
     try {
-      await widget.hdrPlaybackPreference.save(enabled);
+      await _hdrPreference.save(enabled);
     } catch (error) {
       logger.warning('Could not save the HDR playback preference: $error');
     }

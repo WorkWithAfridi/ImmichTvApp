@@ -6,6 +6,7 @@ import '../../../../core/domain/entities/authenticated_session.dart';
 import '../../../../core/domain/repositories/asset_detail_repository.dart';
 import '../../../../core/domain/repositories/hls_session_repository.dart';
 import '../../../slideshow/domain/slideshow_page_loader.dart';
+import '../../../viewer/domain/hdr_playback_preference.dart';
 import '../../../viewer/presentation/asset_viewer_screen.dart';
 
 /// Opens the full-screen viewer on [assets] at [index], with the repositories
@@ -24,6 +25,7 @@ Future<void> openAssetViewer(
     initialIndex: index,
     accessToken: session.accessToken,
     authMethod: session.authMethod,
+    hdrPlaybackPreference: context.read<HdrPlaybackPreference>(),
     hlsSessionRepository: context.read<HlsSessionRepository>(),
     assetDetailRepository: context.read<AssetDetailRepository>(),
     slideshowPageLoader: slideshowPageLoader,

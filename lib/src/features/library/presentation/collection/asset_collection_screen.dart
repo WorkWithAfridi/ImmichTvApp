@@ -14,8 +14,8 @@ import '../../domain/asset_collection_source.dart';
 import '../../domain/asset_grouping.dart';
 import '../widgets/asset_grid.dart';
 import '../widgets/library_section.dart';
-import 'asset_collection_state.dart';
-import 'asset_collection_view_model.dart';
+import '../view_models/asset_collection_state.dart';
+import '../view_models/asset_collection_view_model.dart';
 
 /// The photos of one album, person, place or memory year, as a pushed route.
 /// Back returns to the card that opened it.

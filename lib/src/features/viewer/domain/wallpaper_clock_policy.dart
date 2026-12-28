@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'dart:ui' show Offset;
 
 /// Slowly moves the wallpaper clock so a bright element does not sit in one
 /// place for hours on an OLED television.
