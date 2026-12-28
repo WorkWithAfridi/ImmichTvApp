@@ -61,6 +61,30 @@ void main() {
     expect(service.outcomes.every((o) => o == RemoteCommandOutcome.ok), isTrue);
   });
 
+  test('an edit replays backspaces, then inserts the new text', () async {
+    expect(
+      await _send(
+        service,
+        _cmd(1, RemoteCommandType.editText, deleteCount: 2, text: 'xy'),
+      ),
+      RemoteCommandOutcome.ok,
+    );
+    expect(
+      await _send(
+        service,
+        _cmd(2, RemoteCommandType.editText, deleteCount: 1, text: ''),
+      ),
+      RemoteCommandOutcome.ok,
+    );
+
+    expect(actions.calls, [
+      'backspace',
+      'backspace',
+      'textInput:xy',
+      'backspace',
+    ]);
+  });
+
   test('playback commands reach only a registered target', () async {
     final localService = _FakePairingService();
     addTearDown(localService.dispose);
@@ -244,6 +268,7 @@ RemoteCommand _cmd(
   RemoteCommandType type, {
   RemoteDirection? direction,
   String? text,
+  int? deleteCount,
   int? seconds,
 }) {
   return RemoteCommand.fromJson(<String, Object>{
@@ -252,6 +277,7 @@ RemoteCommand _cmd(
     'seq': sequence,
     'command': type.name,
     'direction': ?direction?.name,
+    'deleteCount': ?deleteCount,
     'text': ?text,
     'seconds': ?seconds,
   });
@@ -271,7 +297,7 @@ class _FakePairingService implements PhonePairingService {
   PairingSnapshot? _snapshot;
   RemoteCommandOutcome? lastResolved;
   final outcomes = <RemoteCommandOutcome>[];
-  bool _textEntryActive = false;
+  TextEntryStatus _textEntry = TextEntryStatus.inactive;
 
   @override
   bool get isSupported => true;
@@ -289,10 +315,10 @@ class _FakePairingService implements PhonePairingService {
   Stream<RemoteCommandRequest> get remoteCommands => _commands.stream;
 
   @override
-  bool get isTextEntryActive => _textEntryActive;
+  TextEntryStatus get textEntry => _textEntry;
 
   @override
-  void setTextEntryActive(bool active) => _textEntryActive = active;
+  void setTextEntry(TextEntryStatus status) => _textEntry = status;
 
   @override
   Future<PairingConnection> start({

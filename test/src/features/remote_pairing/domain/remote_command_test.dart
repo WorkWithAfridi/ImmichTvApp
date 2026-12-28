@@ -40,6 +40,22 @@ void main() {
           {'v': 1, 'type': 'remoteCommand', 'seq': 8, 'command': 'clearText'},
           {'v': 1, 'type': 'remoteCommand', 'seq': 9, 'command': 'submitText'},
           {'v': 1, 'type': 'remoteCommand', 'seq': 10, 'command': 'disconnect'},
+          {
+            'v': 1,
+            'type': 'remoteCommand',
+            'seq': 11,
+            'command': 'editText',
+            'deleteCount': 2,
+            'text': 'ab',
+          },
+          {
+            'v': 1,
+            'type': 'remoteCommand',
+            'seq': 12,
+            'command': 'editText',
+            'deleteCount': 3,
+            'text': '',
+          },
         ];
 
         for (final payload in commands) {
@@ -81,6 +97,38 @@ void main() {
             'seq': 1,
             'command': 'back',
             'url': 'https://example.com',
+          },
+          // An edit must change something and stay within the text limit.
+          {
+            'v': 1,
+            'type': 'remoteCommand',
+            'seq': 1,
+            'command': 'editText',
+            'deleteCount': 0,
+            'text': '',
+          },
+          {
+            'v': 1,
+            'type': 'remoteCommand',
+            'seq': 1,
+            'command': 'editText',
+            'deleteCount': -1,
+            'text': 'a',
+          },
+          {
+            'v': 1,
+            'type': 'remoteCommand',
+            'seq': 1,
+            'command': 'editText',
+            'deleteCount': RemoteCommand.maxTextLength + 1,
+            'text': '',
+          },
+          {
+            'v': 1,
+            'type': 'remoteCommand',
+            'seq': 1,
+            'command': 'editText',
+            'text': 'a',
           },
         ];
 

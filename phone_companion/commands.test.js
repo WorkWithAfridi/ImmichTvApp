@@ -6,6 +6,7 @@ import {
   buildBackspaceCommand,
   buildClearTextCommand,
   buildDisconnectCommand,
+  buildEditTextCommand,
   buildNavigateCommand,
   buildSeekByCommand,
   buildSelectCommand,
@@ -13,6 +14,7 @@ import {
   buildTextInputCommand,
   buildTogglePlaybackCommand,
   parseInvitation,
+  textEdit,
 } from './commands.js';
 import { toBase64Url } from './crypto.js';
 
@@ -73,6 +75,8 @@ test('command builders emit the exact strict key sets expected by RemoteCommand.
     [buildSeekByCommand(14, -10), { v: 1, type: 'remoteCommand', seq: 14, command: 'seekBy', seconds: -10 }],
     [buildSeekByCommand(15, 60), { v: 1, type: 'remoteCommand', seq: 15, command: 'seekBy', seconds: 60 }],
     [buildDisconnectCommand(16), { v: 1, type: 'remoteCommand', seq: 16, command: 'disconnect' }],
+    [buildEditTextCommand(17, 2, 'ab'), { v: 1, type: 'remoteCommand', seq: 17, command: 'editText', deleteCount: 2, text: 'ab' }],
+    [buildEditTextCommand(18, 1, ''), { v: 1, type: 'remoteCommand', seq: 18, command: 'editText', deleteCount: 1, text: '' }],
   ];
   for (const [actual, expected] of cases) {
     assert.deepEqual(actual, expected);
@@ -90,6 +94,25 @@ test('command builders reject out-of-contract values', () => {
   assert.throws(() => buildSelectCommand(0), /invalid_command/);
   assert.throws(() => buildBackCommand(-1), /invalid_command/);
   assert.throws(() => buildBackCommand(1.5), /invalid_command/);
+  assert.throws(() => buildEditTextCommand(1, 0, ''), /invalid_command/);
+  assert.throws(() => buildEditTextCommand(1, -1, 'a'), /invalid_command/);
+  assert.throws(() => buildEditTextCommand(1, 257, ''), /invalid_command/);
+  assert.throws(() => buildEditTextCommand(1, 0, 'a'.repeat(257)), /invalid_command/);
+});
+
+test('text edits touch only the changed end of the field', () => {
+  assert.equal(textEdit('beach', 'beach'), null);
+  assert.deepEqual(textEdit('', 'b'), { deleteCount: 0, text: 'b' });
+  assert.deepEqual(textEdit('beach', 'beaches'), { deleteCount: 0, text: 'es' });
+  assert.deepEqual(textEdit('beach', 'bea'), { deleteCount: 2, text: '' });
+  // Autocorrect replaces a word: delete it and type the new one.
+  assert.deepEqual(textEdit('teh', 'the'), { deleteCount: 2, text: 'he' });
+  assert.deepEqual(textEdit('abc', ''), { deleteCount: 3, text: '' });
+});
+
+test('text edits never split an emoji', () => {
+  // The two emoji share their first UTF-16 unit.
+  assert.deepEqual(textEdit('a😀', 'a😁'), { deleteCount: 2, text: '😁' });
 });
 
 test('ack feedback maps accepted and outcome without exposing error text', () => {

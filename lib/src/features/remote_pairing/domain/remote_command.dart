@@ -8,6 +8,10 @@ enum RemoteCommandType {
   select,
   back,
   textInput,
+
+  /// Deletes `deleteCount` characters before the caret, then inserts `text`:
+  /// one command per edit while the phone mirrors what the user types.
+  editText,
   backspace,
   clearText,
   submitText,
@@ -44,6 +48,7 @@ class RemoteCommand {
     required this.type,
     this.direction,
     this.text,
+    this.deleteCount,
     this.seekSeconds,
   });
 
@@ -55,6 +60,7 @@ class RemoteCommand {
   final RemoteCommandType type;
   final RemoteDirection? direction;
   final String? text;
+  final int? deleteCount;
   final int? seekSeconds;
 
   factory RemoteCommand.fromJson(Map<String, Object?> json) {
@@ -99,6 +105,33 @@ class RemoteCommand {
           sequence: sequence,
           type: RemoteCommandType.textInput,
           text: text,
+        );
+      case 'editText':
+        final text = json['text'];
+        final deleteCount = json['deleteCount'];
+        if (text is! String ||
+            text.length > maxTextLength ||
+            deleteCount is! int ||
+            deleteCount < 0 ||
+            deleteCount > maxTextLength ||
+            (deleteCount == 0 && text.isEmpty)) {
+          throw const RemoteCommandException(
+            RemoteCommandFailure.invalidMessage,
+          );
+        }
+        _requireKeys(json, {
+          'v',
+          'type',
+          'seq',
+          'command',
+          'deleteCount',
+          'text',
+        });
+        return RemoteCommand._(
+          sequence: sequence,
+          type: RemoteCommandType.editText,
+          text: text,
+          deleteCount: deleteCount,
         );
       case 'backspace':
         return _simple(sequence, RemoteCommandType.backspace, json);
@@ -147,6 +180,7 @@ class RemoteCommand {
         RemoteCommandType.select => 'select',
         RemoteCommandType.back => 'back',
         RemoteCommandType.textInput => 'textInput',
+        RemoteCommandType.editText => 'editText',
         RemoteCommandType.backspace => 'backspace',
         RemoteCommandType.clearText => 'clearText',
         RemoteCommandType.submitText => 'submitText',
@@ -156,6 +190,7 @@ class RemoteCommand {
       },
     };
     if (direction case final value?) json['direction'] = value.name;
+    if (deleteCount case final value?) json['deleteCount'] = value;
     if (text case final value?) json['text'] = value;
     if (seekSeconds case final value?) json['seconds'] = value;
     return json;
@@ -164,7 +199,7 @@ class RemoteCommand {
   String encode() => jsonEncode(toJson());
 
   @override
-  String toString() => type == RemoteCommandType.textInput
+  String toString() => text != null
       ? 'RemoteCommand(sequence: $sequence, type: $type, text: [REDACTED])'
       : 'RemoteCommand(sequence: $sequence, type: $type)';
 

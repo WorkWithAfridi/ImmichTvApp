@@ -190,7 +190,7 @@ class _FakePairingService implements PhonePairingService {
   final _inputs = StreamController<PhoneOnboardingInput>.broadcast();
   PairingSnapshot? _snapshot;
   PhonePairingMode? lastStartMode;
-  bool _textEntryActive = false;
+  TextEntryStatus _textEntry = TextEntryStatus.inactive;
   int stopCount = 0;
 
   @override
@@ -209,10 +209,10 @@ class _FakePairingService implements PhonePairingService {
   Stream<RemoteCommandRequest> get remoteCommands => _commands.stream;
 
   @override
-  bool get isTextEntryActive => _textEntryActive;
+  TextEntryStatus get textEntry => _textEntry;
 
   @override
-  void setTextEntryActive(bool active) => _textEntryActive = active;
+  void setTextEntry(TextEntryStatus status) => _textEntry = status;
 
   @override
   Future<PairingConnection> start({

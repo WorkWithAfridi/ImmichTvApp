@@ -22,10 +22,10 @@ class _UnsupportedPhonePairingService implements PhonePairingService {
   Stream<RemoteCommandRequest> get remoteCommands => const Stream.empty();
 
   @override
-  bool get isTextEntryActive => false;
+  TextEntryStatus get textEntry => TextEntryStatus.inactive;
 
   @override
-  void setTextEntryActive(bool active) {}
+  void setTextEntry(TextEntryStatus status) {}
 
   @override
   Future<PairingConnection> start({

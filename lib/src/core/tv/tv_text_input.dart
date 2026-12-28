@@ -18,6 +18,16 @@ abstract interface class TvTextInputTarget {
 
   /// Runs the field's Done / Next action.
   bool submit();
+
+  /// Identifies the field being filled (its controller), which can change
+  /// while the same keyboard stays on screen.
+  Object get field;
+
+  /// The field hides what is typed (a password or PIN).
+  bool get obscuresText;
+
+  /// The field takes digits only.
+  bool get isNumeric;
 }
 
 /// The text targets currently on screen, looked up by focus.

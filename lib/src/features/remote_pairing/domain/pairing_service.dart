@@ -49,6 +49,52 @@ class PairingConnection {
       'PairingConnection(sessionId: ${invitation.sessionId}, mode: $mode, uri: [REDACTED])';
 }
 
+/// What a phone keyboard needs to know about the TV's focused text field.
+///
+/// Never carries the field's text: status goes to every paired phone over a
+/// transport without app-layer encryption.
+class TextEntryStatus {
+  const TextEntryStatus({
+    this.active = false,
+    this.field = 0,
+    this.obscured = false,
+    this.numeric = false,
+  });
+
+  static const inactive = TextEntryStatus();
+
+  /// A text field (or its on-screen keyboard) has focus.
+  final bool active;
+
+  /// Changes whenever focus moves to a different field, so the phone starts
+  /// a fresh edit instead of deleting into the new field. 0 while inactive.
+  final int field;
+
+  /// A password or PIN: the phone masks what is typed.
+  final bool obscured;
+
+  /// Digits only (a PIN): the phone shows a number pad.
+  final bool numeric;
+
+  Map<String, Object> toJson() => {
+    'textEntryActive': active,
+    'textField': field,
+    'textObscured': obscured,
+    'textNumeric': numeric,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is TextEntryStatus &&
+      other.active == active &&
+      other.field == field &&
+      other.obscured == obscured &&
+      other.numeric == numeric;
+
+  @override
+  int get hashCode => Object.hash(active, field, obscured, numeric);
+}
+
 abstract interface class PhonePairingService {
   bool get isSupported;
 
@@ -61,11 +107,11 @@ abstract interface class PhonePairingService {
   /// Authenticated remote commands awaiting a TV-side decision.
   Stream<RemoteCommandRequest> get remoteCommands;
 
-  /// Whether the TV currently has an editable text field focused.
-  bool get isTextEntryActive;
+  /// The TV's focused text field, as connected phones see it.
+  TextEntryStatus get textEntry;
 
-  /// Publishes focus state so connected remotes can show/hide text controls.
-  void setTextEntryActive(bool active);
+  /// Publishes focus state so connected remotes can show their keyboard.
+  void setTextEntry(TextEntryStatus status);
 
   Future<PairingConnection> start({
     PhonePairingMode mode = PhonePairingMode.setup,

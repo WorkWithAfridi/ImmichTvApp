@@ -111,6 +111,9 @@ void main() {
     expect(jsonDecode(await utf8.decoder.bind(statusResponse).join()), {
       'phase': PairingPhase.active.name,
       'textEntryActive': false,
+      'textField': 0,
+      'textObscured': false,
+      'textNumeric': false,
     });
 
     const input = PhoneOnboardingInput.apiKey(

@@ -51,6 +51,8 @@ class RemoteCommandController {
   bool _appActive = true;
   bool _started = false;
   bool _focusTrackingAttached = false;
+  Object? _textTarget;
+  int _textFieldId = 0;
 
   Stream<RemoteCommandOutcome> get outcomes => _outcomes.stream;
   RemoteAppSurface get surface => _surface;
@@ -78,12 +80,33 @@ class RemoteCommandController {
     final context = focus?.context;
     // A focused on-screen keyboard key counts: the phone should offer typing
     // while the user is on the TV keyboard, not only on the field itself.
-    final hasTextField =
-        context != null &&
-        (TvTextInput.targetFor(focus) != null ||
-            context.findAncestorWidgetOfExactType<EditableText>() != null ||
-            context.findAncestorWidgetOfExactType<TextField>() != null);
-    service.setTextEntryActive(hasTextField);
+    final target = TvTextInput.targetFor(focus);
+    final editable = context?.findAncestorWidgetOfExactType<EditableText>();
+    final field = context?.findAncestorWidgetOfExactType<TextField>();
+    final Object? identity =
+        target?.field ?? editable?.controller ?? field?.controller;
+    if (identity == null) {
+      _textTarget = null;
+      service.setTextEntry(TextEntryStatus.inactive);
+      return;
+    }
+    if (!identical(identity, _textTarget)) {
+      _textTarget = identity;
+      _textFieldId++;
+    }
+    service.setTextEntry(
+      TextEntryStatus(
+        active: true,
+        field: _textFieldId,
+        obscured:
+            target?.obscuresText ??
+            editable?.obscureText ??
+            field?.obscureText ??
+            false,
+        numeric:
+            target?.isNumeric ?? editable?.keyboardType == TextInputType.number,
+      ),
+    );
   }
 
   void setSurface(RemoteAppSurface surface) => _surface = surface;
@@ -139,6 +162,10 @@ class RemoteCommandController {
         actions.insertText(command.text!)
             ? RemoteCommandOutcome.ok
             : RemoteCommandOutcome.ignored,
+      RemoteCommandType.editText =>
+        _editText(command.deleteCount!, command.text!)
+            ? RemoteCommandOutcome.ok
+            : RemoteCommandOutcome.ignored,
       RemoteCommandType.backspace =>
         actions.backspace()
             ? RemoteCommandOutcome.ok
@@ -161,6 +188,18 @@ class RemoteCommandController {
             : RemoteCommandOutcome.unavailable,
       RemoteCommandType.disconnect => RemoteCommandOutcome.ok,
     };
+  }
+
+  /// Replays one phone edit with the field's own backspace and insert, so
+  /// length limits, digit filters and PIN auto-submit still apply.
+  bool _editText(int deleteCount, String text) {
+    var changed = false;
+    for (var i = 0; i < deleteCount; i++) {
+      if (!actions.backspace()) break;
+      changed = true;
+    }
+    if (text.isNotEmpty && actions.insertText(text)) changed = true;
+    return changed;
   }
 
   void _onSnapshot(PairingSnapshot? snapshot) {
@@ -201,7 +240,7 @@ class RemoteCommandController {
       FocusManager.instance.removeListener(_onFocusChanged);
       _focusTrackingAttached = false;
     }
-    service.setTextEntryActive(false);
+    service.setTextEntry(TextEntryStatus.inactive);
     _snapshotSubscription?.cancel();
     _commandSubscription?.cancel();
     _outcomes.close();

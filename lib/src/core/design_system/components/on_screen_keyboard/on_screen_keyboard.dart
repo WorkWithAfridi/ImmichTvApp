@@ -158,6 +158,20 @@ class _OnScreenKeyboardState extends State<OnScreenKeyboard>
     super.dispose();
   }
 
+  @override
+  Object get field => widget.controller;
+
+  @override
+  bool get obscuresText =>
+      _isNumeric ||
+      (widget.focusNode?.context
+              ?.findAncestorWidgetOfExactType<EditableText>()
+              ?.obscureText ??
+          false);
+
+  @override
+  bool get isNumeric => _isNumeric;
+
   bool _owns(FocusNode node) {
     if (!mounted || !widget.enabled) return false;
     if (node == widget.focusNode) return true;

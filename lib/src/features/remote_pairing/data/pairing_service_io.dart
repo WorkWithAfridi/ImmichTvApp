@@ -66,7 +66,9 @@ class IoPhonePairingService implements PhonePairingService {
     '/api/command',
     '/api/disconnect',
   };
-  static const _maxCommandsPerWindow = 60;
+  // Live typing sends one command per pause and a held D-pad repeats about
+  // six times a second; this still stops a runaway client.
+  static const _maxCommandsPerWindow = 120;
   static const _commandWindow = Duration(seconds: 10);
   static const _commandResolutionTimeout = Duration(seconds: 3);
 
@@ -94,7 +96,7 @@ class IoPhonePairingService implements PhonePairingService {
   Timer? _expiryTimer;
   StreamSubscription<Uint8List>? _bleMessageSubscription;
   bool _pairRequestPending = false;
-  bool _isTextEntryActive = false;
+  TextEntryStatus _textEntry = TextEntryStatus.inactive;
   int _commandWindowCount = 0;
   DateTime _commandWindowStart = DateTime.fromMillisecondsSinceEpoch(0);
   int _nextCommandId = 0;
@@ -116,16 +118,16 @@ class IoPhonePairingService implements PhonePairingService {
   Stream<RemoteCommandRequest> get remoteCommands => _remoteCommands.stream;
 
   @override
-  bool get isTextEntryActive => _isTextEntryActive;
+  TextEntryStatus get textEntry => _textEntry;
 
   @override
-  void setTextEntryActive(bool active) {
-    if (_isTextEntryActive == active) return;
-    _isTextEntryActive = active;
+  void setTextEntry(TextEntryStatus status) {
+    if (_textEntry == status) return;
+    _textEntry = status;
     if (_activeTransport == PhoneRemoteTransport.bluetooth &&
         _localClients.isNotEmpty) {
       unawaited(
-        _sendBleMessage({'v': 1, 'type': 'status', 'textEntryActive': active}),
+        _sendBleMessage({'v': 1, 'type': 'status', ...status.toJson()}),
       );
     }
   }
@@ -233,7 +235,7 @@ class IoPhonePairingService implements PhonePairingService {
           'v': 1,
           'type': 'paired',
           'sessionToken': clientToken,
-          'textEntryActive': _isTextEntryActive,
+          ..._textEntry.toJson(),
         });
       } on PairingProtocolException {
         // Pairing errors are intentionally indistinguishable to nearby peers.
@@ -721,7 +723,7 @@ class IoPhonePairingService implements PhonePairingService {
     await _respond(response, HttpStatus.ok, {
       'phase': PairingPhase.active.name,
       'clients': _localClients.length,
-      'textEntryActive': _isTextEntryActive,
+      ..._textEntry.toJson(),
     });
   }
 
@@ -917,7 +919,7 @@ class IoPhonePairingService implements PhonePairingService {
     _publish(snapshot);
     await _respond(response, HttpStatus.ok, {
       'phase': snapshot.phase.name,
-      'textEntryActive': _isTextEntryActive,
+      ..._textEntry.toJson(),
     });
   }
 
