@@ -175,7 +175,8 @@ In build order. Each step ships on its own with tests and emulator QA.
 4. **Voice search.** Speak into Search with the remote's microphone. *(Done.)*
 5. **Maintenance.** Split the largest files (onboarding form, viewer parts),
    finish PIN entry by remote digits, and fix sign-in focus jumping into the
-   keyboard.
+   keyboard. *(Done, except the viewer's main screen state, which still needs
+   a larger refactor to split.)*
 6. **Hardware checks.** Search against a real Immich server, launcher icon and
    banner on a real Google TV, scroll smoothness and image memory, and the
    system keyboard on real TVs.

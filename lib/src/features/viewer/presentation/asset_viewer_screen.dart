@@ -37,6 +37,8 @@ import '../../../core/design_system/components/zora_buttons.dart';
 part 'asset_viewer_controls.part.dart';
 part 'asset_viewer_info.part.dart';
 part 'asset_viewer_media.part.dart';
+part 'asset_viewer_scrubber.part.dart';
+part 'asset_viewer_video_player.part.dart';
 
 class AssetViewerScreen extends StatelessWidget {
   const AssetViewerScreen({
