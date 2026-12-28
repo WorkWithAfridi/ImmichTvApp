@@ -27,9 +27,7 @@ void main() {
     return null;
   }
 
-  testWidgets('Home is the start screen and shows its shelves', (
-    tester,
-  ) async {
+  testWidgets('Home is the start screen and shows its shelves', (tester) async {
     await pumpHome(tester);
 
     expect(find.text('For you'), findsOneWidget);

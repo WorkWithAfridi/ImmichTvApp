@@ -33,7 +33,9 @@ you"): shelves of On this day, latest photos, favorites, albums, people and
 places built from the data `LibraryViewModel` preloads, each ending in a "See
 all" card for its section. Search uses Immich smart search
 (`POST search/smart`) when the server reports it, otherwise file-name search
-(`search/metadata`); results update as the user types. Albums, people, places and memory years
+(`search/metadata`); results update as the user types. Its mic button and the
+remote's Search key use `VoiceInput` (Android's speech recognizer through
+`PlatformVoiceInput`) when the device has one. Albums, people, places and memory years
 open a shared collection screen; photos open the fullscreen viewer and
 slideshow. `ScreensaverHost` wraps the home shell and opens the screensaver
 after the idle time in `ScreensaverPreferences` (the app holds a wake lock, so

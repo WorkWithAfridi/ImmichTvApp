@@ -30,6 +30,13 @@ The source manifest is `android/app/src/main/AndroidManifest.xml`:
   `adb shell settings put secure screensaver_components
   com.workwithafridi.immichtv/.ImmichDreamService`, set a short
   `screen_off_timeout`, and leave the app.
+- Voice search hands off to the system speech recognizer
+  (`RecognizerIntent.ACTION_RECOGNIZE_SPEECH`, declared in `<queries>`) from
+  the `immichtv/voice_input` channel in `MainActivity`. The recognizer records
+  the audio, so the app requests no microphone permission; the mic button is
+  hidden when no recognizer is installed. Remotes that pass the Search key to
+  the app (`KEYCODE_SEARCH`) open Search and start listening; on many Google
+  TV remotes the mic button goes to the Assistant instead.
 - `android:resizeableActivity="true"` supports large-screen/window layouts.
 - `android:usesCleartextTraffic="true"` currently allows users to connect to
   self-hosted Immich servers over HTTP. It does not encrypt the app's local

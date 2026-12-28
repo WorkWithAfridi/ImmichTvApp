@@ -1,6 +1,7 @@
 import '../../library/presentation/collection/asset_collection_screen.dart';
 import '../../slideshow/presentation/start_slideshow.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/design_system/components/on_screen_keyboard/on_screen_keyboard.dart';
@@ -11,6 +12,7 @@ import '../../../core/design_system/foundations/zora_layout.dart';
 import '../../../core/design_system/foundations/zora_typography.dart';
 import '../../../core/domain/entities/authenticated_session.dart';
 import '../../../core/domain/repositories/search_repository.dart';
+import '../../../core/domain/repositories/voice_input.dart';
 import '../../../core/tv/tv_text_field_keys.dart';
 import '../../../core/tv/tv_traversal_policy.dart';
 import '../../library/presentation/widgets/asset_grid.dart';
@@ -26,14 +28,42 @@ const searchSuggestions = <String>[
   'Mountains',
 ];
 
+/// Remote keys that start voice search: the Search key and the assistant
+/// key, on remotes and TVs that pass them to the app.
+bool isVoiceSearchKey(LogicalKeyboardKey key) =>
+    key == LogicalKeyboardKey.browserSearch ||
+    key == LogicalKeyboardKey.launchAssistant ||
+    key == LogicalKeyboardKey.speechInputToggle;
+
+/// Asks Search to start listening, whether or not it is open yet. Home
+/// raises one when the remote's Search key is pressed anywhere.
+class VoiceSearchRequests extends ChangeNotifier {
+  bool _pending = false;
+
+  void request() {
+    _pending = true;
+    notifyListeners();
+  }
+
+  /// Claims the pending request, if any.
+  bool take() {
+    final pending = _pending;
+    _pending = false;
+    return pending;
+  }
+}
+
 /// Library search: a keyboard on the left, results on the right.
 ///
 /// Results update as the user types. A Bluetooth keyboard, the remote's
-/// number keys and a paired phone type into the same field.
+/// number keys and a paired phone type into the same field, and the mic
+/// button (or the remote's Search key) hands off to the platform's speech
+/// recognizer when the device has one.
 class SearchSection extends StatefulWidget {
-  const SearchSection({super.key, required this.session});
+  const SearchSection({super.key, required this.session, this.voiceRequests});
 
   final AuthenticatedSession session;
+  final VoiceSearchRequests? voiceRequests;
 
   @override
   State<SearchSection> createState() => _SearchSectionState();
@@ -44,6 +74,9 @@ class _SearchSectionState extends State<SearchSection> {
   final _fieldNode = FocusNode(debugLabel: 'searchField');
   final _keyboardNode = FocusNode(debugLabel: 'searchKeyboard');
 
+  bool _voiceAvailable = false;
+  bool _listening = false;
+
   SearchViewModel get _viewModel => context.read<SearchViewModel>();
 
   @override
@@ -53,10 +86,44 @@ class _SearchSectionState extends State<SearchSection> {
     _controller = TextEditingController(
       text: context.read<SearchViewModel>().state.query,
     );
+    widget.voiceRequests?.addListener(_onVoiceRequest);
+    context.read<VoiceInput>().isAvailable().then((available) {
+      if (!mounted) return;
+      setState(() => _voiceAvailable = available);
+      _onVoiceRequest();
+    });
+  }
+
+  void _onVoiceRequest() {
+    if (_voiceAvailable && (widget.voiceRequests?.take() ?? false)) {
+      _listen();
+    }
+  }
+
+  Future<void> _listen() async {
+    if (!_voiceAvailable || _listening) return;
+    _listening = true;
+    try {
+      final text = await context.read<VoiceInput>().listen(
+        prompt: 'Describe the photos you want to find',
+      );
+      if (mounted && text != null) _searchFor(text);
+    } finally {
+      _listening = false;
+    }
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (!_voiceAvailable || !isVoiceSearchKey(event.logicalKey)) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyDownEvent) _listen();
+    return KeyEventResult.handled;
   }
 
   @override
   void dispose() {
+    widget.voiceRequests?.removeListener(_onVoiceRequest);
     _controller.dispose();
     _fieldNode.dispose();
     _keyboardNode.dispose();
@@ -73,65 +140,87 @@ class _SearchSectionState extends State<SearchSection> {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 432,
-          child: TvRegion(
-            debugLabel: 'search-input',
-            primary: true,
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('Search', style: ZoraType.h1),
-                  const SizedBox(height: Space.s12),
-                  TvTextFieldKeys(
-                    focusNode: _fieldNode,
-                    readOnly: true,
-                    keyboardFocusNode: _keyboardNode,
-                    onSubmitted: () => _viewModel.search(_controller.text),
-                    child: TextField(
+    final field = TvTextFieldKeys(
+      focusNode: _fieldNode,
+      readOnly: true,
+      keyboardFocusNode: _keyboardNode,
+      onSubmitted: () => _viewModel.search(_controller.text),
+      child: TextField(
+        controller: _controller,
+        focusNode: _fieldNode,
+        readOnly: true,
+        showCursor: true,
+        autocorrect: false,
+        onChanged: _viewModel.queryChanged,
+        decoration: const InputDecoration(
+          prefixIcon: Icon(Icons.search_rounded),
+          hintText: 'Search your photos',
+        ),
+      ),
+    );
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: _onKey,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 432,
+            child: TvRegion(
+              debugLabel: 'search-input',
+              primary: true,
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('Search', style: ZoraType.h1),
+                    const SizedBox(height: Space.s12),
+                    if (!_voiceAvailable)
+                      field
+                    else
+                      Row(
+                        children: [
+                          Expanded(child: field),
+                          const SizedBox(width: Space.s8),
+                          ZoraIconButton(
+                            key: const ValueKey('search-voice'),
+                            icon: Icons.mic_none_rounded,
+                            label: 'Search by voice',
+                            // A label would squeeze the field while focused.
+                            showLabelOnFocus: false,
+                            onPressed: _listen,
+                          ),
+                        ],
+                      ),
+                    const SizedBox(height: Space.s8),
+                    OnScreenKeyboard(
                       controller: _controller,
                       focusNode: _fieldNode,
-                      readOnly: true,
-                      showCursor: true,
-                      autocorrect: false,
+                      firstKeyFocusNode: _keyboardNode,
+                      doneLabel: 'Search',
+                      wrapRows: false,
                       onChanged: _viewModel.queryChanged,
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.search_rounded),
-                        hintText: 'Search your photos',
-                      ),
+                      onDone: () => _viewModel.search(_controller.text),
+                      padding: EdgeInsets.zero,
+                      includeSafeAreaBottomPadding: false,
                     ),
-                  ),
-                  const SizedBox(height: Space.s8),
-                  OnScreenKeyboard(
-                    controller: _controller,
-                    focusNode: _fieldNode,
-                    firstKeyFocusNode: _keyboardNode,
-                    doneLabel: 'Search',
-                    wrapRows: false,
-                    onChanged: _viewModel.queryChanged,
-                    onDone: () => _viewModel.search(_controller.text),
-                    padding: EdgeInsets.zero,
-                    includeSafeAreaBottomPadding: false,
-                  ),
-                  const SizedBox(height: Space.s12),
-                  const _ModeChips(),
-                ],
+                    const SizedBox(height: Space.s12),
+                    const _ModeChips(),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-        const SizedBox(width: Space.s24),
-        Expanded(
-          child: TvRegion(
-            debugLabel: 'search-results',
-            child: _Results(session: widget.session, onSearch: _searchFor),
+          const SizedBox(width: Space.s24),
+          Expanded(
+            child: TvRegion(
+              debugLabel: 'search-results',
+              child: _Results(session: widget.session, onSearch: _searchFor),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

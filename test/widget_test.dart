@@ -853,12 +853,8 @@ void main() {
         assets: [
           AssetSummary(
             id: '$id-asset',
-            thumbnailUrls: [
-              'mock://$id-asset?palette=dusk&variant=thumbnail',
-            ],
-            displayUrls: [
-              'mock://$id-asset?palette=dusk&variant=display',
-            ],
+            thumbnailUrls: ['mock://$id-asset?palette=dusk&variant=thumbnail'],
+            displayUrls: ['mock://$id-asset?palette=dusk&variant=display'],
             type: 'IMAGE',
             createdAt: date,
           ),
@@ -896,12 +892,8 @@ void main() {
 
     final preview = AssetSummary(
       id: 'place-asset-1',
-      thumbnailUrls: [
-        'mock://place-asset-1?palette=dusk&variant=thumbnail',
-      ],
-      displayUrls: [
-        'mock://place-asset-1?palette=dusk&variant=display',
-      ],
+      thumbnailUrls: ['mock://place-asset-1?palette=dusk&variant=thumbnail'],
+      displayUrls: ['mock://place-asset-1?palette=dusk&variant=display'],
       type: 'IMAGE',
       createdAt: DateTime.utc(2025, 6, 1),
       city: 'Lisbon',

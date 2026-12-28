@@ -132,6 +132,7 @@ class _HomeShellState extends State<_HomeShell> {
     for (final tab in _tabs) FocusNode(debugLabel: 'rail-${tab.name}'),
   ];
   final _content = GlobalKey<TvRegionState>();
+  final _voiceRequests = VoiceSearchRequests();
 
   @override
   void initState() {
@@ -144,6 +145,7 @@ class _HomeShellState extends State<_HomeShell> {
     for (final node in _railNodes) {
       node.dispose();
     }
+    _voiceRequests.dispose();
     super.dispose();
   }
 
@@ -215,68 +217,86 @@ class _HomeShellState extends State<_HomeShell> {
     SystemNavigator.pop();
   }
 
+  /// The remote's Search key opens Search and starts listening. When focus
+  /// is already inside Search, the section handles the key itself.
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (!isVoiceSearchKey(event.logicalKey)) return KeyEventResult.ignored;
+    if (event is KeyDownEvent) {
+      _voiceRequests.request();
+      if (_viewModel.state.selectedTab != LibraryTab.search) {
+        _open(_tabs.indexOf(LibraryTab.search));
+      }
+    }
+    return KeyEventResult.handled;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _onBack();
-      },
-      child: Scaffold(
-        backgroundColor: ZoraColors.canvas,
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            Positioned.fill(
-              left: ZoraNavRail.collapsedWidth + Space.s8,
-              right: TvMetrics.safeHorizontal - Space.s8,
-              top: TvMetrics.safeVertical,
-              bottom: TvMetrics.safeVertical - Space.s8,
-              child: TvRegion(
-                key: _content,
-                debugLabel: 'content',
-                child: BlocBuilder<LibraryViewModel, LibraryState>(
-                  buildWhen: (a, b) => a.selectedTab != b.selectedTab,
-                  builder: (context, state) => KeyedSubtree(
-                    key: ValueKey(state.selectedTab),
-                    child: _section(state.selectedTab),
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: _onKey,
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _onBack();
+        },
+        child: Scaffold(
+          backgroundColor: ZoraColors.canvas,
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              Positioned.fill(
+                left: ZoraNavRail.collapsedWidth + Space.s8,
+                right: TvMetrics.safeHorizontal - Space.s8,
+                top: TvMetrics.safeVertical,
+                bottom: TvMetrics.safeVertical - Space.s8,
+                child: TvRegion(
+                  key: _content,
+                  debugLabel: 'content',
+                  child: BlocBuilder<LibraryViewModel, LibraryState>(
+                    buildWhen: (a, b) => a.selectedTab != b.selectedTab,
+                    builder: (context, state) => KeyedSubtree(
+                      key: ValueKey(state.selectedTab),
+                      child: _section(state.selectedTab),
+                    ),
                   ),
                 ),
               ),
-            ),
-            BlocBuilder<LibraryViewModel, LibraryState>(
-              buildWhen: (a, b) =>
-                  a.isOffline != b.isOffline ||
-                  a.lastUpdatedAt != b.lastUpdatedAt,
-              builder: (context, state) => !state.isOffline
-                  ? const SizedBox.shrink()
-                  : Positioned(
-                      right: TvMetrics.safeHorizontal,
-                      bottom: TvMetrics.safeVertical,
-                      child: ConnectivityBanner(
-                        lastUpdatedAt: state.lastUpdatedAt,
-                        onRetry: _viewModel.retry,
+              BlocBuilder<LibraryViewModel, LibraryState>(
+                buildWhen: (a, b) =>
+                    a.isOffline != b.isOffline ||
+                    a.lastUpdatedAt != b.lastUpdatedAt,
+                builder: (context, state) => !state.isOffline
+                    ? const SizedBox.shrink()
+                    : Positioned(
+                        right: TvMetrics.safeHorizontal,
+                        bottom: TvMetrics.safeVertical,
+                        child: ConnectivityBanner(
+                          lastUpdatedAt: state.lastUpdatedAt,
+                          onRetry: _viewModel.retry,
+                        ),
                       ),
-                    ),
-            ),
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              child: BlocBuilder<LibraryViewModel, LibraryState>(
-                buildWhen: (a, b) => a.selectedTab != b.selectedTab,
-                builder: (context, state) => ZoraNavRail(
-                  destinations: _destinations,
-                  focusNodes: _railNodes,
-                  selectedIndex: _tabs.indexOf(state.selectedTab),
-                  onSelected: _open,
-                  footerCount: 1,
-                  header: const ImmichLogo(size: 32),
-                  headerLabel: 'Immich TV',
+              ),
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                child: BlocBuilder<LibraryViewModel, LibraryState>(
+                  buildWhen: (a, b) => a.selectedTab != b.selectedTab,
+                  builder: (context, state) => ZoraNavRail(
+                    destinations: _destinations,
+                    focusNodes: _railNodes,
+                    selectedIndex: _tabs.indexOf(state.selectedTab),
+                    onSelected: _open,
+                    footerCount: 1,
+                    header: const ImmichLogo(size: 32),
+                    headerLabel: 'Immich TV',
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -289,7 +309,10 @@ class _HomeShellState extends State<_HomeShell> {
         session: session,
         onSeeAll: (tab) => _open(_tabs.indexOf(tab)),
       ),
-      LibraryTab.search => SearchSection(session: session),
+      LibraryTab.search => SearchSection(
+        session: session,
+        voiceRequests: _voiceRequests,
+      ),
       LibraryTab.timeline => TimelineSection(session: session),
       LibraryTab.favorites => FavoritesSection(session: session),
       LibraryTab.albums => AlbumsSection(session: session),

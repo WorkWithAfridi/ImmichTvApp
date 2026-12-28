@@ -13,9 +13,7 @@ void main() {
     () => SlideshowOptions.last = const SlideshowOptions(durationSeconds: 5),
   );
 
-  testWidgets('Favorites starts a slideshow with pan and zoom', (
-    tester,
-  ) async {
+  testWidgets('Favorites starts a slideshow with pan and zoom', (tester) async {
     await pumpTv(
       tester,
       HomeScreen(session: demoSession()),

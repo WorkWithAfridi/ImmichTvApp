@@ -36,6 +36,7 @@ Browse a personal library from the couch with a remote-friendly interface. These
 ### Browse everything, your way
 
 - **"For you" home** — opens on shelves of On this day, latest photos, favorites, albums, people and places
+- **Search** by what is in a photo (Immich smart search) or by file name, typed on the TV keyboard, a Bluetooth keyboard, a paired phone, or spoken through the TV's speech recognizer
 - **Timeline** with a horizontal year rail for instant jumps across large libraries
 - **Albums** with cover photos and a date-grouped asset grid
 - **People** with face thumbnails and per-person media
@@ -171,7 +172,7 @@ In build order. Each step ships on its own with tests and emulator QA.
    pan-and-zoom effect. *(Done.)*
 3. **"For you" home.** A start screen with On this day, latest photos,
    favorites, albums, people and places shelves. *(Done.)*
-4. **Voice search.** Speak into Search with the remote's microphone.
+4. **Voice search.** Speak into Search with the remote's microphone. *(Done.)*
 5. **Maintenance.** Split the largest files (onboarding form, viewer parts),
    finish PIN entry by remote digits, and fix sign-in focus jumping into the
    keyboard.

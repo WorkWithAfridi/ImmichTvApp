@@ -15,6 +15,7 @@ import 'package:immichtv/src/core/domain/repositories/hls_session_repository.dar
 import 'package:immichtv/src/core/domain/repositories/media_repository.dart';
 import 'package:immichtv/src/core/domain/repositories/playback_preferences.dart';
 import 'package:immichtv/src/core/domain/repositories/screensaver_preferences.dart';
+import 'package:immichtv/src/core/domain/repositories/voice_input.dart';
 import 'package:immichtv/src/core/tv/tv_key_map.dart';
 import 'package:immichtv/src/features/mock/data/mock_asset_detail_repository.dart';
 import 'package:immichtv/src/features/mock/data/mock_media_repository.dart';
@@ -75,6 +76,7 @@ List<RepositoryProvider<Object>> libraryProviders({
   MediaRepository? media,
   AuthRepository? auth,
   ScreensaverPreferences? screensaver,
+  VoiceInput? voice,
 }) => [
   RepositoryProvider<MediaRepository>.value(
     value: media ?? MockMediaRepository(),
@@ -94,6 +96,9 @@ List<RepositoryProvider<Object>> libraryProviders({
   RepositoryProvider<PlaybackPreferences>.value(value: _Prefs()),
   RepositoryProvider<ScreensaverPreferences>.value(
     value: screensaver ?? InMemoryScreensaverPreferences(),
+  ),
+  RepositoryProvider<VoiceInput>.value(
+    value: voice ?? const UnavailableVoiceInput(),
   ),
   if (auth != null) RepositoryProvider<AuthRepository>.value(value: auth),
 ];

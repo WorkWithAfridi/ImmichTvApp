@@ -7,6 +7,7 @@ import 'package:immichtv/src/core/domain/entities/asset_summary.dart';
 import 'package:immichtv/src/core/domain/entities/authenticated_session.dart';
 import 'package:immichtv/src/core/domain/entities/media_page.dart';
 import 'package:immichtv/src/core/domain/repositories/search_repository.dart';
+import 'package:immichtv/src/core/domain/repositories/voice_input.dart';
 import 'package:immichtv/src/features/home/presentation/home_screen.dart';
 import 'package:immichtv/src/features/search/presentation/view_models/search_view_model.dart';
 
@@ -111,6 +112,93 @@ void main() {
     expect(focus.rect.left, greaterThan(500));
     await endTv(tester);
   });
+
+  group('voice search', () {
+    testWidgets('has no mic button without a speech recognizer', (
+      tester,
+    ) async {
+      await _openSearch(tester, const UnavailableVoiceInput());
+      expect(find.byKey(const ValueKey('search-voice')), findsNothing);
+      await endTv(tester);
+    });
+
+    testWidgets('the mic button searches for what was said', (tester) async {
+      final voice = _FakeVoice('vid');
+      await _openSearch(tester, voice);
+
+      // Right from the search field reaches the mic.
+      FocusManager.instance.rootScope.descendants
+          .firstWhere((node) => node.debugLabel == 'searchField')
+          .requestFocus();
+      await settle(tester);
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      await press(tester, LogicalKeyboardKey.enter);
+
+      expect(voice.listens, 1);
+      expect(find.textContaining('for “vid”'), findsOneWidget);
+      await endTv(tester);
+    });
+
+    testWidgets('the remote Search key opens Search and listens', (
+      tester,
+    ) async {
+      final voice = _FakeVoice('vid');
+      await pumpTv(
+        tester,
+        HomeScreen(session: demoSession()),
+        providers: libraryProviders(voice: voice),
+      );
+      await settle(tester);
+      expect(find.text('For you'), findsOneWidget);
+
+      await press(tester, LogicalKeyboardKey.browserSearch);
+      await settle(tester);
+
+      expect(voice.listens, 1);
+      expect(find.textContaining('for “vid”'), findsOneWidget);
+      await endTv(tester);
+    });
+
+    testWidgets('cancelling leaves the query alone', (tester) async {
+      final voice = _FakeVoice(null);
+      await _openSearch(tester, voice);
+      await tester.tap(find.byKey(const ValueKey('search-voice')));
+      await settle(tester);
+
+      expect(voice.listens, 1);
+      expect(find.text('Beach'), findsOneWidget); // Still the suggestions.
+      await endTv(tester);
+    });
+  });
+}
+
+Future<void> _openSearch(WidgetTester tester, VoiceInput voice) async {
+  await pumpTv(
+    tester,
+    HomeScreen(session: demoSession()),
+    providers: libraryProviders(voice: voice),
+  );
+  await settle(tester);
+  await press(tester, LogicalKeyboardKey.arrowLeft);
+  await press(tester, LogicalKeyboardKey.arrowUp);
+  expect(focusedLabel(), 'rail-search');
+  await press(tester, LogicalKeyboardKey.enter);
+}
+
+class _FakeVoice implements VoiceInput {
+  _FakeVoice(this.heard);
+
+  final String? heard;
+  var listens = 0;
+
+  @override
+  Future<bool> isAvailable() async => true;
+
+  @override
+  Future<String?> listen({String? prompt}) async {
+    listens++;
+    return heard;
+  }
 }
 
 class _RecordingSearch implements SearchRepository {
