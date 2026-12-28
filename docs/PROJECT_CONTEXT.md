@@ -32,7 +32,10 @@ Albums, People, Places, Memories, Settings). Search uses Immich smart search
 (`POST search/smart`) when the server reports it, otherwise file-name search
 (`search/metadata`); results update as the user types. Albums, people, places and memory years
 open a shared collection screen; photos open the fullscreen viewer and
-slideshow. Profile switching and sign-out live in Settings. Repositories
+slideshow. `ScreensaverHost` wraps the home shell and opens the screensaver
+after the idle time in `ScreensaverPreferences` (the app holds a wake lock, so
+the TV's own screensaver never starts while it is open). Profile switching and
+sign-out live in Settings. Repositories
 mediate server access; ViewModels (Cubits) own immutable screen state and
 asynchronous loading. Saved profile metadata and saved secrets use separate
 storage paths. Design and focus rules: [design/DESIGN_SYSTEM.md](design/DESIGN_SYSTEM.md)

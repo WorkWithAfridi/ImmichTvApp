@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:immichtv/src/core/domain/repositories/screensaver_preferences.dart';
 import 'package:immichtv/src/core/design_system/components/on_screen_keyboard/on_screen_keyboard.dart';
 import 'package:immichtv/src/core/domain/entities/authenticated_session.dart';
 import 'package:immichtv/src/core/domain/entities/saved_profile.dart';
@@ -33,6 +34,9 @@ Future<void> _pumpSettings(
     ),
     providers: [
       RepositoryProvider<AuthRepository>.value(value: repository),
+      RepositoryProvider<ScreensaverPreferences>.value(
+        value: InMemoryScreensaverPreferences(),
+      ),
       if (pairing != null)
         RepositoryProvider<PhonePairingService>.value(value: pairing),
     ],

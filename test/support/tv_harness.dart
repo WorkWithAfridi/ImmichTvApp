@@ -14,6 +14,7 @@ import 'package:immichtv/src/core/domain/repositories/auth_repository.dart';
 import 'package:immichtv/src/core/domain/repositories/hls_session_repository.dart';
 import 'package:immichtv/src/core/domain/repositories/media_repository.dart';
 import 'package:immichtv/src/core/domain/repositories/playback_preferences.dart';
+import 'package:immichtv/src/core/domain/repositories/screensaver_preferences.dart';
 import 'package:immichtv/src/core/tv/tv_key_map.dart';
 import 'package:immichtv/src/features/mock/data/mock_asset_detail_repository.dart';
 import 'package:immichtv/src/features/mock/data/mock_media_repository.dart';
@@ -73,6 +74,7 @@ AuthenticatedSession demoSession() => AuthenticatedSession(
 List<RepositoryProvider<Object>> libraryProviders({
   MediaRepository? media,
   AuthRepository? auth,
+  ScreensaverPreferences? screensaver,
 }) => [
   RepositoryProvider<MediaRepository>.value(
     value: media ?? MockMediaRepository(),
@@ -90,6 +92,9 @@ List<RepositoryProvider<Object>> libraryProviders({
   RepositoryProvider<AssetImageRepository>.value(value: _NoopImages()),
   RepositoryProvider<HlsSessionRepository>.value(value: _NoHls()),
   RepositoryProvider<PlaybackPreferences>.value(value: _Prefs()),
+  RepositoryProvider<ScreensaverPreferences>.value(
+    value: screensaver ?? InMemoryScreensaverPreferences(),
+  ),
   if (auth != null) RepositoryProvider<AuthRepository>.value(value: auth),
 ];
 

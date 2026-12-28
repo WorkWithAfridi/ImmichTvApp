@@ -1,3 +1,5 @@
+import '../../../core/domain/repositories/screensaver_preferences.dart';
+import '../../screensaver/presentation/screensaver_host.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -219,6 +221,8 @@ class _SettingsList extends StatelessWidget {
                   }
                 },
               ),
+              const _GroupLabel('Screensaver'),
+              const _ScreensaverRows(),
               const _GroupLabel('Server'),
               ZoraInfoRow(
                 leading: Icons.dns_outlined,
@@ -276,6 +280,57 @@ class _PhoneRemoteRows extends StatelessWidget {
                 subtitle: 'Stop accepting commands from the phone',
                 onPressed: service.stop,
               ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Each row cycles through its choices on select, which needs no dialog and
+/// works the same from a remote, a keyboard or a phone.
+class _ScreensaverRows extends StatelessWidget {
+  const _ScreensaverRows();
+
+  @override
+  Widget build(BuildContext context) {
+    final preferences = context.read<ScreensaverPreferences>();
+    return ValueListenableBuilder<ScreensaverSettings>(
+      valueListenable: preferences.settings,
+      builder: (context, settings, _) {
+        final choices = ScreensaverSettings.idleChoices;
+        final nextMinutes =
+            choices[(choices.indexOf(settings.idleMinutes) + 1) %
+                choices.length];
+        final sources = ScreensaverSource.values;
+        final nextSource =
+            sources[(settings.source.index + 1) % sources.length];
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ZoraListRow(
+              leading: Icons.timer_outlined,
+              title: 'Start after',
+              subtitle: 'Shows your photos when the TV has been idle',
+              value: settings.enabled ? '${settings.idleMinutes} min' : 'Off',
+              onPressed: () => preferences.update(
+                settings.copyWith(idleMinutes: nextMinutes),
+              ),
+            ),
+            ZoraListRow(
+              leading: Icons.collections_outlined,
+              title: 'Photos from',
+              subtitle: 'Uses the whole library when this has no photos',
+              value: settings.source.label,
+              onPressed: () =>
+                  preferences.update(settings.copyWith(source: nextSource)),
+            ),
+            ZoraListRow(
+              leading: Icons.slideshow_outlined,
+              title: 'Preview screensaver',
+              subtitle: 'Press any key to come back',
+              onPressed: () => ScreensaverHost.startNow(context),
+            ),
           ],
         );
       },

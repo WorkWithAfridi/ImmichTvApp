@@ -15,6 +15,7 @@ import 'src/core/domain/repositories/hls_session_repository.dart';
 import 'src/core/domain/repositories/media_repository.dart';
 import 'src/core/domain/repositories/search_repository.dart';
 import 'src/core/domain/repositories/playback_preferences.dart';
+import 'src/core/domain/repositories/screensaver_preferences.dart';
 import 'src/core/domain/repositories/server_repository.dart';
 import 'src/core/services/server_url_normalizer.dart';
 import 'src/features/app_flow/presentation/view_models/app_flow_view_model.dart';
@@ -36,6 +37,7 @@ import 'src/features/remote_pairing/presentation/remote_command_controller.dart'
 import 'src/features/remote_pairing/presentation/tv_remote_actions.dart';
 import 'src/platform/storage/platform_playback_preferences.dart';
 import 'src/platform/storage/platform_profile_storage.dart';
+import 'src/platform/storage/platform_screensaver_preferences.dart';
 import 'src/core/design_system/components/performance_overlay.dart';
 import 'src/core/tv/tv_canvas.dart';
 import 'src/core/tv/tv_focus_debug.dart';
@@ -56,6 +58,7 @@ class ImmichTvApp extends StatelessWidget {
     SearchRepository? searchRepository,
     AssetDetailRepository? assetDetailRepository,
     PlaybackPreferences? playbackPreferences,
+    ScreensaverPreferences? screensaverPreferences,
     HlsSessionRepository? hlsSessionRepository,
     PhonePairingService? phonePairingService,
     RemoteActionHandler? remoteActionHandler,
@@ -63,6 +66,8 @@ class ImmichTvApp extends StatelessWidget {
   }) : _environment = AppEnvironment(useMockServices: useMockServices ?? false),
        _playbackPreferences =
            playbackPreferences ?? PlatformPlaybackPreferences.shared,
+       _screensaverPreferences =
+           screensaverPreferences ?? PlatformScreensaverPreferences.shared,
        _hlsSessionRepository =
            hlsSessionRepository ??
            ImmichHlsSessionRepository(dio: ImmichDioFactory.create()),
@@ -112,10 +117,12 @@ class ImmichTvApp extends StatelessWidget {
           _ => const UnavailableSearchRepository(),
         };
     unawaited(_playbackPreferences.load());
+    unawaited(_screensaverPreferences.load());
   }
 
   final AppEnvironment _environment;
   final PlaybackPreferences _playbackPreferences;
+  final ScreensaverPreferences _screensaverPreferences;
   final HlsSessionRepository _hlsSessionRepository;
   late final AuthRepository _authRepository;
   late final AssetDetailRepository _assetDetailRepository;
@@ -142,6 +149,9 @@ class ImmichTvApp extends StatelessWidget {
       RepositoryProvider<SearchRepository>.value(value: _searchRepository),
       RepositoryProvider<PlaybackPreferences>.value(
         value: _playbackPreferences,
+      ),
+      RepositoryProvider<ScreensaverPreferences>.value(
+        value: _screensaverPreferences,
       ),
       RepositoryProvider<HlsSessionRepository>.value(
         value: _hlsSessionRepository,

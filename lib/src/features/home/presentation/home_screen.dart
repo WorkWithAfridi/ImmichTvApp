@@ -17,6 +17,7 @@ import '../../library/presentation/sections/favorites_section.dart';
 import '../../library/presentation/sections/timeline_section.dart';
 import '../../library/presentation/view_models/library_state.dart';
 import '../../library/presentation/view_models/library_view_model.dart';
+import '../../screensaver/presentation/screensaver_host.dart';
 import '../../search/presentation/search_section.dart';
 import '../../search/presentation/view_models/search_view_model.dart';
 import '../../settings/presentation/settings_section.dart';
@@ -46,7 +47,10 @@ class HomeScreen extends StatelessWidget {
               SearchViewModel(context.read<SearchRepository>(), session),
         ),
       ],
-      child: _HomeShell(session: session),
+      child: ScreensaverHost(
+        session: session,
+        child: _HomeShell(session: session),
+      ),
     );
   }
 }

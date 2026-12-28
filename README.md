@@ -48,6 +48,7 @@ Browse a personal library from the couch with a remote-friendly interface. These
 - **Slideshow** with 5/8/12-second intervals, shuffle, pause/resume, and **continuous playback** that keeps loading the next page as you approach the end of the library
 - **Adaptive HLS video** on supported servers, with automatic fallback to transcoded and original sources
 - **Wallpaper mode** with a clock overlay for a calm, ambient display
+- **Screensaver** that shows memories, favorites or your whole library with a slow pan and zoom after the TV sits idle (5–30 minutes, or off); any key returns to where you were
 
 ### Details on demand
 
@@ -157,10 +158,26 @@ Flutter · Dart 3.11 · flutter_bloc · Dio · video_player · flutter_secure_st
 
 ## Roadmap
 
-- Measure scroll smoothness and image memory on real TV hardware
-- Browser-side HLS support for platforms without native playback
-- Search, "Surprise me", and recently added browsing
-- Broader web and desktop validation
+In build order. Each step ships on its own with tests and emulator QA.
+
+1. **Screensaver.** After a chosen idle time, the app shows a slow,
+   moving slideshow of memories, favorites or the whole library, with the
+   time and where each photo was taken. Any key returns to where you were.
+   Next, an opt-in Android TV system screensaver (`DreamService`) for when
+   the app is closed, limited to profiles without a PIN.
+2. **Slideshow from anywhere.** Start a slideshow from any album, person,
+   place, memory, favorites or search result, with an optional
+   pan-and-zoom effect.
+3. **"For you" home.** A start screen with On this day, recently added,
+   favorites, albums and people shelves.
+4. **Voice search.** Speak into Search with the remote's microphone.
+5. **Maintenance.** Split the largest files (onboarding form, viewer parts),
+   finish PIN entry by remote digits, and fix sign-in focus jumping into the
+   keyboard.
+6. **Hardware checks.** Search against a real Immich server, launcher icon and
+   banner on a real Google TV, scroll smoothness and image memory, and the
+   system keyboard on real TVs.
+7. Browser-side HLS support and broader web and desktop validation.
 
 ## Disclaimer
 

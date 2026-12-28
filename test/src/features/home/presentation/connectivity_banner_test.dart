@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:immichtv/src/core/domain/repositories/screensaver_preferences.dart';
 import 'package:immichtv/src/core/domain/entities/album_summary.dart';
 import 'package:immichtv/src/core/domain/entities/asset_sort_order.dart';
 import 'package:immichtv/src/core/domain/entities/asset_summary.dart';
@@ -38,6 +39,9 @@ void main() {
           ),
           RepositoryProvider<AuthRepository>.value(
             value: _NoopAuthRepository(),
+          ),
+          RepositoryProvider<ScreensaverPreferences>.value(
+            value: InMemoryScreensaverPreferences(),
           ),
         ],
         child: MaterialApp(home: HomeScreen(session: _session())),
