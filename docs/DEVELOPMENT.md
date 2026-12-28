@@ -31,6 +31,11 @@ path is useful while iterating. Run the companion tests when changing
 `phone_companion/`. Run platform builds after changing plugins, manifests,
 registrants, or native configuration.
 
+`.github/workflows/ci.yml` runs the same checks on every pull request and push
+to `master`: `lib` formatting, `flutter analyze` (infos don't fail it),
+`flutter test`, a debug APK build and the companion tests. It publishes
+nothing; releases come from `build-release-apk.yml`.
+
 ## Test patterns
 
 - Widget tests should set a deterministic viewport and device-pixel ratio.
