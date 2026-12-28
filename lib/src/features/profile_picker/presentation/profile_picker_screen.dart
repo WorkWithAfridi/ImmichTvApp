@@ -7,9 +7,9 @@ import '../../../core/design_system/foundations/zora_typography.dart';
 import '../../../core/domain/entities/authenticated_session.dart';
 import '../../../core/domain/entities/saved_profile.dart';
 import '../../../core/domain/repositories/auth_repository.dart';
-import '../../../core/errors/app_exception.dart';
 import '../../../core/tv/tv_traversal_policy.dart';
 import '../../app_flow/presentation/view_models/app_flow_view_model.dart';
+import 'view_models/profile_unlock_view_model.dart';
 import 'widgets/pin_unlock_screen.dart';
 import 'widgets/profile_tile.dart';
 
@@ -21,6 +21,30 @@ class ProfilePickerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) =>
+          ProfileUnlockViewModel(context.read<AuthRepository>()),
+      child: BlocListener<ProfileUnlockViewModel, ProfileUnlockState>(
+        listener: _onUnlockChanged,
+        child: Builder(builder: _buildBody),
+      ),
+    );
+  }
+
+  void _onUnlockChanged(BuildContext context, ProfileUnlockState state) {
+    switch (state.status) {
+      case ProfileUnlockStatus.unlocked:
+        context.read<AppFlowViewModel>().completeSignIn(state.session!);
+      case ProfileUnlockStatus.failed:
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+      case ProfileUnlockStatus.idle || ProfileUnlockStatus.unlocking:
+        break;
+    }
+  }
+
+  Widget _buildBody(BuildContext context) {
     return Scaffold(
       backgroundColor: ZoraColors.canvas,
       body: Padding(
@@ -88,32 +112,17 @@ class ProfilePickerScreen extends StatelessWidget {
     );
   }
 
+  /// A profile with a PIN asks for it on its own screen, which returns the
+  /// session; one without opens straight away.
   Future<void> _open(BuildContext context, SavedProfile profile) async {
-    AuthenticatedSession? session;
-    if (profile.pinEnabled) {
-      session = await Navigator.of(context).push<AuthenticatedSession>(
-        MaterialPageRoute(builder: (_) => PinUnlockScreen(profile: profile)),
-      );
-    } else {
-      try {
-        session = await context.read<AuthRepository>().signInWithSavedProfile(
-          profileId: profile.id,
-        );
-      } catch (error) {
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              error is AppException
-                  ? error.message
-                  : 'We could not open this profile right now.',
-            ),
-          ),
-        );
-        return;
-      }
+    if (!profile.pinEnabled) {
+      await context.read<ProfileUnlockViewModel>().unlock(profile.id);
+      return;
     }
-    if (!context.mounted || session == null) return;
-    await context.read<AppFlowViewModel>().completeSignIn(session);
+    final appFlow = context.read<AppFlowViewModel>();
+    final session = await Navigator.of(context).push<AuthenticatedSession>(
+      MaterialPageRoute(builder: (_) => PinUnlockScreen(profile: profile)),
+    );
+    if (session != null) await appFlow.completeSignIn(session);
   }
 }
