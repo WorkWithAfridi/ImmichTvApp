@@ -1,3 +1,4 @@
+import '../../../slideshow/presentation/start_slideshow.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -70,12 +71,25 @@ class AssetCollectionScreen extends StatelessWidget {
                   ),
                   _ => source.subtitle,
                 },
-                actions: source.supportsSort
-                    ? SortChips(
-                        value: state.sortOrder,
-                        onChanged: viewModel.setSortOrder,
-                      )
-                    : null,
+                actions: SectionActions(
+                  sort: source.supportsSort
+                      ? SortChips(
+                          value: state.sortOrder,
+                          onChanged: viewModel.setSortOrder,
+                        )
+                      : null,
+                  onSlideshow:
+                      state.status == AssetCollectionStatus.success &&
+                          state.assets.any((a) => !a.isVideo)
+                      ? () => startSlideshow(
+                          context,
+                          assets: state.assets,
+                          session: session,
+                          pageLoader: viewModel.fetchMoreForSlideshow,
+                          hasMore: state.hasMore,
+                        )
+                      : null,
+                ),
                 body: switch (state.status) {
                   AssetCollectionStatus.loading => const GridSkeleton(),
                   AssetCollectionStatus.failure => SectionError(
@@ -103,6 +117,37 @@ class AssetCollectionScreen extends StatelessWidget {
             },
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Header actions for a photo section: optional sort chips, then a
+/// Slideshow button once there are photos to show.
+class SectionActions extends StatelessWidget {
+  const SectionActions({super.key, this.sort, this.onSlideshow});
+
+  final Widget? sort;
+  final VoidCallback? onSlideshow;
+
+  @override
+  Widget build(BuildContext context) {
+    final sort = this.sort;
+    return TvRegion(
+      debugLabel: 'section-actions',
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (sort != null) sort,
+          if (sort != null && onSlideshow != null)
+            const SizedBox(width: Space.s16),
+          if (onSlideshow != null)
+            ZoraButton(
+              label: 'Slideshow',
+              icon: Icons.slideshow_rounded,
+              onPressed: onSlideshow,
+            ),
+        ],
       ),
     );
   }

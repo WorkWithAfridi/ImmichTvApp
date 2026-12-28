@@ -195,66 +195,6 @@ String _formatWallpaperDate(DateTime value) {
   return '${weekdays[value.weekday - 1]} ${value.day} ${months[value.month - 1]}';
 }
 
-class _SlideshowDurationOption extends StatefulWidget {
-  const _SlideshowDurationOption({
-    required this.seconds,
-    required this.isSelected,
-    required this.onPressed,
-    this.focusNode,
-    this.autofocus = false,
-  });
-
-  final int seconds;
-  final bool isSelected;
-  final bool autofocus;
-  final VoidCallback onPressed;
-  final FocusNode? focusNode;
-
-  @override
-  State<_SlideshowDurationOption> createState() =>
-      _SlideshowDurationOptionState();
-}
-
-class _SlideshowDurationOptionState extends State<_SlideshowDurationOption> {
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 88,
-      child: TvFocusable(
-        focusNode: widget.focusNode,
-        autofocus: widget.autofocus,
-        onPressed: widget.onPressed,
-        builder: (context, focusState) {
-          final colors = ZoraControlColors.resolve(
-            focused: focusState.isFocused,
-            selected: widget.isSelected,
-          );
-          return ZoraControlSurface(
-            colors: colors,
-            focused: focusState.isFocused,
-            radius: Radii.card,
-            scale: TvMetrics.focusScale,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  '${widget.seconds}',
-                  style: ZoraType.h2.copyWith(color: colors.ink, height: 1.1),
-                ),
-                Text(
-                  'sec',
-                  maxLines: 1,
-                  style: ZoraType.label.copyWith(color: colors.ink),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
 class _ViewerArrow extends StatelessWidget {
   const _ViewerArrow({
     required this.icon,

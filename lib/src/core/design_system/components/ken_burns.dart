@@ -42,9 +42,24 @@ class _KenBurnsState extends State<KenBurns>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(covariant KenBurns oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.duration != widget.duration) {
+      _controller.duration = widget.duration;
+    }
+    _sync();
+  }
+
+  /// Runs while enabled, pauses where it is otherwise (e.g. a paused
+  /// slideshow), and stays still when the platform disables animations.
+  void _sync() {
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (widget.enabled && !still) {
-      if (!_controller.isAnimating && _controller.value == 0) {
+      if (!_controller.isAnimating && !_controller.isCompleted) {
         _controller.forward();
       }
     } else {

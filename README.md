@@ -45,7 +45,7 @@ Browse a personal library from the couch with a remote-friendly interface. These
 ### Playback that fits the big screen
 
 - **Fullscreen photos and videos** with clean, screen-safe metadata and transport overlays
-- **Slideshow** with 5/8/12-second intervals, shuffle, pause/resume, and **continuous playback** that keeps loading the next page as you approach the end of the library
+- **Slideshow** from any album, person, place, memory, favorites or search result, with 2–30 second intervals, shuffle, an optional pan-and-zoom effect, pause/resume, and **continuous playback** that keeps loading the next page as you approach the end of the library
 - **Adaptive HLS video** on supported servers, with automatic fallback to transcoded and original sources
 - **Wallpaper mode** with a clock overlay for a calm, ambient display
 - **Screensaver** that shows memories, favorites or your whole library with a slow pan and zoom after the TV sits idle (5–30 minutes, or off); any key returns to where you were. It can also be the TV's own screen saver while the app is closed, for profiles without a PIN
@@ -167,7 +167,7 @@ In build order. Each step ships on its own with tests and emulator QA.
    for profiles without a PIN. *(Done.)*
 2. **Slideshow from anywhere.** Start a slideshow from any album, person,
    place, memory, favorites or search result, with an optional
-   pan-and-zoom effect.
+   pan-and-zoom effect. *(Done.)*
 3. **"For you" home.** A start screen with On this day, recently added,
    favorites, albums and people shelves.
 4. **Voice search.** Speak into Search with the remote's microphone.

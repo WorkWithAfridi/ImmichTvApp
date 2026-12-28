@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../../core/domain/entities/asset_summary.dart';
 import '../../../core/domain/entities/immich_auth_method.dart';
 import '../../../core/design_system/components/authenticated_asset_image.dart';
+import '../../../core/design_system/components/ken_burns.dart';
 import '../../../core/design_system/components/loading_skeleton.dart';
 import '../../../core/tv/tv_focusable.dart';
 import '../../remote_pairing/presentation/tv_remote_actions.dart';
@@ -25,6 +26,7 @@ class SlideshowPlayerScreen extends StatefulWidget {
     required this.initialDurationSeconds,
     this.initialIndex = 0,
     this.shuffle = false,
+    this.kenBurns = false,
     this.pageLoader,
     this.hasMorePages = false,
     this.prefetchThreshold = 5,
@@ -36,6 +38,9 @@ class SlideshowPlayerScreen extends StatefulWidget {
   final int initialDurationSeconds;
   final int initialIndex;
   final bool shuffle;
+
+  /// Slow pan and zoom on each photo.
+  final bool kenBurns;
   final SlideshowPageLoader? pageLoader;
   final bool hasMorePages;
   final int prefetchThreshold;
@@ -48,6 +53,7 @@ class SlideshowPlayerScreen extends StatefulWidget {
     required int initialDurationSeconds,
     int initialIndex = 0,
     bool shuffle = false,
+    bool kenBurns = false,
     SlideshowPageLoader? pageLoader,
     bool hasMorePages = false,
     int prefetchThreshold = 5,
@@ -63,6 +69,7 @@ class SlideshowPlayerScreen extends StatefulWidget {
               initialDurationSeconds: initialDurationSeconds,
               initialIndex: initialIndex,
               shuffle: shuffle,
+              kenBurns: kenBurns,
               pageLoader: pageLoader,
               hasMorePages: hasMorePages,
               prefetchThreshold: prefetchThreshold,
@@ -191,8 +198,13 @@ class _SlideshowPlayerScreenState extends State<SlideshowPlayerScreen>
                         duration: const Duration(milliseconds: 420),
                         switchInCurve: Curves.easeOutCubic,
                         switchOutCurve: Curves.easeInCubic,
-                        child: KeyedSubtree(
+                        child: KenBurns(
                           key: ValueKey(asset.id),
+                          seed: _currentIndex,
+                          enabled: widget.kenBurns && _isPlaying,
+                          duration: Duration(
+                            milliseconds: _durationSeconds * 1000 + 420,
+                          ),
                           child: AuthenticatedAssetImage(
                             imageUrls: asset.displayUrls,
                             accessToken: widget.accessToken,

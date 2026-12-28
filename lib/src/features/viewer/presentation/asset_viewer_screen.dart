@@ -23,6 +23,7 @@ import '../../../core/tv/tv_focusable.dart';
 import '../../remote_pairing/presentation/tv_remote_actions.dart';
 import '../../slideshow/domain/slideshow_page_loader.dart';
 import '../../slideshow/presentation/slideshow_player_screen.dart';
+import '../../slideshow/presentation/slideshow_setup_dialog.dart';
 import 'view_models/asset_viewer_view_model.dart';
 import '../domain/hdr_playback_preference.dart';
 import '../domain/video_playback_policy.dart';
@@ -33,7 +34,6 @@ import '../../../core/design_system/foundations/zora_typography.dart';
 import '../../../core/design_system/components/zora_focus_frame.dart';
 import '../../../core/design_system/components/zora_buttons.dart';
 
-part 'asset_viewer_config_dialog.part.dart';
 part 'asset_viewer_controls.part.dart';
 part 'asset_viewer_info.part.dart';
 part 'asset_viewer_media.part.dart';
@@ -185,17 +185,6 @@ class _ViewerVideoScrubberHandle {
 class _AssetViewerViewState extends State<_AssetViewerView> {
   static const _wallpaperClockDebugDelay = Duration(seconds: 10);
   static const _wallpaperClockReleaseDelay = Duration(minutes: 2);
-  static const _slideshowDurationOptions = <int>[
-    2,
-    3,
-    5,
-    8,
-    12,
-    20,
-    30,
-    45,
-    60,
-  ];
   late final PageController _pageController;
   late final FocusNode _viewerFocusNode;
   late final FocusNode _slideshowButtonFocusNode;
@@ -225,7 +214,6 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
     debugLabel: 'viewer-info-close',
   );
   bool _videoMuted = false;
-  int _slideshowDuration = 5;
 
   @override
   void initState() {
@@ -677,21 +665,16 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
       return;
     }
 
-    final durationSeconds = await showDialog<int>(
-      context: context,
-      builder: (dialogContext) => _SlideshowConfigDialog(
-        durationOptions: _slideshowDurationOptions,
-        photoCount: slideshowAssets.length,
-        currentAssetIsVideo: state.currentAsset.isVideo,
-        totalAssetCount: state.assets.length,
-        initialDurationSeconds: _slideshowDuration,
-      ),
+    final options = await SlideshowSetupDialog.show(
+      context,
+      photoCount: slideshowAssets.length,
+      totalAssetCount: state.assets.length,
+      skipsVideos: slideshowAssets.length != state.assets.length,
+      hasMore: widget.hasMoreSlideshowPages,
     );
-
-    if (!mounted || durationSeconds == null) {
+    if (!mounted || options == null) {
       return;
     }
-    _slideshowDuration = durationSeconds;
 
     final initialSlideshowIndex = slideshowAssets.indexWhere(
       (asset) => asset.id == state.currentAsset.id,
@@ -702,8 +685,10 @@ class _AssetViewerViewState extends State<_AssetViewerView> {
       assets: slideshowAssets,
       accessToken: widget.accessToken,
       authMethod: widget.authMethod,
-      initialDurationSeconds: durationSeconds,
+      initialDurationSeconds: options.durationSeconds,
       initialIndex: initialSlideshowIndex >= 0 ? initialSlideshowIndex : 0,
+      shuffle: options.shuffle,
+      kenBurns: options.kenBurns,
       pageLoader: widget.slideshowPageLoader,
       hasMorePages: widget.hasMoreSlideshowPages,
     );

@@ -1,3 +1,4 @@
+import '../../../slideshow/domain/slideshow_page_loader.dart';
 import 'dart:async';
 
 import 'package:equatable/equatable.dart';
@@ -161,6 +162,16 @@ class SearchViewModel extends Cubit<SearchState> {
         ),
       );
     }
+  }
+
+  /// Loads the next page for a running slideshow and returns just its items.
+  Future<SlideshowPage> fetchMoreForSlideshow() async {
+    final before = state.results.length;
+    await loadMore();
+    return SlideshowPage(
+      items: state.results.skip(before).toList(growable: false),
+      hasMore: state.hasMore,
+    );
   }
 
   Future<void> loadMore() async {

@@ -1,3 +1,5 @@
+import '../../library/presentation/collection/asset_collection_screen.dart';
+import '../../slideshow/presentation/start_slideshow.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -218,15 +220,31 @@ class _Results extends StatelessWidget {
           SearchStatus.success => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                state.hasMore
-                    ? 'Results for “${state.query}”'
-                    : '${state.results.length} '
-                          '${state.results.length == 1 ? 'result' : 'results'} '
-                          'for “${state.query}”',
-                style: ZoraType.h3,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      state.hasMore
+                          ? 'Results for “${state.query}”'
+                          : '${state.results.length} '
+                                '${state.results.length == 1 ? 'result' : 'results'} '
+                                'for “${state.query}”',
+                      style: ZoraType.h3,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (state.results.any((a) => !a.isVideo))
+                    SectionActions(
+                      onSlideshow: () => startSlideshow(
+                        context,
+                        assets: state.results,
+                        session: session,
+                        pageLoader: viewModel.fetchMoreForSlideshow,
+                        hasMore: state.hasMore,
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(height: Space.s12),
               Expanded(

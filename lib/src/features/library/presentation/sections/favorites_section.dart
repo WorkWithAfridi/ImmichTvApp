@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/design_system/components/zora_status_view.dart';
 import '../../../../core/domain/entities/authenticated_session.dart';
+import '../../../slideshow/presentation/start_slideshow.dart';
 import '../collection/asset_collection_screen.dart';
 import '../view_models/library_state.dart';
 import '../view_models/library_view_model.dart';
@@ -28,9 +29,20 @@ class FavoritesSection extends StatelessWidget {
         final viewModel = context.read<LibraryViewModel>();
         return LibrarySection(
           title: 'Favorites',
-          actions: SortChips(
-            value: state.favoritesSortOrder,
-            onChanged: viewModel.updateFavoritesSortOrder,
+          actions: SectionActions(
+            sort: SortChips(
+              value: state.favoritesSortOrder,
+              onChanged: viewModel.updateFavoritesSortOrder,
+            ),
+            onSlideshow: state.favorites.any((a) => !a.isVideo)
+                ? () => startSlideshow(
+                    context,
+                    assets: state.favorites,
+                    session: session,
+                    pageLoader: viewModel.fetchMoreForSlideshow,
+                    hasMore: state.hasMoreFavorites,
+                  )
+                : null,
           ),
           body: librarySectionBody(
             loading: state.status == LibraryLoadStatus.loading,

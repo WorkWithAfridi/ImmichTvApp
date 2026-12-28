@@ -23,9 +23,18 @@ import 'package:immichtv/src/core/domain/repositories/server_repository.dart';
 import 'package:immichtv/src/features/onboarding/presentation/widgets/onboarding_input_method.dart';
 import 'package:immichtv/src/core/design_system/components/authenticated_asset_image.dart';
 import 'package:immichtv/src/core/design_system/components/on_screen_keyboard/on_screen_keyboard.dart';
+import 'package:immichtv/src/features/slideshow/presentation/slideshow_setup_dialog.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // Pan and zoom animates for as long as a slideshow plays, so pumpAndSettle
+  // would never settle; each test also starts from the same choice.
+  setUp(
+    () => SlideshowOptions.last = const SlideshowOptions(
+      durationSeconds: 5,
+      kenBurns: false,
+    ),
+  );
 
   testWidgets('opens straight to the server form', (tester) async {
     tester.view.physicalSize = const Size(1280, 720);
@@ -1031,40 +1040,42 @@ void main() {
     await tester.tap(find.byIcon(Icons.slideshow_rounded));
     await tester.pumpAndSettle();
 
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('slideshow-duration-0'),
-    );
+    String? focused() => FocusManager.instance.primaryFocus?.debugLabel;
 
+    // Focus starts on the current interval (5 s is the third option).
+    expect(focused(), 'slideshow-duration-2');
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('slideshow-duration-1'),
-    );
+    expect(focused(), 'slideshow-duration-3');
 
+    // Down: the Shuffle / Pan and zoom row, then Cancel.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('slideshow-cancel'),
-    );
+    expect(focused(), 'slideshow-shuffle');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(focused(), 'slideshow-kenburns');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(focused(), 'slideshow-cancel');
 
+    // Up returns to the selected interval, and Up again reaches Close.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('slideshow-duration-'),
-    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(focused(), 'slideshow-duration-2');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(focused(), 'slideshow-close');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
 
     for (var index = 0; index < 2; index++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
       await tester.pumpAndSettle();
     }
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      contains('slideshow-duration-0'),
-    );
+    expect(focused(), 'slideshow-duration-0');
     expect(find.text('2'), findsOneWidget);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
@@ -1072,6 +1083,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(find.text('Pause'), findsOneWidget);
+    expect(SlideshowOptions.last.durationSeconds, 3);
   });
 }
 
