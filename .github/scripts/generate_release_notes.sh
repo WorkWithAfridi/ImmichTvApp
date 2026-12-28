@@ -23,7 +23,9 @@ created_at_utc="${CREATED_AT_UTC:?CREATED_AT_UTC is required}"
 previous_ref=""
 commit_range=""
 if [[ "$release_channel" == "versioned" ]]; then
-  previous_ref="$(git describe --tags --abbrev=0 "${release_tag}^" 2>/dev/null || true)"
+  # Compare with the previous versioned release, not the snapshot
+  # prereleases (v1.2.3-45-gabc1234) published between them.
+  previous_ref="$(git describe --tags --abbrev=0 --match 'v*' --exclude 'v*-*-g*' "${release_tag}^" 2>/dev/null || true)"
   if [[ -n "$previous_ref" ]]; then
     commit_range="${previous_ref}..${commit_sha}"
   fi
