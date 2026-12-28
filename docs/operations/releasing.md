@@ -77,8 +77,12 @@ of truth for exact CI behavior.
 
 ## Signing and local build
 
-`android/key.properties` and keystore files are intentionally untracked. The
-Gradle build falls back to debug signing in a fresh checkout; a Play Store
-upload needs the protected release key from local configuration or CI secrets.
+`android/key.properties` and keystore files are intentionally untracked.
+Without them a release build is unsigned and will not install. Locally, keep
+the upload key in `android/signing/` and point `key.properties` at it. The
+release workflow writes both from the repository secrets
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_PASSWORD` and
+`ANDROID_KEY_ALIAS`, and it fails rather than publish an unsigned or
+debug-signed APK.
 See [Android TV platform notes](../platforms/android-tv.md) for the packaging
 contract.

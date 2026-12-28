@@ -15,8 +15,9 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
-// Signing credentials are intentionally not committed. CI and fresh checkouts
-// fall back to the default debug signing when they are unavailable.
+// Signing credentials are intentionally not committed. Without key.properties
+// the release build is UNSIGNED and will not install; the release workflow
+// writes key.properties from repository secrets.
 val releaseStoreFile = keystoreProperties["storeFile"]?.let { file(it) }
 val hasReleaseSigning =
     keystoreProperties["keyAlias"] != null &&
