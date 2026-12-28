@@ -45,13 +45,20 @@ improved_items=()
 fixed_items=()
 internal_items=()
 
+# Conventional commit types, with an optional scope and breaking-change
+# marker: "feat: x", "feat(onboarding): x", "fix(api)!: x".
+type_pattern() { printf '^(%s)(\\([^)]*\\))?!?:? ' "$1"; }
+added_pattern="$(type_pattern 'feat|feature|add|added')"
+fixed_pattern="$(type_pattern 'fix|fixed|bug|hotfix')"
+improved_pattern="$(type_pattern 'perf|refactor|improve|improved|polish|tighten|update')"
+
 for subject in "${commit_subjects[@]}"; do
   normalized="$(printf '%s' "$subject" | tr '[:upper:]' '[:lower:]')"
-  if [[ "$normalized" =~ ^(feat|feature|add|added)\:?\  ]] || [[ "$normalized" == add* ]]; then
+  if [[ "$normalized" =~ $added_pattern ]] || [[ "$normalized" == add* ]]; then
     added_items+=("$subject")
-  elif [[ "$normalized" =~ ^(fix|fixed|bug|hotfix)\:?\  ]] || [[ "$normalized" == fix* ]]; then
+  elif [[ "$normalized" =~ $fixed_pattern ]] || [[ "$normalized" == fix* ]]; then
     fixed_items+=("$subject")
-  elif [[ "$normalized" =~ ^(perf|refactor|improve|improved|polish|tighten|update)\:?\  ]] || [[ "$normalized" == improve* ]]; then
+  elif [[ "$normalized" =~ $improved_pattern ]] || [[ "$normalized" == improve* ]]; then
     improved_items+=("$subject")
   else
     internal_items+=("$subject")
