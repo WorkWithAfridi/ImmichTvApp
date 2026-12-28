@@ -8,7 +8,9 @@ import '../../../core/domain/entities/authenticated_session.dart';
 import '../../../core/domain/entities/immich_auth_method.dart';
 import '../../../core/domain/repositories/auth_repository.dart';
 import '../../../core/domain/repositories/server_repository.dart';
+import '../../../core/domain/repositories/sso_repository.dart';
 import '../../app_flow/presentation/view_models/app_flow_view_model.dart';
+import 'sso_sign_in_screen.dart';
 import 'view_models/onboarding_view_model.dart';
 import 'view_models/onboarding_state.dart';
 import 'widgets/onboarding_form.dart';
@@ -37,6 +39,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     debugLabel: 'passwordAuthMethod',
   );
   final _apiKeyAuthMethodFocusNode = FocusNode(debugLabel: 'apiKeyAuthMethod');
+  final _ssoAuthMethodFocusNode = FocusNode(debugLabel: 'ssoAuthMethod');
   final _emailFieldFocusNode = FocusNode(debugLabel: 'emailField');
   final _passwordFieldFocusNode = FocusNode(debugLabel: 'passwordField');
   final _apiKeyFieldFocusNode = FocusNode(debugLabel: 'apiKeyField');
@@ -131,6 +134,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     _serverFieldFocusNode.dispose();
     _passwordAuthMethodFocusNode.dispose();
     _apiKeyAuthMethodFocusNode.dispose();
+    _ssoAuthMethodFocusNode.dispose();
     _emailFieldFocusNode.dispose();
     _passwordFieldFocusNode.dispose();
     _apiKeyFieldFocusNode.dispose();
@@ -158,6 +162,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       create: (_) => OnboardingViewModel(
         authRepository: context.read<AuthRepository>(),
         serverRepository: context.read<ServerRepository>(),
+        ssoRepository: context.read<SsoRepository?>(),
       ),
       child: BlocListener<OnboardingViewModel, OnboardingState>(
         listenWhen: (previous, current) => previous.step != current.step,
@@ -212,6 +217,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                   serverFieldFocusNode: _serverFieldFocusNode,
                   passwordAuthMethodFocusNode: _passwordAuthMethodFocusNode,
                   apiKeyAuthMethodFocusNode: _apiKeyAuthMethodFocusNode,
+                  ssoAuthMethodFocusNode: _ssoAuthMethodFocusNode,
                   emailFieldFocusNode: _emailFieldFocusNode,
                   passwordFieldFocusNode: _passwordFieldFocusNode,
                   apiKeyFieldFocusNode: _apiKeyFieldFocusNode,
@@ -231,6 +237,9 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                   inputMethod: _inputMethod,
                   onAuthMethodChanged: (authMethod) =>
                       _handleAuthMethodChanged(context, authMethod),
+                  onSsoSelected: SsoSignInScreen.isSupported
+                      ? () => _handleSso(context)
+                      : null,
                   onEmailNext: _focusPasswordField,
                   onPrimaryAction: () => _handlePrimaryAction(context, state),
                   onSkipPin: () => _handleSkipPin(context, state),
@@ -562,6 +571,21 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     setState(() {
       _activeKeyboardField = null;
     });
+  }
+
+  /// Opens the server's sign-in page, then trades what it returns for a
+  /// read-only API key; the PIN step follows as with any other sign-in.
+  Future<void> _handleSso(BuildContext context) async {
+    final viewModel = context.read<OnboardingViewModel>();
+    final title = viewModel.state.sso.label;
+    final attempt = await viewModel.startSso();
+    if (attempt == null || !context.mounted) return;
+    final callback = await SsoSignInScreen.open(context, attempt, title: title);
+    if (callback == null) {
+      viewModel.cancelSso();
+      return;
+    }
+    await viewModel.finishSso(attempt, callback);
   }
 
   void _focusPasswordField() {
