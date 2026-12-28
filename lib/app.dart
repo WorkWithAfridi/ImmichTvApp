@@ -13,6 +13,7 @@ import 'src/core/domain/repositories/asset_image_repository.dart';
 import 'src/core/domain/repositories/auth_repository.dart';
 import 'src/core/domain/repositories/hls_session_repository.dart';
 import 'src/core/domain/repositories/media_repository.dart';
+import 'src/core/domain/repositories/search_repository.dart';
 import 'src/core/domain/repositories/playback_preferences.dart';
 import 'src/core/domain/repositories/server_repository.dart';
 import 'src/core/services/server_url_normalizer.dart';
@@ -52,6 +53,7 @@ class ImmichTvApp extends StatelessWidget {
     AssetImageRepository? assetImageRepository,
     ServerRepository? serverRepository,
     MediaRepository? mediaRepository,
+    SearchRepository? searchRepository,
     AssetDetailRepository? assetDetailRepository,
     PlaybackPreferences? playbackPreferences,
     HlsSessionRepository? hlsSessionRepository,
@@ -103,6 +105,12 @@ class ImmichTvApp extends StatelessWidget {
                        playbackPreferences ??
                        PlatformPlaybackPreferences.shared,
                  )) {
+    _searchRepository =
+        searchRepository ??
+        switch (_mediaRepository) {
+          final SearchRepository search => search,
+          _ => const UnavailableSearchRepository(),
+        };
     unawaited(_playbackPreferences.load());
   }
 
@@ -114,6 +122,7 @@ class ImmichTvApp extends StatelessWidget {
   late final AssetImageRepository _assetImageRepository;
   late final ServerRepository _serverRepository;
   late final MediaRepository _mediaRepository;
+  late final SearchRepository _searchRepository;
   final PhonePairingService _phonePairingService;
   final RemoteActionHandler? _remoteActionHandler;
 
@@ -130,6 +139,7 @@ class ImmichTvApp extends StatelessWidget {
       ),
       RepositoryProvider<ServerRepository>.value(value: _serverRepository),
       RepositoryProvider<MediaRepository>.value(value: _mediaRepository),
+      RepositoryProvider<SearchRepository>.value(value: _searchRepository),
       RepositoryProvider<PlaybackPreferences>.value(
         value: _playbackPreferences,
       ),

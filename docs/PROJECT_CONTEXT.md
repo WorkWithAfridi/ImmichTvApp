@@ -27,8 +27,10 @@ Android/iOS viewports `MobileExperienceShell` adds a TV / Remote switch: in
 landscape the phone shows the TV layout, in portrait it offers the remote. The
 phone remote never replaces the TV onboarding or library routes.
 
-The authenticated home has a navigation rail (Timeline, Favorites, Albums,
-People, Places, Memories, Settings). Albums, people, places and memory years
+The authenticated home has a navigation rail (Search, Timeline, Favorites,
+Albums, People, Places, Memories, Settings). Search uses Immich smart search
+(`POST search/smart`) when the server reports it, otherwise file-name search
+(`search/metadata`); results update as the user types. Albums, people, places and memory years
 open a shared collection screen; photos open the fullscreen viewer and
 slideshow. Profile switching and sign-out live in Settings. Repositories
 mediate server access; ViewModels (Cubits) own immutable screen state and

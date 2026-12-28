@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:immichtv/src/core/domain/repositories/search_repository.dart';
 import 'package:immichtv/src/core/design_system/theme/zora_theme.dart';
 import 'package:immichtv/src/core/domain/entities/authenticated_session.dart';
 import 'package:immichtv/src/core/domain/entities/immich_auth_method.dart';
@@ -75,6 +76,13 @@ List<RepositoryProvider<Object>> libraryProviders({
 }) => [
   RepositoryProvider<MediaRepository>.value(
     value: media ?? MockMediaRepository(),
+  ),
+  RepositoryProvider<SearchRepository>.value(
+    value: switch (media) {
+      null => MockMediaRepository(),
+      final SearchRepository search => search,
+      _ => const UnavailableSearchRepository(),
+    },
   ),
   RepositoryProvider<AssetDetailRepository>.value(
     value: const MockAssetDetailRepository(),

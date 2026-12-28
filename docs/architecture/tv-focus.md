@@ -47,6 +47,7 @@ a `TvRegion`.
 Back always walks outward and never skips a level:
 
 - **Home:** content → its rail destination → Timeline → exit the app.
+  Search sits above Timeline on the rail, but Back still goes to Timeline.
 - **Pushed screens** (collection, viewer, PIN unlock): pop the route; the
   previous screen restores focus.
 - **Onboarding:** credentials → sign-in method → server → profile picker
@@ -68,7 +69,8 @@ digits only, auto-submit when a PIN is complete) hold for all of them:
 - `OnScreenKeyboardType` picks the layout: `url` adds a digit row and
   `https://`, `http://`, `:2283`, `.com`, `/`; `email` adds `@` and domain
   keys; `numeric` is the PIN pad.
-- Keyboard rows wrap at their ends; holding select on Delete repeats
+- Keyboard rows wrap at their ends (`wrapRows`, off when something sits
+  beside the keyboard, as on Search); holding select on Delete repeats
   (`TvFocusable.onRepeat`). Shift cycles lower → one capital → caps lock.
 - A read-only field sends Down / Select to its keyboard and lets every other
   arrow move focus. An editable field keeps Left / Right for the caret, and

@@ -14,6 +14,7 @@ enum LibraryTab {
   favorites,
   memories,
   places,
+  search,
   settings,
 }
 
@@ -93,7 +94,7 @@ class LibraryState extends Equatable {
       LibraryTab.memories => false,
       LibraryTab.places => false,
       LibraryTab.albums => false,
-      LibraryTab.settings => false,
+      LibraryTab.search || LibraryTab.settings => false,
     };
   }
 
@@ -105,7 +106,7 @@ class LibraryState extends Equatable {
       LibraryTab.favorites => favorites,
       LibraryTab.memories => memories,
       LibraryTab.places => places,
-      LibraryTab.settings => const <Object>[],
+      LibraryTab.search || LibraryTab.settings => const <Object>[],
     };
   }
 

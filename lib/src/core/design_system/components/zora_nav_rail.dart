@@ -75,8 +75,10 @@ class _ZoraNavRailState extends State<ZoraNavRail> {
     final count = widget.destinations.length;
     final mainCount = count - widget.footerCount;
 
+    // Eight destinations plus the logo must fit a 540 dp tall window
+    // (a TV without the canvas), so gaps stay tight.
     Widget item(int index) => Padding(
-      padding: const EdgeInsets.only(bottom: Space.s8),
+      padding: const EdgeInsets.only(bottom: Space.s4),
       child: _RailItem(
         destination: widget.destinations[index],
         selected: index == widget.selectedIndex,
@@ -147,7 +149,7 @@ class _ZoraNavRailState extends State<ZoraNavRail> {
                       ],
                     ),
                   ),
-                const SizedBox(height: Space.s24),
+                const SizedBox(height: Space.s12),
                 for (var i = 0; i < mainCount; i++) item(i),
                 const Spacer(),
                 for (var i = mainCount; i < count; i++) item(i),

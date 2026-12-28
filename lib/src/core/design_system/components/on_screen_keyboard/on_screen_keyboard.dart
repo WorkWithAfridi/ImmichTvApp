@@ -57,6 +57,7 @@ class OnScreenKeyboard extends StatefulWidget {
     this.maxLength,
     this.onMaxLengthReached,
     this.onUseSystemKeyboard,
+    this.wrapRows = true,
     this.enabled = true,
     this.keepSystemKeyboardHidden = true,
     this.includeSafeAreaBottomPadding = true,
@@ -88,6 +89,11 @@ class OnScreenKeyboard extends StatefulWidget {
   /// Shows a key that hands entry to the platform keyboard (voice typing,
   /// the Google TV phone keyboard). Hidden when null.
   final VoidCallback? onUseSystemKeyboard;
+
+  /// Left on a row's first key goes to its last key and back. Turn off when
+  /// something sits beside the keyboard (search results), so Left / Right
+  /// can leave it.
+  final bool wrapRows;
   final bool enabled;
   final bool keepSystemKeyboardHidden;
   final bool includeSafeAreaBottomPadding;
@@ -709,6 +715,7 @@ class _OnScreenKeyboardState extends State<OnScreenKeyboard>
     double horizontalInset = 0,
   }) {
     return _WrappingRow(
+      enabled: widget.wrapRows,
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: horizontalInset),
         child: Row(
@@ -737,8 +744,9 @@ class _OnScreenKeyboardState extends State<OnScreenKeyboard>
 /// Left on a row's first key goes to its last key and Right on the last key
 /// goes to the first, as on the platform TV keyboards.
 class _WrappingRow extends StatelessWidget {
-  const _WrappingRow({required this.child});
+  const _WrappingRow({required this.enabled, required this.child});
 
+  final bool enabled;
   final Widget child;
 
   @override
@@ -747,7 +755,7 @@ class _WrappingRow extends StatelessWidget {
       canRequestFocus: false,
       skipTraversal: true,
       onKeyEvent: (node, event) {
-        if (event is KeyUpEvent) return KeyEventResult.ignored;
+        if (!enabled || event is KeyUpEvent) return KeyEventResult.ignored;
         final key = event.logicalKey;
         if (key != LogicalKeyboardKey.arrowLeft &&
             key != LogicalKeyboardKey.arrowRight) {

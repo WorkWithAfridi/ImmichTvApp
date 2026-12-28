@@ -10,12 +10,15 @@ import '../../../core/domain/entities/authenticated_session.dart';
 import '../../../core/domain/repositories/auth_repository.dart';
 import '../../../core/domain/repositories/media_repository.dart';
 import '../../../core/domain/repositories/playback_preferences.dart';
+import '../../../core/domain/repositories/search_repository.dart';
 import '../../../core/tv/tv_traversal_policy.dart';
 import '../../library/presentation/sections/collections_sections.dart';
 import '../../library/presentation/sections/favorites_section.dart';
 import '../../library/presentation/sections/timeline_section.dart';
 import '../../library/presentation/view_models/library_state.dart';
 import '../../library/presentation/view_models/library_view_model.dart';
+import '../../search/presentation/search_section.dart';
+import '../../search/presentation/view_models/search_view_model.dart';
 import '../../settings/presentation/settings_section.dart';
 import '../../settings/presentation/view_models/settings_view_model.dart';
 import 'widgets/connectivity_banner.dart';
@@ -30,17 +33,28 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) =>
-          LibraryViewModel(context.read<MediaRepository>(), session)
-            ..loadInitial(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) =>
+              LibraryViewModel(context.read<MediaRepository>(), session)
+                ..loadInitial(),
+        ),
+        // Lives with Home so a query and its results survive tab switches.
+        BlocProvider(
+          create: (context) =>
+              SearchViewModel(context.read<SearchRepository>(), session),
+        ),
+      ],
       child: _HomeShell(session: session),
     );
   }
 }
 
-/// Rail order. Settings sits at the bottom of the rail.
+/// Rail order: Search on top, as on the platform TV apps; Settings at the
+/// bottom.
 const _tabs = <LibraryTab>[
+  LibraryTab.search,
   LibraryTab.timeline,
   LibraryTab.favorites,
   LibraryTab.albums,
@@ -51,6 +65,11 @@ const _tabs = <LibraryTab>[
 ];
 
 const _destinations = <ZoraNavDestination>[
+  ZoraNavDestination(
+    icon: Icons.search_rounded,
+    selectedIcon: Icons.search_rounded,
+    label: 'Search',
+  ),
   ZoraNavDestination(
     icon: Icons.photo_library_outlined,
     selectedIcon: Icons.photo_library_rounded,
@@ -172,7 +191,7 @@ class _HomeShellState extends State<_HomeShell> {
     }
     if (_viewModel.state.selectedTab != LibraryTab.timeline) {
       _viewModel.selectTab(LibraryTab.timeline);
-      _railNodes[0].requestFocus();
+      _railNodes[_tabs.indexOf(LibraryTab.timeline)].requestFocus();
       return;
     }
     SystemNavigator.pop();
@@ -248,6 +267,7 @@ class _HomeShellState extends State<_HomeShell> {
   Widget _section(LibraryTab tab) {
     final session = widget.session;
     return switch (tab) {
+      LibraryTab.search => SearchSection(session: session),
       LibraryTab.timeline => TimelineSection(session: session),
       LibraryTab.favorites => FavoritesSection(session: session),
       LibraryTab.albums => AlbumsSection(session: session),

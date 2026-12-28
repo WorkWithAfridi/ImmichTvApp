@@ -253,8 +253,9 @@ class LibraryViewModel extends Cubit<LibraryState> {
             ),
           );
           _ensureRefreshPolling();
+        case LibraryTab.search:
         case LibraryTab.settings:
-          // Settings is rendered from its own cubit and loads no library data.
+          // Search and Settings have their own cubits and load no library data.
           emit(
             state.copyWith(
               selectedTab: tab,
@@ -357,6 +358,7 @@ class LibraryViewModel extends Cubit<LibraryState> {
         return;
       case LibraryTab.places:
         return;
+      case LibraryTab.search:
       case LibraryTab.settings:
         return;
     }
@@ -549,7 +551,7 @@ class LibraryViewModel extends Cubit<LibraryState> {
       LibraryTab.favorites => state.hasLoadedFavorites,
       LibraryTab.memories => state.hasLoadedMemories,
       LibraryTab.places => state.hasLoadedPlaces,
-      LibraryTab.settings => true,
+      LibraryTab.search || LibraryTab.settings => true,
     };
   }
 

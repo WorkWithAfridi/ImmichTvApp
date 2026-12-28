@@ -1,3 +1,4 @@
+import '../../../core/domain/repositories/search_repository.dart';
 import '../../../core/domain/entities/album_summary.dart';
 import '../../../core/domain/entities/asset_sort_order.dart';
 import '../../../core/domain/entities/authenticated_session.dart';
@@ -8,7 +9,7 @@ import '../../../core/domain/entities/person_summary.dart';
 import '../../../core/domain/entities/place_summary.dart';
 import '../../../core/domain/repositories/media_repository.dart';
 
-class MockMediaRepository implements MediaRepository {
+class MockMediaRepository implements MediaRepository, SearchRepository {
   MockMediaRepository()
     : _timeline = _buildTimeline(),
       _favorites = _buildFavorites(),
@@ -118,6 +119,39 @@ class MockMediaRepository implements MediaRepository {
       page: page,
       pageSize: pageSize,
     );
+  }
+
+  /// Demo search: matches place names and "video", otherwise returns a
+  /// stable sample for the query, as smart search always ranks something.
+  @override
+  Future<MediaPage<AssetSummary>> searchAssets(
+    AuthenticatedSession session, {
+    required String query,
+    AssetSearchMode mode = AssetSearchMode.smart,
+    String? page,
+    int pageSize = _pageSizeDefault,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    final needle = query.trim().toLowerCase();
+    if (needle.isEmpty) return const MediaPage(items: []);
+    bool matches(AssetSummary asset) => [
+      asset.city,
+      asset.state,
+      asset.country,
+      asset.type,
+    ].any((value) => value?.toLowerCase().contains(needle) ?? false);
+    var results = _timeline.where(matches).toList(growable: false);
+    if (results.isEmpty && mode == AssetSearchMode.smart) {
+      final seed = needle.codeUnits.fold<int>(
+        7,
+        (a, b) => (a * 31 + b) & 0xffff,
+      );
+      results = [
+        for (var i = 0; i < _timeline.length; i++)
+          if ((i + seed) % 5 == 0) _timeline[i],
+      ];
+    }
+    return _pageAssets(results, page: page, pageSize: pageSize);
   }
 
   @override

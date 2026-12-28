@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/domain/entities/immich_auth_method.dart';
 import '../../../../core/design_system/components/zora_buttons.dart';
 import '../../../../core/tv/tv_focusable.dart';
-import '../../../../core/tv/tv_key_map.dart';
+import '../../../../core/tv/tv_text_field_keys.dart';
 import '../../../../core/design_system/components/on_screen_keyboard/on_screen_keyboard.dart';
 import 'onboarding_input_method.dart';
 import '../view_models/onboarding_state.dart';
@@ -603,63 +603,15 @@ class _OnboardingTextField extends StatelessWidget {
   final bool readOnly;
   final FocusNode? keyboardFocusNode;
 
-  KeyEventResult _onKey(FocusNode _, KeyEvent event) {
-    if (event is KeyUpEvent) return KeyEventResult.ignored;
-    final key = event.logicalKey;
-    if (readOnly) {
-      final isEnter =
-          key == LogicalKeyboardKey.enter ||
-          key == LogicalKeyboardKey.numpadEnter;
-      if (isEnter && onSubmitted != null) {
-        if (event is KeyDownEvent) onSubmitted!(controller.text);
-        return KeyEventResult.handled;
-      }
-      final keyboard = keyboardFocusNode;
-      if (keyboard != null &&
-          (key == LogicalKeyboardKey.arrowDown || isTvSelectKey(key))) {
-        if (event is KeyDownEvent) keyboard.requestFocus();
-        return KeyEventResult.handled;
-      }
-      // There is no caret to move with the remote, so every arrow moves
-      // focus. Left to the text field, arrows would move the caret instead
-      // and focus would never leave.
-      return _moveFocus(key, const {
-        TraversalDirection.up,
-        TraversalDirection.down,
-        TraversalDirection.left,
-        TraversalDirection.right,
-      });
-    }
-    return _moveFocus(key, const {
-      TraversalDirection.up,
-      TraversalDirection.down,
-    });
-  }
-
-  KeyEventResult _moveFocus(
-    LogicalKeyboardKey key,
-    Set<TraversalDirection> allowed,
-  ) {
-    final direction = switch (key) {
-      LogicalKeyboardKey.arrowUp => TraversalDirection.up,
-      LogicalKeyboardKey.arrowDown => TraversalDirection.down,
-      LogicalKeyboardKey.arrowLeft => TraversalDirection.left,
-      LogicalKeyboardKey.arrowRight => TraversalDirection.right,
-      _ => null,
-    };
-    if (direction == null || !allowed.contains(direction)) {
-      return KeyEventResult.ignored;
-    }
-    focusNode.focusInDirection(direction);
-    return KeyEventResult.handled;
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      onKeyEvent: _onKey,
+    return TvTextFieldKeys(
+      focusNode: focusNode,
+      readOnly: readOnly,
+      keyboardFocusNode: keyboardFocusNode,
+      onSubmitted: onSubmitted == null
+          ? null
+          : () => onSubmitted!(controller.text),
       child: TextField(
         controller: controller,
         focusNode: focusNode,
