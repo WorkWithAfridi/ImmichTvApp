@@ -133,7 +133,8 @@ class OnboardingForm extends StatelessWidget {
       ),
       ImmichAuthMethod.apiKey => (
         'Use an API key',
-        'Create a key in Immich under Account settings.',
+        'In Immich, open Account settings, then API keys, and create one. '
+            'This also works when your server signs in with SSO.',
       ),
     },
     OnboardingStep.pin => null,
@@ -287,7 +288,9 @@ class OnboardingForm extends StatelessWidget {
               ),
               SizedBox(height: fieldSpacing),
               Text(
-                'Choose how this profile should connect to your Immich server.',
+                'Choose how this profile should connect to your Immich server. '
+                'If your server signs in with SSO (OAuth, such as Authentik), '
+                'use an API key.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: ZoraColors.textSecondary,
