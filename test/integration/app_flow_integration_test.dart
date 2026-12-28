@@ -69,7 +69,7 @@ void main() {
       await _enterDigits(tester, '1234');
       expect(find.text('Confirm your 4-digit PIN'), findsOneWidget);
       await _enterDigits(tester, '1234');
-      expect(find.text('Timeline'), findsWidgets);
+      expect(find.text('For you'), findsWidgets);
 
       // Browse a different library tab with the remote.
       await _openSection(tester, 'albums');
@@ -92,7 +92,7 @@ void main() {
       expect(find.text('Enter your 4-digit PIN'), findsOneWidget);
       await _enterDigits(tester, '1234');
       await tester.pumpAndSettle();
-      expect(find.text('Timeline'), findsWidgets);
+      expect(find.text('For you'), findsWidgets);
     },
   );
 }

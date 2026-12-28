@@ -16,6 +16,12 @@ import 'package:immichtv/src/features/library/presentation/view_models/library_v
 import 'package:immichtv/src/features/library/presentation/view_models/library_state.dart';
 
 void main() {
+  test('the library opens on Home', () {
+    final cubit = LibraryViewModel(_FakeMediaRepository(), _session());
+    addTearDown(cubit.close);
+    expect(cubit.state.selectedTab, LibraryTab.home);
+  });
+
   test(
     'refreshContent stays silent when timeline, albums, and favorites are unchanged',
     () async {
@@ -24,6 +30,8 @@ void main() {
       addTearDown(cubit.close);
 
       await cubit.loadInitial();
+      // Let the supporting sections finish preloading.
+      await Future<void>.delayed(Duration.zero);
 
       final emittedStates = <LibraryState>[];
       final subscription = cubit.stream.listen(emittedStates.add);
@@ -43,6 +51,7 @@ void main() {
       addTearDown(cubit.close);
 
       await cubit.loadInitial();
+      await cubit.selectTab(LibraryTab.timeline);
       await cubit.loadMore();
 
       expect(cubit.state.timeline.map((asset) => asset.id), [
@@ -115,6 +124,7 @@ void main() {
       addTearDown(cubit.close);
 
       await cubit.loadInitial();
+      await cubit.selectTab(LibraryTab.timeline);
       final page = await cubit.fetchMoreForSlideshow();
 
       expect(page.items.map((asset) => asset.id), ['asset-3']);

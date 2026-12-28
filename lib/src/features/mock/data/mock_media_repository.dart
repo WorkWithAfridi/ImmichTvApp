@@ -338,13 +338,25 @@ List<AssetSummary> _buildFavorites() {
 }
 
 List<AlbumSummary> _buildAlbums() {
-  return const [
-    AlbumSummary(id: 'album-1', name: 'Summer by the Coast', assetCount: 184),
-    AlbumSummary(id: 'album-2', name: 'Family Weekend', assetCount: 96),
-    AlbumSummary(id: 'album-3', name: 'Kitchen Experiments', assetCount: 58),
-    AlbumSummary(id: 'album-4', name: 'City Walks at Night', assetCount: 132),
-    AlbumSummary(id: 'album-5', name: 'Mountains and Cabins', assetCount: 73),
-    AlbumSummary(id: 'album-6', name: 'Portrait Favorites', assetCount: 41),
+  const albums = [
+    ('album-1', 'Summer by the Coast', 184),
+    ('album-2', 'Family Weekend', 96),
+    ('album-3', 'Kitchen Experiments', 58),
+    ('album-4', 'City Walks at Night', 132),
+    ('album-5', 'Mountains and Cabins', 73),
+    ('album-6', 'Portrait Favorites', 41),
+  ];
+  return [
+    for (final (id, name, count) in albums)
+      AlbumSummary(
+        id: id,
+        name: name,
+        assetCount: count,
+        coverUrls: _buildAlbumAssets(
+          id,
+        ).firstWhere((asset) => !asset.isVideo).thumbnailUrls,
+        coverRequiresAuth: false,
+      ),
   ];
 }
 

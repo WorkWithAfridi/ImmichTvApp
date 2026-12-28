@@ -35,8 +35,9 @@ Browse a personal library from the couch with a remote-friendly interface. These
 
 ### Browse everything, your way
 
+- **"For you" home** — opens on shelves of On this day, latest photos, favorites, albums, people and places
 - **Timeline** with a horizontal year rail for instant jumps across large libraries
-- **Albums** with a folder rail and a date-grouped asset grid
+- **Albums** with cover photos and a date-grouped asset grid
 - **People** with face thumbnails and per-person media
 - **Favorites** with sortable, paginated grids
 - **Memories** — "On this day" and birthday memories grouped into one folder per year, with photos grouped by date inside
@@ -168,8 +169,8 @@ In build order. Each step ships on its own with tests and emulator QA.
 2. **Slideshow from anywhere.** Start a slideshow from any album, person,
    place, memory, favorites or search result, with an optional
    pan-and-zoom effect. *(Done.)*
-3. **"For you" home.** A start screen with On this day, recently added,
-   favorites, albums and people shelves.
+3. **"For you" home.** A start screen with On this day, latest photos,
+   favorites, albums, people and places shelves. *(Done.)*
 4. **Voice search.** Speak into Search with the remote's microphone.
 5. **Maintenance.** Split the largest files (onboarding form, viewer parts),
    finish PIN entry by remote digits, and fix sign-in focus jumping into the

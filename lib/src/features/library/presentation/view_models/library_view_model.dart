@@ -98,24 +98,24 @@ class LibraryViewModel extends Cubit<LibraryState> {
       }
     }
 
-    final nextAlbums = await safely(
-      () => _mediaRepository.fetchAlbums(_session),
-    );
-    final nextFavorites = await safely(
+    // Started together so Home's shelves arrive in one round trip.
+    final albumsFuture = safely(() => _mediaRepository.fetchAlbums(_session));
+    final favoritesFuture = safely(
       () => _mediaRepository.fetchFavoritesPage(
         _session,
         sortOrder: state.favoritesSortOrder,
       ),
     );
-    final nextPeople = await safely(
-      () => _mediaRepository.fetchPeople(_session),
-    );
-    final nextMemories = await safely(
+    final peopleFuture = safely(() => _mediaRepository.fetchPeople(_session));
+    final memoriesFuture = safely(
       () => _mediaRepository.fetchMemories(_session),
     );
-    final nextPlaces = await safely(
-      () => _mediaRepository.fetchPlaces(_session),
-    );
+    final placesFuture = safely(() => _mediaRepository.fetchPlaces(_session));
+    final nextAlbums = await albumsFuture;
+    final nextFavorites = await favoritesFuture;
+    final nextPeople = await peopleFuture;
+    final nextMemories = await memoriesFuture;
+    final nextPlaces = await placesFuture;
 
     if (isClosed) {
       return;
@@ -135,6 +135,7 @@ class LibraryViewModel extends Cubit<LibraryState> {
       hasLoadedMemories: nextMemories != null || state.hasLoadedMemories,
       places: nextPlaces ?? state.places,
       hasLoadedPlaces: nextPlaces != null || state.hasLoadedPlaces,
+      hasPreloadedSections: true,
       isOffline: connectivityFailure != null,
     );
 
@@ -253,9 +254,11 @@ class LibraryViewModel extends Cubit<LibraryState> {
             ),
           );
           _ensureRefreshPolling();
+        case LibraryTab.home:
         case LibraryTab.search:
         case LibraryTab.settings:
-          // Search and Settings have their own cubits and load no library data.
+          // Home shows data that is already preloaded; Search and Settings
+          // have their own cubits. None of them loads library data here.
           emit(
             state.copyWith(
               selectedTab: tab,
@@ -358,6 +361,7 @@ class LibraryViewModel extends Cubit<LibraryState> {
         return;
       case LibraryTab.places:
         return;
+      case LibraryTab.home:
       case LibraryTab.search:
       case LibraryTab.settings:
         return;
@@ -551,7 +555,7 @@ class LibraryViewModel extends Cubit<LibraryState> {
       LibraryTab.favorites => state.hasLoadedFavorites,
       LibraryTab.memories => state.hasLoadedMemories,
       LibraryTab.places => state.hasLoadedPlaces,
-      LibraryTab.search || LibraryTab.settings => true,
+      LibraryTab.home || LibraryTab.search || LibraryTab.settings => true,
     };
   }
 
@@ -585,6 +589,15 @@ class LibraryViewModel extends Cubit<LibraryState> {
       final albumsFuture = _mediaRepository.fetchAlbums(_session);
       final memoriesFuture = _mediaRepository.fetchMemories(_session);
       final placesFuture = _mediaRepository.fetchPlaces(_session);
+      // Waited on together, so a request that fails while another is still
+      // in flight is caught below instead of escaping as an unhandled error.
+      await Future.wait<Object?>([
+        timelineFuture,
+        favoritesFuture,
+        albumsFuture,
+        memoriesFuture,
+        placesFuture,
+      ]);
       final timeline = await timelineFuture;
       final favorites = await favoritesFuture;
       final albums = await albumsFuture;
@@ -615,6 +628,7 @@ class LibraryViewModel extends Cubit<LibraryState> {
         hasLoadedAlbums: true,
         hasLoadedMemories: true,
         hasLoadedPlaces: true,
+        hasPreloadedSections: true,
         status: LibraryLoadStatus.success,
         isOffline: false,
         clearError: true,

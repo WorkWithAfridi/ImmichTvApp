@@ -8,6 +8,7 @@ import '../../../../core/domain/entities/person_summary.dart';
 import '../../../../core/domain/entities/place_summary.dart';
 
 enum LibraryTab {
+  home,
   timeline,
   albums,
   people,
@@ -22,7 +23,7 @@ enum LibraryLoadStatus { idle, loading, success, failure }
 
 class LibraryState extends Equatable {
   const LibraryState({
-    this.selectedTab = LibraryTab.timeline,
+    this.selectedTab = LibraryTab.home,
     this.selectedTimelineYear = allTimelineYears,
     this.favoritesSortOrder = AssetSortOrder.newestFirst,
     this.status = LibraryLoadStatus.idle,
@@ -38,6 +39,7 @@ class LibraryState extends Equatable {
     this.hasLoadedFavorites = false,
     this.hasLoadedMemories = false,
     this.hasLoadedPlaces = false,
+    this.hasPreloadedSections = false,
     this.timelineNextPage,
     this.favoritesNextPage,
     this.isLoadingMore = false,
@@ -71,6 +73,11 @@ class LibraryState extends Equatable {
   final bool hasLoadedFavorites;
   final bool hasLoadedMemories;
   final bool hasLoadedPlaces;
+
+  /// Whether the first fetch of albums, favorites, people, memories and
+  /// places has finished (each may still have failed). Home waits for it so
+  /// its shelves appear together instead of shifting as each one arrives.
+  final bool hasPreloadedSections;
   final String? timelineNextPage;
   final String? favoritesNextPage;
   final bool isLoadingMore;
@@ -94,7 +101,7 @@ class LibraryState extends Equatable {
       LibraryTab.memories => false,
       LibraryTab.places => false,
       LibraryTab.albums => false,
-      LibraryTab.search || LibraryTab.settings => false,
+      LibraryTab.home || LibraryTab.search || LibraryTab.settings => false,
     };
   }
 
@@ -106,7 +113,9 @@ class LibraryState extends Equatable {
       LibraryTab.favorites => favorites,
       LibraryTab.memories => memories,
       LibraryTab.places => places,
-      LibraryTab.search || LibraryTab.settings => const <Object>[],
+      LibraryTab.home ||
+      LibraryTab.search ||
+      LibraryTab.settings => const <Object>[],
     };
   }
 
@@ -127,6 +136,7 @@ class LibraryState extends Equatable {
     bool? hasLoadedFavorites,
     bool? hasLoadedMemories,
     bool? hasLoadedPlaces,
+    bool? hasPreloadedSections,
     String? timelineNextPage,
     String? favoritesNextPage,
     bool? isLoadingMore,
@@ -154,6 +164,7 @@ class LibraryState extends Equatable {
       hasLoadedFavorites: hasLoadedFavorites ?? this.hasLoadedFavorites,
       hasLoadedMemories: hasLoadedMemories ?? this.hasLoadedMemories,
       hasLoadedPlaces: hasLoadedPlaces ?? this.hasLoadedPlaces,
+      hasPreloadedSections: hasPreloadedSections ?? this.hasPreloadedSections,
       timelineNextPage: clearTimelineNextPage
           ? null
           : (timelineNextPage ?? this.timelineNextPage),
@@ -185,6 +196,7 @@ class LibraryState extends Equatable {
     hasLoadedFavorites,
     hasLoadedMemories,
     hasLoadedPlaces,
+    hasPreloadedSections,
     timelineNextPage,
     favoritesNextPage,
     isLoadingMore,

@@ -192,7 +192,7 @@ void main() {
     await _enterKeyboardDigits(tester, '1234');
     await tester.pumpAndSettle();
 
-    expect(find.text('Timeline'), findsWidgets);
+    expect(find.text('For you'), findsWidgets);
     await _openSection(tester, 'settings');
     expect(find.textContaining('family@example.com'), findsOneWidget);
   });
@@ -232,7 +232,7 @@ void main() {
     await _enterKeyboardDigits(tester, '2468');
     await tester.pumpAndSettle();
 
-    expect(find.text('Timeline'), findsWidgets);
+    expect(find.text('For you'), findsWidgets);
     await _openSection(tester, 'settings');
     expect(find.textContaining('keyboard@example.com'), findsOneWidget);
   });
@@ -266,7 +266,7 @@ void main() {
     await _enterKeyboardDigits(tester, '2468');
     await tester.pumpAndSettle();
 
-    expect(find.text('Timeline'), findsWidgets);
+    expect(find.text('For you'), findsWidgets);
     await _openSection(tester, 'settings');
     expect(find.textContaining('apikey@example.com'), findsOneWidget);
   });
@@ -315,7 +315,7 @@ void main() {
     expect(authRepository.lastApiKey, apiKey);
     expect(find.text('Create a 4-digit PIN'), findsOneWidget);
     await _tapKeyboardAction(tester, 'Skip');
-    expect(find.text('Timeline'), findsWidgets);
+    expect(find.text('For you'), findsWidgets);
   });
 
   testWidgets('screen keyboard key activation edits the API key field', (
@@ -854,10 +854,10 @@ void main() {
           AssetSummary(
             id: '$id-asset',
             thumbnailUrls: [
-              'https://photos.example.com/api/assets/$id-asset/thumbnail?size=preview',
+              'mock://$id-asset?palette=dusk&variant=thumbnail',
             ],
             displayUrls: [
-              'https://photos.example.com/api/assets/$id-asset/original',
+              'mock://$id-asset?palette=dusk&variant=display',
             ],
             type: 'IMAGE',
             createdAt: date,
@@ -897,10 +897,10 @@ void main() {
     final preview = AssetSummary(
       id: 'place-asset-1',
       thumbnailUrls: [
-        'https://photos.example.com/api/assets/place-asset-1/thumbnail?size=preview',
+        'mock://place-asset-1?palette=dusk&variant=thumbnail',
       ],
       displayUrls: [
-        'https://photos.example.com/api/assets/place-asset-1/original',
+        'mock://place-asset-1?palette=dusk&variant=display',
       ],
       type: 'IMAGE',
       createdAt: DateTime.utc(2025, 6, 1),
@@ -935,7 +935,7 @@ void main() {
       tester,
       mediaRepository: FakeMediaRepository(paginatedTimeline: true),
     );
-    await _pumpFrames(tester);
+    await _openSection(tester, 'timeline');
 
     // The first page is shorter than the screen, so the grid asks for the
     // next page without waiting for a scroll.

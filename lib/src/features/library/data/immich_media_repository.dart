@@ -45,7 +45,7 @@ class ImmichMediaRepository implements MediaRepository, SearchRepository {
     final items = response.data ?? const [];
     final albums = items
         .whereType<Map<String, dynamic>>()
-        .map(_mapAlbum)
+        .map((item) => _mapAlbum(item, session))
         .whereType<AlbumSummary>()
         .toList(growable: false);
     final sortedAlbums = albums.toList(growable: false)
@@ -656,7 +656,10 @@ class ImmichMediaRepository implements MediaRepository, SearchRepository {
         .toList(growable: false);
   }
 
-  AlbumSummary? _mapAlbum(Map<String, dynamic> item) {
+  AlbumSummary? _mapAlbum(
+    Map<String, dynamic> item,
+    AuthenticatedSession session,
+  ) {
     final id = item['id'] as String?;
     final name = (item['albumName'] ?? item['name'] ?? item['title'])
         ?.toString();
@@ -669,7 +672,15 @@ class ImmichMediaRepository implements MediaRepository, SearchRepository {
         ? assetCountValue
         : int.tryParse(assetCountValue?.toString() ?? '') ?? 0;
 
-    return AlbumSummary(id: id, name: name, assetCount: assetCount);
+    final coverId = item['albumThumbnailAssetId']?.toString();
+    return AlbumSummary(
+      id: id,
+      name: name,
+      assetCount: assetCount,
+      coverUrls: coverId == null || coverId.isEmpty
+          ? const []
+          : _buildThumbnailUrls(session, coverId, 'IMAGE'),
+    );
   }
 
   PersonSummary? _mapPerson(

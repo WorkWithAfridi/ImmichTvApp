@@ -46,8 +46,10 @@ a `TvRegion`.
 
 Back always walks outward and never skips a level:
 
-- **Home:** content → its rail destination → Timeline → exit the app.
-  Search sits above Timeline on the rail, but Back still goes to Timeline.
+- **Home:** content → its rail destination → Home ("For you") → exit the app.
+  Search sits above Home on the rail, but Back still goes to Home. Each
+  Home shelf is its own region: Left and Right move along it, Up and Down
+  move to the shelf above or below at the same column.
 - **Pushed screens** (collection, viewer, PIN unlock): pop the route; the
   previous screen restores focus.
 - **Onboarding:** credentials → sign-in method → server → profile picker

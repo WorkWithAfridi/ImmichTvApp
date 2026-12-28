@@ -77,7 +77,7 @@ void main() {
     );
     await settle(tester);
     await press(tester, LogicalKeyboardKey.arrowLeft);
-    expect(focusedLabel(), 'rail-timeline');
+    expect(focusedLabel(), 'rail-home');
     await press(tester, LogicalKeyboardKey.arrowUp);
     expect(focusedLabel(), 'rail-search');
     await press(tester, LogicalKeyboardKey.enter);

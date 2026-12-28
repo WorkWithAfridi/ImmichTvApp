@@ -23,7 +23,8 @@ void main() {
     );
     await settle(tester);
     await press(tester, LogicalKeyboardKey.arrowLeft);
-    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.arrowDown); // Timeline
+    await press(tester, LogicalKeyboardKey.arrowDown); // Favorites
     expect(focusedLabel(), 'rail-favorites');
     await press(tester, LogicalKeyboardKey.enter);
     await settle(tester);

@@ -138,7 +138,7 @@ class SectionActions extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (sort != null) sort,
+          ?sort,
           if (sort != null && onSlideshow != null)
             const SizedBox(width: Space.s16),
           if (onSlideshow != null)

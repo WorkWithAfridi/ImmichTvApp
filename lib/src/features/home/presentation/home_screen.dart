@@ -22,11 +22,12 @@ import '../../search/presentation/search_section.dart';
 import '../../search/presentation/view_models/search_view_model.dart';
 import '../../settings/presentation/settings_section.dart';
 import '../../settings/presentation/view_models/settings_view_model.dart';
+import 'for_you_section.dart';
 import 'widgets/connectivity_banner.dart';
 
 /// The signed-in TV shell: a navigation rail and one library section.
 ///
-/// Back walks outward and never traps: content → rail → Timeline → exit.
+/// Back walks outward and never traps: content → rail → Home → exit.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.session});
 
@@ -59,6 +60,7 @@ class HomeScreen extends StatelessWidget {
 /// bottom.
 const _tabs = <LibraryTab>[
   LibraryTab.search,
+  LibraryTab.home,
   LibraryTab.timeline,
   LibraryTab.favorites,
   LibraryTab.albums,
@@ -73,6 +75,11 @@ const _destinations = <ZoraNavDestination>[
     icon: Icons.search_rounded,
     selectedIcon: Icons.search_rounded,
     label: 'Search',
+  ),
+  ZoraNavDestination(
+    icon: Icons.home_outlined,
+    selectedIcon: Icons.home_rounded,
+    label: 'Home',
   ),
   ZoraNavDestination(
     icon: Icons.photo_library_outlined,
@@ -154,19 +161,25 @@ class _HomeShellState extends State<_HomeShell> {
   /// when the section stays empty.
   void _focusContentSoon() {
     final origin = FocusManager.instance.primaryFocus;
-    final started = DateTime.now();
+    var frames = 0;
     void attempt() {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         final focus = FocusManager.instance.primaryFocus;
         if (focus != origin && _contentHasFocus) return;
         if (focus != origin && _railHasFocus) return;
-        if (_viewModel.state.status == LibraryLoadStatus.loading) {
+        final state = _viewModel.state;
+        if (state.status == LibraryLoadStatus.loading ||
+            (state.selectedTab == LibraryTab.home &&
+                state.status == LibraryLoadStatus.success &&
+                !state.hasPreloadedSections)) {
           attempt(); // The next state change brings a frame.
           return;
         }
         if (_content.currentState?.focusRememberedOrFirst() == true) return;
-        if (DateTime.now().difference(started) < _contentFocusPatience) {
+        // Counted in frames rather than wall time so tests on a fake clock
+        // see the same patience as a TV.
+        if (++frames < _contentFocusPatienceFrames) {
           attempt();
           WidgetsBinding.instance.scheduleFrame();
           return;
@@ -178,7 +191,8 @@ class _HomeShellState extends State<_HomeShell> {
     attempt();
   }
 
-  static const _contentFocusPatience = Duration(milliseconds: 1500);
+  /// About a second and a half at 60 fps.
+  static const _contentFocusPatienceFrames = 90;
 
   bool get _contentHasFocus => _content.currentState?.node.hasFocus ?? false;
 
@@ -193,9 +207,9 @@ class _HomeShellState extends State<_HomeShell> {
       _focusRail();
       return;
     }
-    if (_viewModel.state.selectedTab != LibraryTab.timeline) {
-      _viewModel.selectTab(LibraryTab.timeline);
-      _railNodes[_tabs.indexOf(LibraryTab.timeline)].requestFocus();
+    if (_viewModel.state.selectedTab != LibraryTab.home) {
+      _viewModel.selectTab(LibraryTab.home);
+      _railNodes[_tabs.indexOf(LibraryTab.home)].requestFocus();
       return;
     }
     SystemNavigator.pop();
@@ -271,6 +285,10 @@ class _HomeShellState extends State<_HomeShell> {
   Widget _section(LibraryTab tab) {
     final session = widget.session;
     return switch (tab) {
+      LibraryTab.home => ForYouSection(
+        session: session,
+        onSeeAll: (tab) => _open(_tabs.indexOf(tab)),
+      ),
       LibraryTab.search => SearchSection(session: session),
       LibraryTab.timeline => TimelineSection(session: session),
       LibraryTab.favorites => FavoritesSection(session: session),

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/design_system/components/authenticated_asset_image.dart';
 import '../../../../core/design_system/components/zora_status_view.dart';
 import '../../../../core/domain/entities/authenticated_session.dart';
+import '../../../../core/domain/entities/album_summary.dart';
 import '../../../../core/domain/entities/person_summary.dart';
 import '../../domain/asset_collection_source.dart';
 import '../../domain/asset_grouping.dart';
@@ -97,7 +98,7 @@ class AlbumsSection extends StatelessWidget {
       ),
       card: (context, album, index) => CollectionCard(
         autofocus: index == 0,
-        artwork: const CollectionGlyph(icon: Icons.photo_album_outlined),
+        artwork: AlbumArtwork(session: session, album: album),
         title: album.name,
         subtitle: photoCount(album.assetCount),
         onPressed: () => AssetCollectionScreen.open(
@@ -135,7 +136,7 @@ class PeopleSection extends StatelessWidget {
         return CollectionCard(
           autofocus: index == 0,
           circular: true,
-          artwork: _PersonArtwork(session: session, person: person),
+          artwork: PersonArtwork(session: session, person: person),
           title: source.title,
           subtitle: photoCount(person.assetCount),
           onPressed: () => AssetCollectionScreen.open(
@@ -149,8 +150,31 @@ class PeopleSection extends StatelessWidget {
   }
 }
 
-class _PersonArtwork extends StatelessWidget {
-  const _PersonArtwork({required this.session, required this.person});
+/// The album's cover photo, or an album glyph when it has none.
+class AlbumArtwork extends StatelessWidget {
+  const AlbumArtwork({super.key, required this.session, required this.album});
+
+  final AuthenticatedSession session;
+  final AlbumSummary album;
+
+  @override
+  Widget build(BuildContext context) {
+    if (album.coverUrls.isEmpty) {
+      return const CollectionGlyph(icon: Icons.photo_album_outlined);
+    }
+    return AuthenticatedAssetImage(
+      imageUrls: album.coverUrls,
+      accessToken: session.accessToken,
+      authMethod: session.authMethod,
+      requiresAuth: album.coverRequiresAuth,
+      placeholderIcon: Icons.photo_album_outlined,
+    );
+  }
+}
+
+/// A person's face, or their initial when the server has no thumbnail.
+class PersonArtwork extends StatelessWidget {
+  const PersonArtwork({super.key, required this.session, required this.person});
 
   final AuthenticatedSession session;
   final PersonSummary person;

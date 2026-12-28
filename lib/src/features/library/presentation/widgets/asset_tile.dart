@@ -22,6 +22,7 @@ class AssetTile extends StatelessWidget {
     this.autofocus = false,
     this.focusNode,
     this.prefetchUrls,
+    this.hero = true,
   });
 
   final AuthenticatedSession session;
@@ -29,6 +30,10 @@ class AssetTile extends StatelessWidget {
   final VoidCallback onPressed;
   final bool autofocus;
   final FocusNode? focusNode;
+
+  /// Whether the thumbnail flies into the viewer. Turn off where the same
+  /// asset can appear twice on one screen, which would clash hero tags.
+  final bool hero;
 
   /// Thumbnails near this tile, warmed when it takes focus. Computed lazily
   /// so building a row does not walk the asset list.
@@ -71,7 +76,7 @@ class AssetTile extends StatelessWidget {
                     accessToken: session.accessToken,
                     authMethod: session.authMethod,
                     requiresAuth: asset.requiresAuth,
-                    heroTag: 'asset-${asset.id}',
+                    heroTag: hero ? 'asset-${asset.id}' : null,
                     placeholderIcon: asset.isVideo
                         ? Icons.smart_display_outlined
                         : Icons.photo_outlined,

@@ -4,6 +4,7 @@
 
 Highlights for this release:
 
+- **"For you" home** — the app now opens on Home: shelves of On this day, your latest photos, favorites, albums (with their cover photos), people and places. Each shelf ends in "See all", and Back from any section returns to Home.
 - **Screensaver** — after 10 idle minutes (or 5, 15, 30, or off in Settings) the TV shows your memories, favorites or whole library with a slow pan and zoom, the time, and when and where each photo was taken. Any key, including OK, only wakes the screen and returns to where you were.
 - **TV screen saver** — Settings → Screensaver → "Show when the app is closed" offers a profile's photos as the Android TV system screen saver ("Immich TV photos"). It works only for profiles without a PIN and shows just a clock otherwise.
 - **Slideshow from anywhere** — albums, people, places, memories, Favorites and search results have a Slideshow button. The setup adds Shuffle and a slow pan-and-zoom, and remembers your last choice.

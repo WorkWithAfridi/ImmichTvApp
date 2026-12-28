@@ -16,7 +16,7 @@ void main() {
     expect(focusedLabel(), isNot(startsWith('rail-')));
 
     await press(tester, LogicalKeyboardKey.arrowLeft);
-    expect(focusedLabel(), 'rail-timeline');
+    expect(focusedLabel(), 'rail-home');
     await endTv(tester);
   });
 
@@ -30,6 +30,7 @@ void main() {
     );
     await settle(tester);
     await press(tester, LogicalKeyboardKey.arrowLeft);
+    await press(tester, LogicalKeyboardKey.arrowDown); // Timeline
     await press(tester, LogicalKeyboardKey.arrowDown); // Favorites
     await press(tester, LogicalKeyboardKey.arrowDown); // Albums
     expect(focusedLabel(), 'rail-albums');
@@ -39,7 +40,7 @@ void main() {
     await endTv(tester);
   });
 
-  testWidgets('Back walks content, rail, Timeline', (tester) async {
+  testWidgets('Back walks content, rail, Home', (tester) async {
     await pumpTv(
       tester,
       HomeScreen(session: demoSession()),
@@ -47,15 +48,16 @@ void main() {
     );
     await settle(tester);
     await press(tester, LogicalKeyboardKey.arrowLeft);
-    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.arrowDown); // Timeline
+    await press(tester, LogicalKeyboardKey.arrowDown); // Favorites
     await press(tester, LogicalKeyboardKey.enter); // open Favorites
     expect(focusedLabel(), isNot(startsWith('rail-')));
 
     await press(tester, LogicalKeyboardKey.escape);
     expect(focusedLabel(), 'rail-favorites');
     await press(tester, LogicalKeyboardKey.escape);
-    expect(focusedLabel(), 'rail-timeline');
-    expect(find.text('All years'), findsOneWidget);
+    expect(focusedLabel(), 'rail-home');
+    expect(find.text('For you'), findsOneWidget);
     await endTv(tester);
   });
 }
