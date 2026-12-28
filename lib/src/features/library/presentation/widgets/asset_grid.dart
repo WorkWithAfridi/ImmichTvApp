@@ -177,7 +177,7 @@ class _AssetGridState extends State<AssetGrid> {
     return LayoutBuilder(
       builder: (context, constraints) {
         // Room on every side for the focus ring and scale of edge tiles.
-        const inset = Space.s8;
+        const inset = Space.s16;
         final width = constraints.maxWidth - inset * 2;
         final columns = widget.columns;
         final tile = (width - TvMetrics.gridGap * (columns - 1)) / columns;
@@ -194,7 +194,12 @@ class _AssetGridState extends State<AssetGrid> {
             child: ListView.builder(
               key: PageStorageKey<String>(widget.storageKey),
               controller: _controller,
-              padding: const EdgeInsets.all(inset),
+              padding: const EdgeInsets.fromLTRB(
+                inset,
+                inset,
+                inset,
+                TvMetrics.scrollEnd,
+              ),
               cacheExtent: rowHeight * 2,
               itemCount: _rows.length,
               itemBuilder: (context, index) => switch (_rows[index]) {

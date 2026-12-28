@@ -20,8 +20,14 @@ class TvShelf extends StatefulWidget {
     required this.height,
     this.gap = TvMetrics.gridGap,
     this.padding = EdgeInsets.zero,
+    this.bleedRight = 0,
     this.debugLabel,
   });
+
+  /// How far the row runs past its box to the right, so items slide off the
+  /// screen edge instead of being cut at the content margin. Ancestors must
+  /// not clip horizontally.
+  final double bleedRight;
 
   final int itemCount;
 
@@ -127,16 +133,25 @@ class _TvShelfState extends State<TvShelf> {
         onKeyEvent: _onKey,
         child: SizedBox(
           height: widget.height,
-          child: ListView.builder(
-            controller: _controller,
-            scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.hardEdge,
-            padding: widget.padding,
-            itemExtent: _stride,
-            itemCount: widget.itemCount,
-            itemBuilder: (context, index) => Padding(
-              padding: EdgeInsets.only(right: widget.gap),
-              child: widget.itemBuilder(context, index, _nodeFor(index)),
+          child: LayoutBuilder(
+            builder: (context, constraints) => OverflowBox(
+              alignment: Alignment.centerLeft,
+              minWidth: constraints.maxWidth + widget.bleedRight,
+              maxWidth: constraints.maxWidth + widget.bleedRight,
+              child: ListView.builder(
+                controller: _controller,
+                scrollDirection: Axis.horizontal,
+                clipBehavior: Clip.hardEdge,
+                padding: widget.padding.copyWith(
+                  right: widget.padding.right + widget.bleedRight,
+                ),
+                itemExtent: _stride,
+                itemCount: widget.itemCount,
+                itemBuilder: (context, index) => Padding(
+                  padding: EdgeInsets.only(right: widget.gap),
+                  child: widget.itemBuilder(context, index, _nodeFor(index)),
+                ),
+              ),
             ),
           ),
         ),

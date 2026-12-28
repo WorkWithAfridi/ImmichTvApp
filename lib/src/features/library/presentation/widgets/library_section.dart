@@ -96,13 +96,13 @@ class GridSkeleton extends StatelessWidget {
         builder: (context, constraints) {
           final tile =
               (constraints.maxWidth -
-                  Space.s16 -
+                  Space.s32 -
                   TvMetrics.gridGap * (columns - 1)) /
               columns;
           if (tile <= 0) return const SizedBox.shrink();
           return ClipRect(
             child: Padding(
-              padding: const EdgeInsets.all(Space.s8),
+              padding: const EdgeInsets.all(Space.s16),
               child: Wrap(
                 spacing: TvMetrics.gridGap,
                 runSpacing: TvMetrics.gridGap,

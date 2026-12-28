@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/design_system/components/zora_buttons.dart';
 import '../../../../core/design_system/components/zora_status_view.dart';
+import '../../../../core/design_system/foundations/zora_layout.dart';
 import '../../../../core/domain/entities/authenticated_session.dart';
 import '../../../../core/tv/tv_shelf.dart';
 import '../view_models/library_state.dart';
@@ -86,6 +87,7 @@ class _YearShelf extends StatelessWidget {
       height: 48,
       gap: 8,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      bleedRight: TvMetrics.contentRight,
       itemBuilder: (context, index, focusNode) {
         final year = yearAt(index);
         return ZoraChip(

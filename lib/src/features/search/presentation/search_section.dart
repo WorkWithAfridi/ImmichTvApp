@@ -163,6 +163,7 @@ class _SearchSectionState extends State<SearchSection> {
               debugLabel: 'search-input',
               primary: true,
               child: SingleChildScrollView(
+                padding: const EdgeInsets.only(bottom: TvMetrics.scrollEnd),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -379,6 +380,7 @@ class _IdleSuggestions extends StatelessWidget {
     );
 
     return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: TvMetrics.scrollEnd),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

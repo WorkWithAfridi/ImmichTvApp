@@ -111,7 +111,7 @@ class CollectionGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        const inset = Space.s8;
+        const inset = Space.s16;
         const gap = Space.s24;
         final width = constraints.maxWidth - inset * 2;
         final tile = (width - gap * (columns - 1)) / columns;
@@ -121,7 +121,12 @@ class CollectionGrid extends StatelessWidget {
           primary: true,
           child: GridView.builder(
             key: PageStorageKey<String>(storageKey),
-            padding: const EdgeInsets.all(inset),
+            padding: const EdgeInsets.fromLTRB(
+              inset,
+              inset,
+              inset,
+              TvMetrics.scrollEnd,
+            ),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: columns,
               crossAxisSpacing: gap,
