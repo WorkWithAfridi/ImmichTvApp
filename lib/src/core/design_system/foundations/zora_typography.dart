@@ -2,7 +2,7 @@ import 'package:flutter/painting.dart';
 
 import 'zora_colors.dart';
 
-/// ZORA's TV type scale on the 1080 × 608 TV canvas (docs/design/tokens.json
+/// ZORA's TV type scale on the 1280 × 720 TV canvas (docs/design/tokens.json
 /// → `tv.typography`). Manrope sets headings, Inter sets body and controls.
 /// Both are bundled under `assets/fonts/`; nothing is fetched at runtime.
 abstract final class ZoraType {

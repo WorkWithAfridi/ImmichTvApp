@@ -35,7 +35,7 @@ feature notes, platform guidance, or release guidance are indexed in
   [docs/architecture/tv-focus.md](docs/architecture/tv-focus.md) (regions,
   initial focus, Back walks outward).
 - Build UI with ZORA tokens and components (dark only, grayscale, one TV
-  layout on a 1080 × 608 dp canvas); no raw colours or sizes in features. See
+  layout on a 1280 × 720 dp canvas); no raw colours or sizes in features. See
   [docs/design/DESIGN_SYSTEM.md](docs/design/DESIGN_SYSTEM.md) and the
   `zora-studio` skill.
 - Keep library operations read-only. Authentication and media access stay

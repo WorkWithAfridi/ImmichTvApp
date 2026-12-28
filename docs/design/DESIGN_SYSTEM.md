@@ -11,9 +11,9 @@ use it for screen work and design QA.
   in dim rooms and photos read best on black; there is no light theme.
 - **Grayscale UI.** Colour comes only from photos and video. Status uses a
   glyph and words (for example ✓ "Connected"), never colour alone.
-- **One TV layout.** Every screen is designed for a 1080 × 608 dp canvas.
+- **One TV layout.** Every screen is designed for a 1280 × 720 dp canvas.
   `TvCanvas` scales that canvas to the display, so 720p, 1080p and 4K look the
-  same. Android TVs report a 960 dp window, so the UI draws at about 0.89 of
+  same. Android TVs report a 960 dp window, so the UI draws at 0.75 of
   canvas size; change `TvMetrics.canvasWidth` to zoom the whole app. Phones
   in landscape get the same TV layout; phones in portrait offer the phone
   remote instead (`MobileExperienceShell`).
@@ -34,7 +34,7 @@ Use the tokens above; add a token when a value is genuinely new.
 
 ## TV metrics
 
-- Canvas 1080 × 608 dp; safe area 54 dp horizontal, 30 dp vertical
+- Canvas 1280 × 720 dp; safe area 64 dp horizontal, 36 dp vertical
   (`TvMetrics.safe`, 5 % of the canvas). Keep text and controls inside it.
 - Type: display 40, h1 30, h2 24, h3 20, title / body 16, secondary 14,
   control 15, label 12.

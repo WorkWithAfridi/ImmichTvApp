@@ -22,7 +22,7 @@ bootstrap -> saved-profile picker OR onboarding -> authenticated home
 ```
 
 `AppShell` renders the current stage. Every screen uses one TV layout on a
-1080 × 608 dp canvas that `TvCanvas` scales to the display. On compact native
+1280 × 720 dp canvas that `TvCanvas` scales to the display. On compact native
 Android/iOS viewports `MobileExperienceShell` adds a TV / Remote switch: in
 landscape the phone shows the TV layout, in portrait it offers the remote. The
 phone remote never replaces the TV onboarding or library routes.

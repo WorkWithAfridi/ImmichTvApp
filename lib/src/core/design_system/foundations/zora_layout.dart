@@ -3,15 +3,15 @@ import 'package:flutter/widgets.dart';
 export '../tokens/studio_tokens.dart' show Radii, Space, StudioMotion;
 
 /// The TV adaptation of ZORA's geometry (docs/design/tokens.json → `tv`).
-/// Values are logical dp on the 1080 × 608 TV canvas that `TvCanvas` keeps
+/// Values are logical dp on the 1280 × 720 TV canvas that `TvCanvas` keeps
 /// constant across 720p, 1080p, 4K and desktop windows. Android TVs report a
-/// 960 dp window, so the canvas draws everything at 960 / 1080 ≈ 0.89 scale.
+/// 960 dp window, so the canvas draws everything at 960 / 1280 = 0.75 scale.
 abstract final class TvMetrics {
-  static const canvasWidth = 1080.0;
+  static const canvasWidth = 1280.0;
 
   /// Overscan-safe margins: 5 % of the canvas. Backgrounds bleed past them.
-  static const safeHorizontal = 54.0;
-  static const safeVertical = 30.0;
+  static const safeHorizontal = 64.0;
+  static const safeVertical = 36.0;
   static const safe = EdgeInsets.symmetric(
     horizontal: safeHorizontal,
     vertical: safeVertical,

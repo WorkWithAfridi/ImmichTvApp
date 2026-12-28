@@ -124,36 +124,47 @@ class _ZoraNavRailState extends State<ZoraNavRail> {
             TvMetrics.safeVertical,
           ),
           child: ClipRect(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (widget.header != null)
-                  SizedBox(
-                    height: TvMetrics.controlHeight,
-                    child: Row(
+            // Settings sits at the bottom; in a window too short for every
+            // destination the rail scrolls instead of overflowing.
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(
-                          width: ZoraNavRail._itemCollapsed,
-                          child: Center(child: widget.header),
-                        ),
-                        if (_expanded && widget.headerLabel != null)
-                          Flexible(
-                            child: Text(
-                              widget.headerLabel!,
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.fade,
-                              style: ZoraType.title,
+                        if (widget.header != null)
+                          SizedBox(
+                            height: TvMetrics.controlHeight,
+                            child: Row(
+                              children: [
+                                SizedBox(
+                                  width: ZoraNavRail._itemCollapsed,
+                                  child: Center(child: widget.header),
+                                ),
+                                if (_expanded && widget.headerLabel != null)
+                                  Flexible(
+                                    child: Text(
+                                      widget.headerLabel!,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.fade,
+                                      style: ZoraType.title,
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
+                        const SizedBox(height: Space.s12),
+                        for (var i = 0; i < mainCount; i++) item(i),
+                        const Spacer(),
+                        for (var i = mainCount; i < count; i++) item(i),
                       ],
                     ),
                   ),
-                const SizedBox(height: Space.s12),
-                for (var i = 0; i < mainCount; i++) item(i),
-                const Spacer(),
-                for (var i = mainCount; i < count; i++) item(i),
-              ],
+                ),
+              ),
             ),
           ),
         ),
