@@ -188,6 +188,30 @@ void main() {
     expect(find.text('Add profile'), findsOneWidget);
   });
 
+  testWidgets('Add profile opens an empty server form', (tester) async {
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ImmichTvApp(
+        authRepository: FakeAuthRepository(restoredSession: _demoSession()),
+        assetImageRepository: FakeAssetImageRepository(),
+        serverRepository: FakeServerRepository(),
+        mediaRepository: FakeMediaRepository(),
+      ),
+    );
+    await _settleAppFlow(tester);
+
+    await tester.tap(find.text('Add profile'));
+    await _settleAppFlow(tester);
+
+    final field = tester.widget<TextField>(
+      find.widgetWithText(TextField, 'Immich server URL'),
+    );
+    expect(field.controller!.text, isEmpty);
+  });
+
   testWidgets('walks through validation and sign-in into home shell', (
     tester,
   ) async {

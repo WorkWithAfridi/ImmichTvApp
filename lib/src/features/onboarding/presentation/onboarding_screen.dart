@@ -70,12 +70,8 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   @override
   void initState() {
     super.initState();
-    if (kDebugMode) {
-      _serverController.text = DemoMode.serverUrl;
-      _emailController.text = DemoMode.email;
-      _passwordController.text = DemoMode.password;
-      _apiKeyController.text = 'demo-api-key';
-    }
+    // Fields always start empty, including Add profile from the picker: a
+    // new profile is a new account, and leftover text gets typed onto.
     _pinDigitControllers = List.generate(4, (_) => TextEditingController());
     _confirmPinDigitControllers = List.generate(
       4,
