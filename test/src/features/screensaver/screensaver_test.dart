@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:immichtv/src/core/domain/entities/asset_sort_order.dart';
 import 'package:immichtv/src/core/domain/entities/asset_summary.dart';
@@ -12,6 +14,9 @@ import 'package:immichtv/src/features/home/presentation/home_screen.dart';
 import 'package:immichtv/src/features/mock/data/mock_media_repository.dart';
 import 'package:immichtv/src/features/screensaver/domain/screensaver_feed.dart';
 import 'package:immichtv/src/features/screensaver/presentation/screensaver_screen.dart';
+import 'package:immichtv/src/features/screensaver/presentation/system_screensaver_app.dart';
+import 'package:immichtv/src/core/design_system/components/immich_logo.dart';
+import 'package:immichtv/src/core/design_system/components/ken_burns.dart';
 
 import '../../../support/tv_harness.dart';
 
@@ -154,5 +159,45 @@ void main() {
     await tester.pump(const Duration(hours: 1));
     await settle(tester);
     expect(find.byType(ScreensaverScreen), findsNothing);
+  });
+
+  test('the system screensaver profile can be chosen and cleared', () {
+    const settings = ScreensaverSettings();
+    final chosen = settings.copyWith(systemProfileId: 'p1');
+    expect(chosen.systemProfileId, 'p1');
+    expect(chosen.copyWith(idleMinutes: 5).systemProfileId, 'p1');
+    expect(chosen.copyWith(clearSystemProfile: true).systemProfileId, isNull);
+  });
+
+  testWidgets('system screensaver shows the clock until photos load', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final content = Completer<SystemScreensaverContent?>();
+    await tester.pumpWidget(SystemScreensaverApp(loader: () => content.future));
+    await tester.pump();
+    expect(find.byType(ImmichLogo), findsOneWidget);
+    expect(find.byType(KenBurns), findsNothing);
+
+    content.complete(
+      SystemScreensaverContent(
+        session: demoSession(),
+        photos: [_asset('a'), _asset('b')],
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byType(ImmichLogo), findsNothing);
+    expect(find.byType(KenBurns), findsOneWidget);
+  });
+
+  testWidgets('system screensaver stays a clock without a usable profile', (
+    tester,
+  ) async {
+    await tester.pumpWidget(SystemScreensaverApp(loader: () async => null));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byType(ImmichLogo), findsOneWidget);
   });
 }

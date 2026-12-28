@@ -20,6 +20,7 @@ class ScreensaverSettings extends Equatable {
   const ScreensaverSettings({
     this.idleMinutes = defaultIdleMinutes,
     this.source = ScreensaverSource.memories,
+    this.systemProfileId,
   });
 
   /// The app holds a wake lock so photos stay up, which also stops the TV's
@@ -32,19 +33,32 @@ class ScreensaverSettings extends Equatable {
   final int idleMinutes;
   final ScreensaverSource source;
 
+  /// The saved profile whose photos the Android TV system screensaver shows
+  /// while the app is closed, or null when that is off. Only profiles without
+  /// a PIN can be used; the screensaver shows just a clock otherwise.
+  final String? systemProfileId;
+
   bool get enabled => idleMinutes > 0;
 
   Duration get idleTimeout => Duration(minutes: idleMinutes);
 
-  ScreensaverSettings copyWith({int? idleMinutes, ScreensaverSource? source}) {
+  ScreensaverSettings copyWith({
+    int? idleMinutes,
+    ScreensaverSource? source,
+    String? systemProfileId,
+    bool clearSystemProfile = false,
+  }) {
     return ScreensaverSettings(
       idleMinutes: idleMinutes ?? this.idleMinutes,
       source: source ?? this.source,
+      systemProfileId: clearSystemProfile
+          ? null
+          : systemProfileId ?? this.systemProfileId,
     );
   }
 
   @override
-  List<Object?> get props => [idleMinutes, source];
+  List<Object?> get props => [idleMinutes, source, systemProfileId];
 }
 
 /// Device-wide screensaver options. Listen to [settings] to react to changes

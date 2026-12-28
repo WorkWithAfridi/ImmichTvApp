@@ -16,6 +16,7 @@ class PlatformScreensaverPreferences implements ScreensaverPreferences {
 
   static const _idleMinutesKey = 'immichtv.screensaver.idleMinutes';
   static const _sourceKey = 'immichtv.screensaver.source';
+  static const _systemProfileKey = 'immichtv.screensaver.systemProfileId';
 
   @override
   Future<void> load() async {
@@ -26,6 +27,7 @@ class PlatformScreensaverPreferences implements ScreensaverPreferences {
             prefs.getInt(_idleMinutesKey) ??
             ScreensaverSettings.defaultIdleMinutes,
         source: ScreensaverSource.fromName(prefs.getString(_sourceKey)),
+        systemProfileId: prefs.getString(_systemProfileKey),
       );
     } catch (_) {
       // Keep the defaults when preferences are unavailable.
@@ -39,6 +41,12 @@ class PlatformScreensaverPreferences implements ScreensaverPreferences {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(_idleMinutesKey, settings.idleMinutes);
       await prefs.setString(_sourceKey, settings.source.name);
+      final profileId = settings.systemProfileId;
+      if (profileId == null) {
+        await prefs.remove(_systemProfileKey);
+      } else {
+        await prefs.setString(_systemProfileKey, profileId);
+      }
     } catch (_) {
       // The in-memory value still applies for this session.
     }

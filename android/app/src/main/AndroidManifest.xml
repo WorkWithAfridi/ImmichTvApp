@@ -68,6 +68,19 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- System screensaver ("Screen saver" / "Ambient mode" in TV settings).
+             Opt-in per profile in the app's Settings; shows only a clock until
+             a profile without a PIN is chosen. -->
+        <service
+            android:name=".ImmichDreamService"
+            android:exported="true"
+            android:label="Immich TV photos"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

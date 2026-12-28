@@ -1,5 +1,7 @@
 import '../../../core/domain/repositories/screensaver_preferences.dart';
+import '../../../platform/screensaver/system_screensaver_channel.dart';
 import '../../screensaver/presentation/screensaver_host.dart';
+import '../../screensaver/presentation/system_screensaver_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -222,7 +224,10 @@ class _SettingsList extends StatelessWidget {
                 },
               ),
               const _GroupLabel('Screensaver'),
-              const _ScreensaverRows(),
+              _ScreensaverRows(
+                profileId: state.profileId,
+                pinEnabled: state.pinEnabled,
+              ),
               const _GroupLabel('Server'),
               ZoraInfoRow(
                 leading: Icons.dns_outlined,
@@ -290,7 +295,10 @@ class _PhoneRemoteRows extends StatelessWidget {
 /// Each row cycles through its choices on select, which needs no dialog and
 /// works the same from a remote, a keyboard or a phone.
 class _ScreensaverRows extends StatelessWidget {
-  const _ScreensaverRows();
+  const _ScreensaverRows({required this.profileId, required this.pinEnabled});
+
+  final String? profileId;
+  final bool pinEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -331,8 +339,61 @@ class _ScreensaverRows extends StatelessWidget {
               subtitle: 'Press any key to come back',
               onPressed: () => ScreensaverHost.startNow(context),
             ),
+            if (SystemScreensaverChannel.isSupported && profileId != null)
+              _SystemScreensaverRow(
+                settings: settings,
+                profileId: profileId!,
+                pinEnabled: pinEnabled,
+              ),
           ],
         );
+      },
+    );
+  }
+}
+
+/// Opts this profile in to the Android TV system screensaver, which runs
+/// while the app is closed. A profile with a PIN can't be used, because
+/// nobody unlocks the TV before it starts.
+class _SystemScreensaverRow extends StatelessWidget {
+  const _SystemScreensaverRow({
+    required this.settings,
+    required this.profileId,
+    required this.pinEnabled,
+  });
+
+  final ScreensaverSettings settings;
+  final String profileId;
+  final bool pinEnabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final preferences = context.read<ScreensaverPreferences>();
+    final on = !pinEnabled && settings.systemProfileId == profileId;
+    return ZoraSwitchRow(
+      leading: Icons.tv_outlined,
+      title: 'Show when the app is closed',
+      subtitle: pinEnabled
+          ? 'Turn off the profile PIN first. Photos from a profile with a '
+                'PIN never show while the app is closed.'
+          : on
+          ? 'Choose "Immich TV photos" as the screen saver in the TV '
+                'settings.'
+          : "Use this profile's photos as the TV's own screen saver.",
+      value: on,
+      onChanged: (value) async {
+        if (pinEnabled) return;
+        if (value) {
+          await preferences.update(
+            settings.copyWith(systemProfileId: profileId),
+          );
+          await SystemScreensaverChannel.openSystemSettings();
+        } else {
+          await preferences.update(settings.copyWith(clearSystemProfile: true));
+          try {
+            await systemScreensaverSessionStorage().clearSession();
+          } catch (_) {}
+        }
       },
     );
   }

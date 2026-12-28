@@ -26,6 +26,9 @@ class ScreensaverScreen extends StatefulWidget {
   });
 
   static const defaultInterval = Duration(seconds: 12);
+
+  /// For an empty screensaver (just the clock); no image is requested.
+  static const noAuth = ImmichAuthMethod.password;
   static const crossfade = Duration(milliseconds: 1600);
 
   final List<AssetSummary> assets;

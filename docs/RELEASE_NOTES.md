@@ -5,6 +5,7 @@
 Highlights for this release:
 
 - **Screensaver** — after 10 idle minutes (or 5, 15, 30, or off in Settings) the TV shows your memories, favorites or whole library with a slow pan and zoom, the time, and when and where each photo was taken. Any key, including OK, only wakes the screen and returns to where you were.
+- **TV screen saver** — Settings → Screensaver → "Show when the app is closed" offers a profile's photos as the Android TV system screen saver ("Immich TV photos"). It works only for profiles without a PIN and shows just a clock otherwise.
 - **Search** — a new Search destination at the top of the rail. Describe a photo ("beach at sunset") and Immich smart search finds it, or search by file name; results update as you type, and recent searches and suggestions are one press away.
 - **Straight to sign-in** — onboarding opens on the server form; the separate "select input method" step is gone. "Type on your phone" and "Use system keyboard" sit above the field.
 - **Faster typing on the TV keyboard** — server addresses get a digit row and `https://`, `http://`, `:2283`, `.com` and `/` keys; email gets `@` and domain keys. Rows wrap at their ends, holding select on Delete keeps deleting, and Shift reaches caps lock without a double press.
