@@ -1,9 +1,10 @@
 # Release Notes
 
-## Unreleased
+## 3.0.0+25
 
 Highlights for this release:
 
+- **A new look** — Immich TV is redesigned in the ZORA style: black, white and grays, so your photos carry the color, with a clear focus ring on every screen and a new app icon. Text and controls are sized for the couch, so a 65-inch 4K TV no longer looks zoomed in.
 - **Server addresses that just work** — type `photos.example.com`, `192.168.1.20`, `nas.local` or paste a page URL from your browser: the TV tries HTTPS first for internet hosts, HTTP and port 2283 for local ones, and keeps the address the server redirects to. This fixes sign-in on servers that redirect HTTP to HTTPS, and on reverse proxies that serve Immich under a path such as `/immich`. A sign-in page in front of Immich (Cloudflare Access, Authelia) or an untrusted certificate now gets its own explanation.
 - **API keys** — spaces or line breaks inside a pasted key are removed, and a key missing permissions says what to grant.
 - **"For you" home** — the app now opens on Home: shelves of On this day, your latest photos, favorites, albums (with their cover photos), people and places. Each shelf ends in "See all", and Back from any section returns to Home.
@@ -17,6 +18,7 @@ Highlights for this release:
 - **Any keyboard works** — a Bluetooth or USB keyboard and the remote's number keys type into the field, including PINs.
 - **Phone and BLE typing respect the field** — text lands at the caret (never at the start), PIN fields take digits only and submit when complete, and the phone offers typing while the TV keyboard is focused.
 - **A better phone remote** — the phone app and the TV's browser companion are redesigned in ZORA. Typing on the phone appears on the TV as you type, with no Send button; Done submits. Passwords stay hidden on the phone, and switching fields on the TV starts the phone text over. The round pad takes taps, holds to repeat, and swipes like a touchpad, and taps no longer get dropped while the TV responds.
+- **Readable dates** — the info panel and slideshow show "June 1, 2025 at 06:00" instead of raw timestamps.
 - **No focus traps** — Up and Down always leave a text field, in both keyboard modes; passwords can be shown with the remote.
 
 ## 2.0.0+24

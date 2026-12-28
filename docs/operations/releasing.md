@@ -16,7 +16,7 @@ of truth for exact CI behavior.
   prereleases. A pushed `v*` tag is validated against `pubspec.yaml`.
 - Release automation builds the APK, checksum, metadata, and generated release
   notes. The checked-in Play Store text is
-  [`../PLAY_STORE_RELEASE_NOTES.md`](../PLAY_STORE_RELEASE_NOTES.md) for the current 2.0.0 listing.
+  [`../PLAY_STORE_RELEASE_NOTES.md`](../PLAY_STORE_RELEASE_NOTES.md) for the current 3.0.0 listing.
 
 ## Before release
 
@@ -54,7 +54,7 @@ of truth for exact CI behavior.
 1. Download the GitHub release bundle and verify the APK checksum:
 
    ```sh
-   sha256sum -c ImmichTV.v2.0.0-24.apk.sha256
+   sha256sum -c ImmichTV.v3.0.0-25.apk.sha256
    ```
 
 2. Upload the APK or App Bundle to the Play Console and confirm Android TV /

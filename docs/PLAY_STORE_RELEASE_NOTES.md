@@ -1,13 +1,16 @@
 # Play Store release notes
 
-Use this text in the Play Console **What's new** field for version 2.0.0 (code 24). It is kept under 500 characters.
+Use this text in the Play Console **What's new** field for version 3.0.0 (code 25). It is kept under 500 characters.
 
-## 2.0.0
+## 3.0.0
 
-Set up Immich TV from your phone. Scan the QR on the TV, enter your Immich server and sign-in details on the phone, and finish sign-in on the TV.
+A new look and a lot more to do on the big screen.
 
-- No pairing code or approval step — scanning connects right away.
-- Use your phone as a remote: D-pad, Select/Back, text entry, and playback controls. Multiple phones can control the TV at once.
-- Cleaner TV navigation, resizable dialogs, and an animated app logo.
+- New design: your photos carry the color, with a clear focus ring and a UI sized for 4K TVs.
+- "For you" home with On this day, favorites, albums, people and places.
+- Smart search and voice search.
+- Slideshows from any album or search, plus a photo screensaver.
+- Phone remote with live typing and a touch pad.
+- Easier sign-in for local and cloud servers and API keys.
 
-Use phone setup and remote control only on a trusted home network.
+Use the phone remote only on a trusted home network.
