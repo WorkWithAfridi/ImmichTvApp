@@ -92,6 +92,8 @@ class ForYouSection extends StatelessWidget {
             ),
             content: () => SingleChildScrollView(
               key: const PageStorageKey<String>('for-you'),
+              // Shelves bleed past the column to the screen edge.
+              clipBehavior: Clip.none,
               padding: const EdgeInsets.only(bottom: TvMetrics.scrollEnd),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -350,20 +352,16 @@ class _Shelf extends StatelessWidget {
         TvRegion(
           debugLabel: 'shelf-$id',
           primary: first,
+          // The shelf runs past the content column to the screen's right
+          // edge, so cards slide off-screen instead of stopping at a margin.
           child: SizedBox(
             height: kind.itemHeight + _inset * 2,
-            child: ListView.separated(
-              key: PageStorageKey<String>('home-shelf-$id'),
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.all(_inset),
-              itemCount: itemCount + 1,
-              separatorBuilder: (_, _) =>
-                  const SizedBox(width: TvMetrics.gridGap + Space.s4),
-              itemBuilder: (context, index) => SizedBox(
-                width: kind.width,
-                child: index == itemCount
-                    ? _SeeAllCard(id: id, kind: kind, onPressed: onSeeAll)
-                    : itemBuilder(context, index, first && index == 0),
+            child: LayoutBuilder(
+              builder: (context, constraints) => OverflowBox(
+                alignment: Alignment.centerLeft,
+                minWidth: constraints.maxWidth + _bleed,
+                maxWidth: constraints.maxWidth + _bleed,
+                child: _list(),
               ),
             ),
           ),
@@ -371,6 +369,24 @@ class _Shelf extends StatelessWidget {
       ],
     );
   }
+
+  /// How far the home content stops short of the screen's right edge.
+  static const _bleed = TvMetrics.safeHorizontal - Space.s8;
+
+  Widget _list() => ListView.separated(
+    key: PageStorageKey<String>('home-shelf-$id'),
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.fromLTRB(_inset, _inset, _inset + _bleed, _inset),
+    itemCount: itemCount + 1,
+    separatorBuilder: (_, _) =>
+        const SizedBox(width: TvMetrics.gridGap + Space.s4),
+    itemBuilder: (context, index) => SizedBox(
+      width: kind.width,
+      child: index == itemCount
+          ? _SeeAllCard(id: id, kind: kind, onPressed: onSeeAll)
+          : itemBuilder(context, index, first && index == 0),
+    ),
+  );
 }
 
 class _SeeAllCard extends StatelessWidget {
