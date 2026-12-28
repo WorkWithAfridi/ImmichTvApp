@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Matches AppColors.darkBackground (#0A0A0C). -->
-    <color name="immich_splash_background">#0A0A0C</color>
+    <!-- ZoraColors.canvas (#080808). -->
+    <color name="immich_splash_background">#080808</color>
+    <color name="ic_launcher_background">#080808</color>
 </resources>

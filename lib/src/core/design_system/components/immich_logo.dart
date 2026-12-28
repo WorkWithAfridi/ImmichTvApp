@@ -1,10 +1,11 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import '../foundations/zora_colors.dart';
 
-/// Animated Immich-inspired flower mark, drawn with a painter so it stays
-/// sharp at any TV density and does not depend on a static cover image.
+/// Animated ZORA brand mark: eight gray petals around an open centre, drawn
+/// with a painter so it stays sharp at any TV density. The launcher icon, TV
+/// banner and store art are generated from the same geometry by
+/// `tool/brand/zora_mark.py`; keep the two in sync.
 class ImmichLogo extends StatefulWidget {
   const ImmichLogo({
     super.key,
@@ -63,12 +64,6 @@ class _ImmichLogoState extends State<ImmichLogo>
             });
             final rotation =
                 -0.35 + 0.35 * Curves.easeOutCubic.transform(value);
-            final centerScale = const Interval(
-              0.42,
-              0.78,
-              curve: Curves.easeOutBack,
-            ).transform(value);
-
             return SizedBox(
               width: widget.size,
               height: widget.size,
@@ -76,7 +71,6 @@ class _ImmichLogoState extends State<ImmichLogo>
                 painter: ImmichFlowerPainter(
                   petalScales: petalScales,
                   rotation: rotation,
-                  centerScale: centerScale,
                 ),
               ),
             );
@@ -91,66 +85,81 @@ class ImmichFlowerPainter extends CustomPainter {
   const ImmichFlowerPainter({
     required this.petalScales,
     required this.rotation,
-    required this.centerScale,
   });
 
-  // Clockwise from the top, sampled to match the Immich flower mark.
-  static const _petalColors = <Color>[
-    Color(0xFFF8715B), // coral
-    Color(0xFFFFA63C), // orange
-    Color(0xFFFFD34F), // yellow
-    Color(0xFFA7D94B), // lime
-    Color(0xFF22C6D4), // cyan
-    Color(0xFF3F86E8), // blue
-    Color(0xFF8E63D6), // violet
-    Color(0xFFEA6A9E), // pink
-  ];
+  // Clockwise from the top, light to dark. Keep in sync with PETAL_GRAYS,
+  // ORBIT, RADIUS and PETAL_ALPHA in tool/brand/zora_mark.py.
+  static const _petalGrays = <int>[245, 230, 210, 190, 170, 150, 130, 110];
+  static const _orbitRatio = 0.25;
+  static const _radiusRatio = 0.17;
+  static const _petalAlpha = 0.92;
 
   final List<double> petalScales;
   final double rotation;
-  final double centerScale;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final petalRadius = size.width * 0.29;
-    const orbitRatio = 0.215;
+    final petalRadius = size.width * _radiusRatio;
 
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate(rotation);
 
-    for (var index = 0; index < _petalColors.length; index++) {
+    Offset petalOffset(int index) {
+      final angle = index * 2 * pi / _petalGrays.length - pi / 2;
+      final orbit = size.width * _orbitRatio;
+      return Offset(cos(angle) * orbit, sin(angle) * orbit);
+    }
+
+    Paint petalPaint(int index) => Paint()
+      ..color = Color.fromARGB(
+        (255 * _petalAlpha).round(),
+        _petalGrays[index],
+        _petalGrays[index],
+        _petalGrays[index],
+      )
+      ..style = PaintingStyle.fill;
+
+    for (var index = 0; index < _petalGrays.length; index++) {
       final scale = petalScales[index];
       if (scale <= 0) {
         continue;
       }
+      canvas.drawCircle(
+        petalOffset(index),
+        petalRadius * scale,
+        petalPaint(index),
+      );
+    }
 
-      final angle = index * 2 * pi / _petalColors.length - pi / 2;
-      final orbit = size.width * orbitRatio;
-      final offset = Offset(cos(angle) * orbit, sin(angle) * orbit);
-      final paint = Paint()
-        ..color = _petalColors[index].withValues(alpha: 0.74)
-        ..blendMode = BlendMode.srcOver
-        ..style = PaintingStyle.fill;
-
-      canvas.drawCircle(offset, petalRadius * scale, paint);
+    // Close the pinwheel: the first petal also overlaps the last, so every
+    // petal sits over its clockwise predecessor.
+    final last = _petalGrays.length - 1;
+    if (petalScales[0] > 0 && petalScales[last] > 0) {
+      canvas.save();
+      canvas.clipPath(
+        Path()..addOval(
+          Rect.fromCircle(
+            center: petalOffset(last),
+            radius: petalRadius * petalScales[last],
+          ),
+        ),
+      );
+      canvas.drawCircle(
+        petalOffset(0),
+        petalRadius * petalScales[0],
+        petalPaint(0),
+      );
+      canvas.restore();
     }
 
     canvas.restore();
-
-    if (centerScale > 0) {
-      final centerPaint = Paint()
-        ..color = ZoraColors.text
-        ..style = PaintingStyle.fill;
-      canvas.drawCircle(center, size.width * 0.105 * centerScale, centerPaint);
-    }
   }
 
   @override
   bool shouldRepaint(covariant ImmichFlowerPainter oldDelegate) {
     return rotation != oldDelegate.rotation ||
-        centerScale != oldDelegate.centerScale ||
         !_sameScales(petalScales, oldDelegate.petalScales);
   }
 

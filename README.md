@@ -17,19 +17,19 @@ Immich TV is a TV-first, read-only client for browsing photos and videos on Andr
 
 ## Product showcase
 
-Browse a personal library from the couch with a remote-friendly interface. These screenshots show the timeline, library views, and shared-TV profile picker. Personal details and media are blurred in the privacy-focused examples.
+Browse a personal library from the couch with a remote-friendly interface. These screenshots come from the built-in demo profile on a Google TV emulator.
 
-| Timeline | People |
+| Timeline | Search |
 |:---:|:---:|
-| ![Immich TV timeline with year navigation](assets/readme/timeline.png) | ![People gallery with blurred personal details](assets/readme/people.png) |
+| ![Timeline with year chips and day-grouped photos](assets/brand/screenshots/timeline.png) | ![Search with the on-screen keyboard and results for "beach"](assets/brand/screenshots/search.png) |
 
-| Favorites | Memories |
+| Viewer | Navigation |
 |:---:|:---:|
-| ![Favorites gallery](assets/readme/favorites.png) | ![Memories screen with blurred media](assets/readme/memories.png) |
+| ![Full-screen photo viewer with remote controls](assets/brand/screenshots/viewer.png) | ![Expanded navigation rail](assets/brand/screenshots/navigation.png) |
 
 | Places | Profiles |
 |:---:|:---:|
-| ![Places gallery](assets/readme/places.png) | ![Profile picker with private profile details blurred](assets/readme/profiles.png) |
+| ![Places grid](assets/brand/screenshots/places.png) | ![Profile picker](assets/brand/screenshots/profiles.png) |
 
 ## Features
 

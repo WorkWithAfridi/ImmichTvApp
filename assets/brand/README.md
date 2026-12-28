@@ -1,0 +1,44 @@
+# Brand assets
+
+Immich TV follows the ZORA design system: black, white and equal-channel
+grays only, Manrope for headings and Inter for body text. The mark is eight
+gray petals around an open centre, light to dark clockwise from the top. Photos
+appear only inside screenshot frames.
+
+Every file here and every platform icon is generated. Do not edit the PNGs by
+hand; change the script and run it again from the repository root:
+
+```sh
+python tool/brand/generate_brand.py   # needs Pillow
+```
+
+| Output | Use |
+| --- | --- |
+| `play/icon-512.png` | Play Console app icon |
+| `play/feature-graphic-1024x500.png` | Play Console feature graphic |
+| `play/tv-banner-1280x720.png` | Play Console Android TV banner |
+| `play/showcase-*.png` | Captioned 1920 × 1080 showcase images |
+| `github/social-preview-1280x640.png` | GitHub repository social preview (Settings → General) |
+| `mark-1024.png` | Transparent mark for other uses |
+| `../png/banner.png` | README banner and web `og:image` |
+| `screenshots/*.png` | Raw 1920 × 1080 TV captures; Play Console Android TV screenshots |
+
+The script also writes the Android launcher, adaptive and TV banner resources,
+the iOS and macOS app icons, the Windows `.ico`, and the web icons.
+
+The mark geometry lives in `tool/brand/zora_mark.py` and must match
+`ImmichFlowerPainter` in
+`lib/src/core/design_system/components/immich_logo.dart`.
+
+## Refreshing screenshots
+
+Capture from the Google TV 1080p emulator with the built-in demo profile, so
+no personal library or account appears:
+
+```sh
+export ANDROID_SERIAL=emulator-5554
+adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png assets/brand/screenshots/timeline.png
+```
+
+Keep the file names the script expects: `timeline`, `search`, `viewer`,
+`navigation`, `places`, `profiles` and `memories`.

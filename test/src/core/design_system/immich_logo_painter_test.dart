@@ -5,7 +5,7 @@ import 'package:immichtv/src/core/design_system/components/immich_logo.dart';
 
 void main() {
   test(
-    'flower painter draws visible colored petals on a transparent canvas',
+    'brand mark painter draws visible gray petals on a transparent canvas',
     () async {
       const size = 200.0;
       final recorder = ui.PictureRecorder();
@@ -13,7 +13,6 @@ void main() {
       const painter = ImmichFlowerPainter(
         petalScales: [1, 1, 1, 1, 1, 1, 1, 1],
         rotation: 0,
-        centerScale: 1,
       );
       painter.paint(canvas, const ui.Size(size, size));
 
@@ -34,6 +33,14 @@ void main() {
 
       expect(alpha, greaterThan(0));
       expect(red + green + blue, greaterThan(0));
+      // ZORA: equal-channel grays only.
+      expect(green, red);
+      expect(blue, red);
+
+      // The centre stays open.
+      final centre =
+          ((size / 2).toInt() * size.toInt() * 4) + ((size / 2).toInt() * 4);
+      expect(pixels[centre + 3], 0);
     },
   );
 }
