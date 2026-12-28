@@ -100,6 +100,42 @@ void main() {
     expect(focused(), contains('phoneSetup'));
   });
 
+  testWidgets('Left and Right stay on the input alternatives row', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ImmichTvApp(
+        authRepository: FakeAuthRepository(),
+        assetImageRepository: FakeAssetImageRepository(),
+        serverRepository: FakeServerRepository(),
+        mediaRepository: FakeMediaRepository(),
+      ),
+    );
+    await _settleAppFlow(tester);
+
+    String? focused() => FocusManager.instance.primaryFocus?.debugLabel;
+    FocusManager.instance.rootScope.descendants
+        .firstWhere((node) => node.debugLabel == 'inputMethodToggle')
+        .requestFocus();
+    await _pumpFrames(tester, 3);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await _pumpFrames(tester, 3);
+    expect(focused(), 'inputMethodToggle');
+
+    FocusManager.instance.rootScope.descendants
+        .firstWhere((node) => node.debugLabel?.contains('phoneSetup') ?? false)
+        .requestFocus();
+    await _pumpFrames(tester, 3);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await _pumpFrames(tester, 3);
+    expect(focused(), contains('phoneSetup'));
+  });
+
   testWidgets('Back walks the onboarding steps instead of leaving the app', (
     tester,
   ) async {

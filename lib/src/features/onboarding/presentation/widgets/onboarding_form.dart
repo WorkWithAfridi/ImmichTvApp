@@ -521,7 +521,11 @@ class OnboardingForm extends StatelessWidget {
 
 /// The other ways to enter details: a phone, or the platform keyboard
 /// (voice typing, the Google TV phone keyboard, a USB keyboard's IME).
-class _InputAlternatives extends StatelessWidget {
+///
+/// Left and Right stay on this row at its ends. Without that, Right from the
+/// last button found the nearest control in that direction, which was a key
+/// of the keyboard below.
+class _InputAlternatives extends StatefulWidget {
   const _InputAlternatives({
     required this.phoneFocusNode,
     required this.enabled,
@@ -537,30 +541,58 @@ class _InputAlternatives extends StatelessWidget {
   final VoidCallback onToggleInputMethod;
 
   @override
+  State<_InputAlternatives> createState() => _InputAlternativesState();
+}
+
+class _InputAlternativesState extends State<_InputAlternatives> {
+  final _toggleNode = FocusNode(debugLabel: 'inputMethodToggle');
+
+  @override
+  void dispose() {
+    _toggleNode.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    final key = event.logicalKey;
+    final atEnd =
+        (key == LogicalKeyboardKey.arrowRight && _toggleNode.hasPrimaryFocus) ||
+        (key == LogicalKeyboardKey.arrowLeft &&
+            widget.phoneFocusNode.hasPrimaryFocus);
+    return atEnd ? KeyEventResult.handled : KeyEventResult.ignored;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: Space.s8,
-      runSpacing: Space.s8,
-      children: [
-        ZoraButton(
-          focusNode: phoneFocusNode,
-          variant: ZoraButtonVariant.quiet,
-          icon: Icons.qr_code_2_rounded,
-          label: 'Type on your phone',
-          onPressed: enabled ? onPhoneSetup : null,
-        ),
-        ZoraButton(
-          variant: ZoraButtonVariant.quiet,
-          icon: usesScreenKeyboard
-              ? Icons.keyboard_alt_outlined
-              : Icons.keyboard_rounded,
-          label: usesScreenKeyboard
-              ? 'Use system keyboard'
-              : 'Use screen keyboard',
-          onPressed: enabled ? onToggleInputMethod : null,
-        ),
-      ],
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: _onKey,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: Space.s8,
+        runSpacing: Space.s8,
+        children: [
+          ZoraButton(
+            focusNode: widget.phoneFocusNode,
+            variant: ZoraButtonVariant.quiet,
+            icon: Icons.qr_code_2_rounded,
+            label: 'Type on your phone',
+            onPressed: widget.enabled ? widget.onPhoneSetup : null,
+          ),
+          ZoraButton(
+            focusNode: _toggleNode,
+            variant: ZoraButtonVariant.quiet,
+            icon: widget.usesScreenKeyboard
+                ? Icons.keyboard_alt_outlined
+                : Icons.keyboard_rounded,
+            label: widget.usesScreenKeyboard
+                ? 'Use system keyboard'
+                : 'Use screen keyboard',
+            onPressed: widget.enabled ? widget.onToggleInputMethod : null,
+          ),
+        ],
+      ),
     );
   }
 }
