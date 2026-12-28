@@ -14,6 +14,7 @@ import 'src/core/domain/repositories/auth_repository.dart';
 import 'src/core/domain/repositories/hls_session_repository.dart';
 import 'src/core/domain/repositories/media_repository.dart';
 import 'src/core/domain/repositories/search_repository.dart';
+import 'src/core/domain/repositories/sso_repository.dart';
 import 'src/core/domain/repositories/playback_preferences.dart';
 import 'src/core/domain/repositories/screensaver_preferences.dart';
 import 'src/core/domain/repositories/system_screensaver.dart';
@@ -23,6 +24,8 @@ import 'src/core/services/server_url_normalizer.dart';
 import 'src/features/app_flow/presentation/view_models/app_flow_view_model.dart';
 import 'src/features/app_flow/presentation/view_models/app_flow_state.dart';
 import 'src/features/auth/data/immich_auth_repository.dart';
+import 'src/features/auth/data/immich_sso_repository.dart';
+import 'src/features/onboarding/presentation/sso_sign_in_screen.dart';
 import 'src/features/library/data/immich_asset_detail_repository.dart';
 import 'src/features/library/data/immich_asset_image_repository.dart';
 import 'src/features/library/data/immich_media_repository.dart';
@@ -64,6 +67,7 @@ class ImmichTvApp extends StatelessWidget {
     ServerRepository? serverRepository,
     MediaRepository? mediaRepository,
     SearchRepository? searchRepository,
+    SsoRepository? ssoRepository,
     AssetDetailRepository? assetDetailRepository,
     PlaybackPreferences? playbackPreferences,
     ScreensaverPreferences? screensaverPreferences,
@@ -128,6 +132,18 @@ class ImmichTvApp extends StatelessWidget {
                        playbackPreferences ??
                        PlatformPlaybackPreferences.shared,
                  )) {
+    _ssoRepository =
+        ssoRepository ??
+        // SSO signs in through the real auth repository, so an injected
+        // (fake) one gets no SSO unless a test injects that too.
+        ((useMockServices ?? false) ||
+                authRepository != null ||
+                !SsoSignInScreen.isSupported
+            ? const UnavailableSsoRepository()
+            : ImmichSsoRepository(
+                dio: ImmichDioFactory.create(),
+                authRepository: _authRepository,
+              ));
     _searchRepository =
         searchRepository ??
         switch (_mediaRepository) {
@@ -152,6 +168,7 @@ class ImmichTvApp extends StatelessWidget {
   late final ServerRepository _serverRepository;
   late final MediaRepository _mediaRepository;
   late final SearchRepository _searchRepository;
+  late final SsoRepository _ssoRepository;
   final PhonePairingService _phonePairingService;
   final RemoteActionHandler? _remoteActionHandler;
 
@@ -169,6 +186,7 @@ class ImmichTvApp extends StatelessWidget {
       RepositoryProvider<ServerRepository>.value(value: _serverRepository),
       RepositoryProvider<MediaRepository>.value(value: _mediaRepository),
       RepositoryProvider<SearchRepository>.value(value: _searchRepository),
+      RepositoryProvider<SsoRepository>.value(value: _ssoRepository),
       RepositoryProvider<PlaybackPreferences>.value(
         value: _playbackPreferences,
       ),

@@ -20,6 +20,7 @@ import 'package:immichtv/src/core/domain/repositories/auth_repository.dart';
 import 'package:immichtv/src/core/domain/repositories/asset_image_repository.dart';
 import 'package:immichtv/src/core/domain/repositories/media_repository.dart';
 import 'package:immichtv/src/core/domain/repositories/server_repository.dart';
+import 'package:immichtv/src/core/domain/repositories/sso_repository.dart';
 import 'package:immichtv/src/features/onboarding/presentation/widgets/onboarding_input_method.dart';
 import 'package:immichtv/src/core/design_system/components/authenticated_asset_image.dart';
 import 'package:immichtv/src/core/design_system/components/on_screen_keyboard/on_screen_keyboard.dart';
@@ -329,6 +330,36 @@ void main() {
     expect(find.text('For you'), findsWidgets);
     await _openSection(tester, 'settings');
     expect(find.textContaining('apikey@example.com'), findsOneWidget);
+  });
+
+  testWidgets('a server with SSO offers its sign-in page as a third choice', (
+    tester,
+  ) async {
+    _useTvView(tester);
+
+    await tester.pumpWidget(
+      ImmichTvApp(
+        authRepository: FakeAuthRepository(),
+        assetImageRepository: FakeAssetImageRepository(),
+        serverRepository: FakeServerRepository(),
+        mediaRepository: FakeMediaRepository(),
+        ssoRepository: const _OfferedSso(),
+      ),
+    );
+    await _settleAppFlow(tester);
+
+    await _tapKeyboardAction(tester, 'Next');
+
+    expect(find.text('Email / Password'), findsOneWidget);
+    expect(find.text('API Key'), findsOneWidget);
+    expect(find.text('Login with Authentik'), findsOneWidget);
+    expect(find.textContaining('read-only API key'), findsOneWidget);
+
+    // The remote reaches it below the other two.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'ssoAuthMethod');
   });
 
   testWidgets('device keyboard can enter an API key and submit sign-in', (
@@ -1585,3 +1616,11 @@ final List<AssetSummary> _videoTimelinePageOne = [
     createdAt: DateTime(2026, 11, 12),
   ),
 ];
+
+class _OfferedSso extends UnavailableSsoRepository {
+  const _OfferedSso();
+
+  @override
+  Future<SsoAvailability> availability(ServerConfig serverConfig) async =>
+      const SsoAvailability(enabled: true, buttonText: 'Login with Authentik');
+}

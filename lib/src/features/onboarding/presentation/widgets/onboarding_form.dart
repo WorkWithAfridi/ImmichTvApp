@@ -44,6 +44,7 @@ class OnboardingForm extends StatelessWidget {
     required this.serverFieldFocusNode,
     required this.passwordAuthMethodFocusNode,
     required this.apiKeyAuthMethodFocusNode,
+    required this.ssoAuthMethodFocusNode,
     required this.emailFieldFocusNode,
     required this.passwordFieldFocusNode,
     required this.apiKeyFieldFocusNode,
@@ -62,6 +63,7 @@ class OnboardingForm extends StatelessWidget {
     required this.activeKeyboardField,
     required this.inputMethod,
     required this.onAuthMethodChanged,
+    required this.onSsoSelected,
     required this.onEmailNext,
     required this.onPrimaryAction,
     required this.onSkipPin,
@@ -88,6 +90,7 @@ class OnboardingForm extends StatelessWidget {
   final FocusNode serverFieldFocusNode;
   final FocusNode passwordAuthMethodFocusNode;
   final FocusNode apiKeyAuthMethodFocusNode;
+  final FocusNode ssoAuthMethodFocusNode;
   final FocusNode emailFieldFocusNode;
   final FocusNode passwordFieldFocusNode;
   final FocusNode apiKeyFieldFocusNode;
@@ -106,6 +109,10 @@ class OnboardingForm extends StatelessWidget {
   final OnboardingKeyboardField? activeKeyboardField;
   final OnboardingInputMethod inputMethod;
   final ValueChanged<ImmichAuthMethod> onAuthMethodChanged;
+
+  /// Opens the server's single sign-on page; null where this device has no
+  /// sign-in browser.
+  final VoidCallback? onSsoSelected;
   final VoidCallback onEmailNext;
   final VoidCallback onPrimaryAction;
   final VoidCallback onSkipPin;
@@ -133,7 +140,8 @@ class OnboardingForm extends StatelessWidget {
       ),
       ImmichAuthMethod.apiKey => (
         'Use an API key',
-        'Create a key in Immich under Account settings.',
+        'In Immich, open Account settings, then API keys, and create one. '
+            'This also works when your server signs in with SSO.',
       ),
     },
     OnboardingStep.pin => null,
@@ -281,13 +289,24 @@ class OnboardingForm extends StatelessWidget {
                   selectedMethod: state.authMethod,
                   passwordFocusNode: passwordAuthMethodFocusNode,
                   apiKeyFocusNode: apiKeyAuthMethodFocusNode,
+                  ssoFocusNode: ssoAuthMethodFocusNode,
+                  ssoLabel: state.sso.enabled && onSsoSelected != null
+                      ? state.sso.label
+                      : null,
                   enabled: !isSubmitting,
                   onSelected: onAuthMethodChanged,
+                  onSsoSelected: onSsoSelected,
                 ),
               ),
               SizedBox(height: fieldSpacing),
               Text(
-                'Choose how this profile should connect to your Immich server.',
+                state.sso.enabled && onSsoSelected != null
+                    ? 'Choose how this profile should connect to your Immich '
+                          'server. ${state.sso.label} opens your sign-in page '
+                          'here and saves a read-only API key for this TV.'
+                    : 'Choose how this profile should connect to your Immich '
+                          'server. If your server signs in with SSO (OAuth, '
+                          'such as Authentik), use an API key.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: ZoraColors.textSecondary,

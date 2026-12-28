@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../../core/domain/entities/authenticated_session.dart';
 import '../../../../core/domain/entities/immich_auth_method.dart';
 import '../../../../core/domain/entities/server_config.dart';
+import '../../../../core/domain/repositories/sso_repository.dart';
 
 enum OnboardingStep { server, authMethod, credentials, pin }
 
@@ -16,6 +17,7 @@ class OnboardingState extends Equatable {
     this.pendingSession,
     this.errorMessage,
     this.authMethod = ImmichAuthMethod.password,
+    this.sso = SsoAvailability.unavailable,
   });
 
   final OnboardingStep step;
@@ -24,6 +26,9 @@ class OnboardingState extends Equatable {
   final AuthenticatedSession? pendingSession;
   final String? errorMessage;
   final ImmichAuthMethod authMethod;
+
+  /// Whether the validated server offers single sign-on, and its label.
+  final SsoAvailability sso;
 
   bool get isBusy => status != OnboardingStatus.idle;
   bool get hasValidatedServer => serverConfig != null;
@@ -36,6 +41,7 @@ class OnboardingState extends Equatable {
     AuthenticatedSession? pendingSession,
     String? errorMessage,
     ImmichAuthMethod? authMethod,
+    SsoAvailability? sso,
     bool clearServerConfig = false,
     bool clearPendingSession = false,
     bool clearError = false,
@@ -51,6 +57,7 @@ class OnboardingState extends Equatable {
           : (pendingSession ?? this.pendingSession),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       authMethod: authMethod ?? this.authMethod,
+      sso: sso ?? this.sso,
     );
   }
 
@@ -62,5 +69,7 @@ class OnboardingState extends Equatable {
     pendingSession,
     errorMessage,
     authMethod,
+    sso.enabled,
+    sso.buttonText,
   ];
 }

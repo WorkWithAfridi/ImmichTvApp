@@ -5,6 +5,9 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.provider.Settings
 import android.speech.RecognizerIntent
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebView
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -23,6 +26,13 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(messenger, "immichtv/web_page")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "focus" -> result.success(focusWebView(window.decorView))
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(messenger, "immichtv/voice_input")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -31,6 +41,21 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    /**
+     * Gives the in-app sign-in page Android focus, so the remote's arrows and
+     * OK move between its fields. Flutter can't do this for an embedded view
+     * without a touch, which a TV never sends.
+     */
+    private fun focusWebView(view: View): Boolean {
+        if (view is WebView) return view.requestFocus()
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                if (focusWebView(view.getChildAt(i))) return true
+            }
+        }
+        return false
     }
 
     /** Some TVs hide the screensaver picker; report false instead of failing. */

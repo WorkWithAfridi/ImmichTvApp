@@ -223,15 +223,23 @@ class _AuthMethodSelector extends StatelessWidget {
     required this.selectedMethod,
     required this.passwordFocusNode,
     required this.apiKeyFocusNode,
+    required this.ssoFocusNode,
+    required this.ssoLabel,
     required this.enabled,
     required this.onSelected,
+    required this.onSsoSelected,
   });
 
   final ImmichAuthMethod selectedMethod;
   final FocusNode passwordFocusNode;
   final FocusNode apiKeyFocusNode;
+  final FocusNode ssoFocusNode;
+
+  /// Shown as a third option when the server offers single sign-on.
+  final String? ssoLabel;
   final bool enabled;
   final ValueChanged<ImmichAuthMethod> onSelected;
+  final VoidCallback? onSsoSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -254,6 +262,17 @@ class _AuthMethodSelector extends StatelessWidget {
           enabled: enabled,
           onPressed: () => onSelected(ImmichAuthMethod.apiKey),
         ),
+        if (ssoLabel case final label?) ...[
+          const SizedBox(height: Space.s12),
+          _AuthMethodOption(
+            label: label,
+            subtitle: "Your server's sign-in page",
+            isSelected: false,
+            focusNode: ssoFocusNode,
+            enabled: enabled,
+            onPressed: () => onSsoSelected?.call(),
+          ),
+        ],
       ],
     );
   }

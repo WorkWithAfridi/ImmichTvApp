@@ -5,18 +5,22 @@ import '../../../../core/domain/entities/authenticated_session.dart';
 import '../../../../core/domain/entities/immich_auth_method.dart';
 import '../../../../core/domain/repositories/auth_repository.dart';
 import '../../../../core/domain/repositories/server_repository.dart';
+import '../../../../core/domain/repositories/sso_repository.dart';
 import 'onboarding_state.dart';
 
 class OnboardingViewModel extends Cubit<OnboardingState> {
   OnboardingViewModel({
     required AuthRepository authRepository,
     required ServerRepository serverRepository,
+    SsoRepository? ssoRepository,
   }) : _authRepository = authRepository,
        _serverRepository = serverRepository,
+       _ssoRepository = ssoRepository,
        super(const OnboardingState());
 
   final AuthRepository _authRepository;
   final ServerRepository _serverRepository;
+  final SsoRepository? _ssoRepository;
 
   Future<void> validateServer(String rawUrl) async {
     emit(
@@ -28,11 +32,15 @@ class OnboardingViewModel extends Cubit<OnboardingState> {
 
     try {
       final result = await _serverRepository.validateServer(rawUrl);
+      final sso =
+          await _ssoRepository?.availability(result.serverConfig) ??
+          SsoAvailability.unavailable;
       emit(
         state.copyWith(
           step: OnboardingStep.authMethod,
           status: OnboardingStatus.idle,
           serverConfig: result.serverConfig,
+          sso: sso,
           clearError: true,
         ),
       );
@@ -130,6 +138,68 @@ class OnboardingViewModel extends Cubit<OnboardingState> {
     }
   }
 
+  /// Starts single sign-on: returns the identity provider's page to open, or
+  /// null with [OnboardingState.errorMessage] set.
+  Future<SsoAttempt?> startSso() async {
+    final serverConfig = state.serverConfig;
+    final repository = _ssoRepository;
+    if (serverConfig == null || repository == null) return null;
+    emit(state.copyWith(status: OnboardingStatus.signingIn, clearError: true));
+    try {
+      return await repository.start(serverConfig);
+    } catch (error) {
+      emit(
+        state.copyWith(
+          status: OnboardingStatus.idle,
+          errorMessage: error is AppException
+              ? error.message
+              : "Couldn't start the sign-in right now.",
+        ),
+      );
+      return null;
+    }
+  }
+
+  /// Completes single sign-on with the page the provider returned to.
+  Future<AuthenticatedSession?> finishSso(
+    SsoAttempt attempt,
+    Uri callback,
+  ) async {
+    final repository = _ssoRepository;
+    if (repository == null) return null;
+    emit(state.copyWith(status: OnboardingStatus.signingIn, clearError: true));
+    try {
+      final session = await repository.finish(attempt, callback);
+      emit(
+        state.copyWith(
+          step: OnboardingStep.pin,
+          status: OnboardingStatus.idle,
+          authMethod: ImmichAuthMethod.apiKey,
+          pendingSession: session,
+          clearError: true,
+        ),
+      );
+      return session;
+    } catch (error) {
+      emit(
+        state.copyWith(
+          status: OnboardingStatus.idle,
+          errorMessage: error is AppException
+              ? error.message
+              : "Couldn't finish the sign-in right now.",
+        ),
+      );
+      return null;
+    }
+  }
+
+  /// The sign-in page was closed before it finished.
+  void cancelSso() {
+    if (state.status == OnboardingStatus.signingIn) {
+      emit(state.copyWith(status: OnboardingStatus.idle));
+    }
+  }
+
   void selectAuthMethod(ImmichAuthMethod authMethod) {
     emit(
       state.copyWith(
@@ -188,8 +258,10 @@ class OnboardingViewModel extends Cubit<OnboardingState> {
         password: session.authMethod == ImmichAuthMethod.password
             ? password
             : null,
+        // An API-key session's token is the key itself, whether it was typed
+        // or created by single sign-on.
         apiKey: session.authMethod == ImmichAuthMethod.apiKey
-            ? apiKey.trim()
+            ? session.accessToken
             : null,
         pin: pin,
       );
