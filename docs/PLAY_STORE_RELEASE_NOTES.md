@@ -1,11 +1,11 @@
 # Play Store release notes
 
-Use this text in the Play Console **What's new** field for version 3.1.0 (code 26). It is kept under 500 characters.
+Use this text in the Play Console **What's new** field for version 3.1.1 (code 27). It is kept under 500 characters.
 
-## 3.1.0
+## 3.1.1
 
-Sign in with SSO.
+Edge to edge on your TV.
 
-- Servers that use OAuth sign-in (Authentik, Keycloak and others) now offer your server's sign-in button. Sign in on the TV with the remote; Immich TV saves a read-only API key you can revoke anytime.
-- No server changes needed if the Immich phone app already signs in with SSO.
-- API keys still work for every account.
+- Screens now use the whole display: smaller margins, and photo grids, Home and Search scroll to the edges.
+- Home shelves and Timeline years run off the screen edge instead of stopping short.
+- A focused album or photo at the edge of a grid shows its whole focus ring.
