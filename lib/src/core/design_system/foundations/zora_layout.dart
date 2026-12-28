@@ -20,6 +20,10 @@ abstract final class TvMetrics {
     vertical: safeVertical,
   );
 
+  /// The right margin of the main content: a grid's own inset makes up the
+  /// rest of [safeHorizontal]. Horizontal rows bleed this far to the edge.
+  static const contentRight = safeHorizontal - 8.0;
+
   /// Padding after the last item of a list that scrolls to the screen edge.
   static const scrollEnd = safeVertical + 8.0;
 

@@ -371,7 +371,7 @@ class _Shelf extends StatelessWidget {
   }
 
   /// How far the home content stops short of the screen's right edge.
-  static const _bleed = TvMetrics.safeHorizontal - Space.s8;
+  static const _bleed = TvMetrics.contentRight;
 
   Widget _list() => ListView.separated(
     key: PageStorageKey<String>('home-shelf-$id'),

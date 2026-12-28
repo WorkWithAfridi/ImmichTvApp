@@ -53,7 +53,10 @@ class AssetCollectionScreen extends StatelessWidget {
         backgroundColor: ZoraColors.canvas,
         body: Padding(
           // The grid scrolls to the bottom edge and pads its own end.
-          padding: TvMetrics.safe.copyWith(bottom: 0),
+          padding: TvMetrics.safe.copyWith(
+            right: TvMetrics.contentRight,
+            bottom: 0,
+          ),
           child: BlocBuilder<AssetCollectionViewModel, AssetCollectionState>(
             builder: (context, state) {
               final viewModel = context.read<AssetCollectionViewModel>();

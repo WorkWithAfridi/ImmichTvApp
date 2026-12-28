@@ -254,7 +254,7 @@ class _HomeShellState extends State<_HomeShell> {
             children: [
               Positioned.fill(
                 left: ZoraNavRail.collapsedWidth + Space.s8,
-                right: TvMetrics.safeHorizontal - Space.s8,
+                right: TvMetrics.contentRight,
                 top: TvMetrics.safeVertical,
                 // Lists scroll to the screen edge and pad their own end.
                 bottom: 0,
