@@ -4,13 +4,17 @@ class PersonSummary extends Equatable {
   const PersonSummary({
     required this.id,
     required this.name,
-    required this.assetCount,
+    this.assetCount,
     required this.thumbnailUrls,
   });
 
   final String id;
+
+  /// Empty when the face has no name yet.
   final String name;
-  final int assetCount;
+
+  /// Null when the server does not report a count (Immich does not).
+  final int? assetCount;
   final List<String> thumbnailUrls;
 
   @override

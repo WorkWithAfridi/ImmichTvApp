@@ -3,26 +3,29 @@ import '../../../core/domain/entities/album_summary.dart';
 import '../../../core/domain/entities/asset_sort_order.dart';
 import '../../../core/domain/entities/authenticated_session.dart';
 import '../../../core/domain/entities/asset_summary.dart';
+import '../../../core/domain/entities/day_range.dart';
 import '../../../core/domain/entities/media_page.dart';
 import '../../../core/domain/entities/memory_summary.dart';
 import '../../../core/domain/entities/person_summary.dart';
 import '../../../core/domain/entities/place_summary.dart';
+import '../../../core/domain/repositories/home_feed_repository.dart';
 import '../../../core/domain/repositories/media_repository.dart';
 
-class MockMediaRepository implements MediaRepository, SearchRepository {
-  MockMediaRepository()
-    : _timeline = _buildTimeline(),
+class MockMediaRepository
+    implements MediaRepository, SearchRepository, HomeFeedRepository {
+  MockMediaRepository({DateTime Function()? now})
+    : _now = now ?? DateTime.now,
+      _timeline = _buildTimeline(),
       _favorites = _buildFavorites(),
       _albums = _buildAlbums(),
       _people = _buildPeople(),
-      _memories = _buildMemories(_buildTimeline()),
       _places = _buildPlaces();
 
   final List<AssetSummary> _timeline;
   final List<AssetSummary> _favorites;
   final List<AlbumSummary> _albums;
   final List<PersonSummary> _people;
-  final List<MemorySummary> _memories;
+  final DateTime Function() _now;
   final List<PlaceSummary> _places;
 
   static const _pageSizeDefault = 60;
@@ -44,7 +47,7 @@ class MockMediaRepository implements MediaRepository, SearchRepository {
     AuthenticatedSession session,
   ) async {
     await Future<void>.delayed(const Duration(milliseconds: 280));
-    return _memories;
+    return _buildMemories(_homeLibrary(_now()), dayOf(_now()));
   }
 
   @override
@@ -116,6 +119,50 @@ class MockMediaRepository implements MediaRepository, SearchRepository {
     await Future<void>.delayed(const Duration(milliseconds: 280));
     return _pageAssets(
       _sortedAssets(_buildPersonAssets(personId), sortOrder),
+      page: page,
+      pageSize: pageSize,
+    );
+  }
+
+  @override
+  Future<List<MonthBucket>> fetchMonths(AuthenticatedSession session) async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    final counts = <(int, int), int>{};
+    for (final asset in _homeLibrary(_now())) {
+      final key = (asset.createdAt.year, asset.createdAt.month);
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    return [
+      for (final entry in counts.entries)
+        MonthBucket(
+          year: entry.key.$1,
+          month: entry.key.$2,
+          count: entry.value,
+        ),
+    ];
+  }
+
+  @override
+  Future<MediaPage<AssetSummary>> fetchPhotos(
+    AuthenticatedSession session, {
+    DayRange? days,
+    PlaceSummary? place,
+    bool favoritesOnly = false,
+    AssetSortOrder sortOrder = AssetSortOrder.newestFirst,
+    String? page,
+    int pageSize = _pageSizeDefault,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    final assets = _homeLibrary(_now())
+        .where(
+          (asset) =>
+              (days == null || days.contains(asset.createdAt)) &&
+              (place == null || asset.city == place.city) &&
+              (!favoritesOnly || asset.isFavorite),
+        )
+        .toList(growable: false);
+    return _pageAssets(
+      _sortedAssets(assets, sortOrder),
       page: page,
       pageSize: pageSize,
     );
@@ -233,7 +280,7 @@ List<AssetSummary> _buildTimeline() {
     );
     final displayUrl = isVideo
         ? videoUrls[index % videoUrls.length]
-        : _picsumSquareUrl(seed: '$imageSeed-full', size: 1600);
+        : _picsumUrl(seed: imageSeed, width: 1600, height: 1067);
     items.add(
       AssetSummary(
         id: id,
@@ -242,6 +289,7 @@ List<AssetSummary> _buildTimeline() {
         type: isVideo ? 'VIDEO' : 'IMAGE',
         createdAt: createdAt,
         requiresAuth: false,
+        aspectRatio: isVideo ? 1 : 1.5,
       ),
     );
   }
@@ -249,42 +297,102 @@ List<AssetSummary> _buildTimeline() {
   return items;
 }
 
-String _picsumSquareUrl({required String seed, required int size}) {
-  return 'https://picsum.photos/seed/$seed/$size/$size';
-}
+String _picsumSquareUrl({required String seed, required int size}) =>
+    _picsumUrl(seed: seed, width: size, height: size);
 
-List<MemorySummary> _buildMemories(List<AssetSummary> timeline) {
-  if (timeline.isEmpty) {
-    return const <MemorySummary>[];
+String _picsumUrl({
+  required String seed,
+  required int width,
+  required int height,
+}) => 'https://picsum.photos/seed/$seed/$width/$height';
+
+/// The demo library behind Home, dated around [now] so it always has
+/// memories for today, this month in earlier years, older months and a trip.
+/// Newest first.
+List<AssetSummary> _homeLibrary(DateTime now) {
+  final today = dayOf(now);
+  final templates = _buildTimeline();
+  final items = <AssetSummary>[];
+  void add(DateTime day, int count, {String? city, String? country}) {
+    for (var i = 0; i < count; i++) {
+      final index = items.length;
+      final template = templates[index % templates.length];
+      items.add(
+        AssetSummary(
+          id: 'demo-${index + 1}',
+          thumbnailUrls: template.thumbnailUrls,
+          displayUrls: template.displayUrls,
+          type: template.type,
+          createdAt: day.add(Duration(hours: 9, minutes: i * 11)),
+          requiresAuth: false,
+          city: city,
+          country: country,
+          isFavorite: index % 5 == 2,
+          aspectRatio: template.aspectRatio,
+        ),
+      );
+    }
   }
 
-  const configurations = <Map<String, Object>>[
-    {'title': '2023', 'subtitle': '3 years ago', 'count': 8},
-    {'title': '2024', 'subtitle': '2 years ago', 'count': 10},
-    {'title': 'Avery\'s birthday', 'subtitle': 'Last year', 'count': 6},
-    {'title': '2025', 'subtitle': 'One year ago', 'count': 12},
-  ];
+  void home(DateTime day, int count) =>
+      add(day, count, city: 'Vancouver', country: 'Canada');
 
-  var start = 0;
-  final memories = <MemorySummary>[];
-  for (final configuration in configurations) {
-    final count = configuration['count']! as int;
-    final assets = timeline.skip(start).take(count).toList(growable: false);
-    start += count;
-    if (assets.isEmpty) {
-      break;
-    }
-    memories.add(
-      MemorySummary(
-        id: 'mock-memory-${memories.length + 1}',
-        title: configuration['title']! as String,
-        subtitle: configuration['subtitle']! as String,
-        memoryAt: assets.first.createdAt,
-        assets: assets,
-      ),
+  for (final (ago, count) in const [(0, 6), (1, 3), (4, 9), (8, 12), (13, 5)]) {
+    home(today.subtract(Duration(days: ago)), count);
+  }
+  for (var day = 0; day < 5; day++) {
+    add(
+      today.subtract(Duration(days: 40 + day)),
+      7,
+      city: day < 3 ? 'Lisbon' : 'Porto',
+      country: 'Portugal',
     );
   }
-  return List<MemorySummary>.unmodifiable(memories);
+  for (final (ago, count) in const [(1, 11), (3, 8), (6, 24), (10, 9)]) {
+    home(DateTime.utc(today.year - ago, today.month, today.day), count);
+    // Mid-month, so this month has more than one day whatever today is.
+    home(DateTime.utc(today.year - ago, today.month, 15), 14);
+  }
+  for (final monthsAgo in const [17, 22, 27, 33]) {
+    home(DateTime.utc(today.year, today.month - monthsAgo, 12), 18);
+  }
+  return _sortedAssets(items, AssetSortOrder.newestFirst);
+}
+
+List<MemorySummary> _buildMemories(List<AssetSummary> library, DateTime today) {
+  final birthday = today.add(const Duration(days: 1));
+  return List<MemorySummary>.unmodifiable([
+    for (final ago in const [1, 3, 6, 10])
+      MemorySummary(
+        id: 'mock-memory-$ago',
+        title: '${today.year - ago}',
+        subtitle: ago == 1 ? 'One year ago' : '$ago years ago',
+        memoryAt: DateTime.utc(today.year - ago, today.month, today.day),
+        assets: [
+          for (final asset in library)
+            if (dayOf(asset.createdAt) ==
+                DateTime.utc(today.year - ago, today.month, today.day))
+              asset,
+        ],
+        type: 'on_this_day',
+        showAt: today,
+        hideAt: today,
+        year: today.year - ago,
+      ),
+    MemorySummary(
+      id: 'mock-memory-birthday',
+      title: "Avery's birthday",
+      subtitle: 'This year',
+      memoryAt: birthday,
+      assets: library.where((asset) => asset.isFavorite).take(8).toList(),
+      type: 'birthday',
+      showAt: today.subtract(const Duration(days: 2)),
+      hideAt: birthday,
+      personId: 'person-1',
+      personName: 'Avery',
+      year: today.year - 7,
+    ),
+  ]);
 }
 
 List<PlaceSummary> _buildPlaces() {

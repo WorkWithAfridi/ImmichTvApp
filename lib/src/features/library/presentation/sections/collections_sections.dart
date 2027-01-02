@@ -138,7 +138,7 @@ class PeopleSection extends StatelessWidget {
           circular: true,
           artwork: PersonArtwork(session: session, person: person),
           title: source.title,
-          subtitle: photoCount(person.assetCount),
+          subtitle: source.subtitle,
           onPressed: () => AssetCollectionScreen.open(
             context,
             session: session,
@@ -249,7 +249,7 @@ class MemoriesSection extends StatelessWidget {
     return _CardSection<Object>(
       title: 'Memories',
       storageKey: 'memories',
-      noun: ('year', 'years'),
+      noun: ('memory', 'memories'),
       select: (state) => state.memories,
       items: (raw) => groupMemoriesByYear(raw.cast()),
       empty: const ZoraStatusView(
@@ -264,7 +264,7 @@ class MemoriesSection extends StatelessWidget {
         final year = item as MemoryYear;
         final cover = year.assets.firstOrNull;
         final subtitle =
-            '${year.hasBirthday ? 'Birthday · ' : ''}'
+            '${year.hasBirthday && year.title == '${year.year}' ? 'Birthday · ' : ''}'
             '${year.dateLabel} · ${photoCount(year.assets.length)}';
         return CollectionCard(
           autofocus: index == 0,
@@ -276,14 +276,16 @@ class MemoriesSection extends StatelessWidget {
                   authMethod: session.authMethod,
                   requiresAuth: cover.requiresAuth,
                 ),
-          title: '${year.year}',
+          title: year.title,
           subtitle: subtitle,
           onPressed: () => AssetCollectionScreen.open(
             context,
             session: session,
             source: FixedCollection(
-              id: 'memories-${year.year}',
-              title: 'Memories from ${year.year}',
+              id: 'memories-${year.title}',
+              title: year.title == '${year.year}'
+                  ? 'Memories from ${year.year}'
+                  : year.title,
               subtitle: year.dateLabel,
               assets: year.assets,
             ),

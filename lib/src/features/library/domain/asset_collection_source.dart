@@ -69,7 +69,10 @@ class PersonCollection extends AssetCollectionSource {
   String get title =>
       person.name.trim().isEmpty ? 'Unnamed person' : person.name;
   @override
-  String? get subtitle => photoCount(person.assetCount);
+  String? get subtitle => switch (person.assetCount) {
+    final count? => photoCount(count),
+    null => null,
+  };
 
   @override
   Future<MediaPage<AssetSummary>> fetch(
@@ -109,6 +112,40 @@ class PlaceCollection extends AssetCollectionSource {
     sortOrder: sortOrder,
     page: page,
   );
+}
+
+/// A collection whose owner pages it, such as a month or a trip on Home.
+class PagedCollection extends AssetCollectionSource {
+  const PagedCollection({
+    required this.id,
+    required this.title,
+    required this.load,
+    this.subtitle,
+  });
+
+  final String id;
+  @override
+  final String title;
+  @override
+  final String? subtitle;
+  final Future<MediaPage<AssetSummary>> Function(
+    String? page,
+    AssetSortOrder sortOrder,
+  )
+  load;
+
+  @override
+  String get key => 'paged-$id';
+  @override
+  bool get refreshes => false;
+
+  @override
+  Future<MediaPage<AssetSummary>> fetch(
+    MediaRepository repository,
+    AuthenticatedSession session, {
+    String? page,
+    required AssetSortOrder sortOrder,
+  }) => load(page, sortOrder);
 }
 
 /// A collection that is already in memory, such as a year of memories.

@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:immichtv/src/core/domain/entities/authenticated_session.dart';
 import 'package:immichtv/src/core/domain/entities/asset_summary.dart';
+import 'package:immichtv/src/core/domain/entities/day_range.dart';
 import 'package:immichtv/src/core/domain/entities/place_summary.dart';
 import 'package:immichtv/src/core/domain/repositories/playback_preferences.dart';
 import 'package:immichtv/src/core/domain/entities/server_capabilities.dart';
@@ -205,6 +206,132 @@ void main() {
     ).fetchTimelinePage(session, year: 2025);
 
     expect(page.items.first.hlsUrl, isNull);
+  });
+
+  test(
+    'people keep the server\'s order and unnamed ones stay unnamed',
+    () async {
+      final adapter = _RecordingHttpClientAdapter(
+        responses: [
+          _jsonResponse({
+            'people': [
+              {'id': 'b', 'name': 'Zoe'},
+              {'id': 'a', 'name': 'Avery'},
+              {'id': 'c', 'name': ''},
+            ],
+            'hasNextPage': false,
+          }),
+        ],
+      );
+      final people = await ImmichMediaRepository(
+        dio: Dio()..httpClientAdapter = adapter,
+      ).fetchPeople(_session());
+
+      expect(people.map((person) => person.name), ['Zoe', 'Avery', '']);
+      expect(people.first.assetCount, isNull);
+    },
+  );
+
+  test('months come from the timeline buckets, newest first', () async {
+    final adapter = _RecordingHttpClientAdapter(
+      responses: [
+        _jsonResponse([
+          {'timeBucket': '2024-01-01', 'count': 12},
+          {'timeBucket': '2025-03-01T00:00:00.000Z', 'count': 4},
+          {'timeBucket': 'not a date', 'count': 4},
+        ]),
+      ],
+    );
+    final months = await ImmichMediaRepository(
+      dio: Dio()..httpClientAdapter = adapter,
+    ).fetchMonths(_session());
+
+    expect(months, const [
+      MonthBucket(year: 2025, month: 3, count: 4),
+      MonthBucket(year: 2024, month: 1, count: 12),
+    ]);
+    expect(adapter.requests.single.method, 'GET');
+  });
+
+  test('photos of a day are chosen by local date, in any time zone', () async {
+    Map<String, Object?> photo(String id, String local) => {
+      'id': id,
+      'type': 'IMAGE',
+      'localDateTime': local,
+      'fileCreatedAt': '2024-06-01T12:00:00.000Z',
+    };
+    final adapter = _RecordingHttpClientAdapter(
+      responses: [
+        _jsonResponse({
+          'assets': {
+            'items': [
+              photo('before', '2024-05-31T23:59:00.000Z'),
+              photo('first', '2024-06-01T00:00:00.000Z'),
+              photo('last', '2024-06-01T23:59:00.000Z'),
+              photo('after', '2024-06-02T00:00:00.000Z'),
+            ],
+            'nextPage': null,
+          },
+        }),
+      ],
+    );
+    final page = await ImmichMediaRepository(
+      dio: Dio()..httpClientAdapter = adapter,
+    ).fetchPhotos(_session(), days: DayRange.day(DateTime.utc(2024, 6)));
+
+    expect(page.items.map((asset) => asset.id), ['first', 'last']);
+    final sent = adapter.requestData.single;
+    expect(sent['withExif'], isTrue);
+    expect(sent['takenAfter'], '2024-05-31T10:00:00.000Z');
+    expect(sent['takenBefore'], '2024-06-02T14:00:00.000Z');
+  });
+
+  test('photos carry what Home needs to pick a cover', () async {
+    // Header bytes: no alpha, shorter side 4, then the landscape flag.
+    String hash({required bool landscape}) =>
+        base64.encode([0, 0, 0, 4, landscape ? 0x80 : 0]);
+    final adapter = _RecordingHttpClientAdapter(
+      responses: [
+        _jsonResponse({
+          'assets': {
+            'items': [
+              {
+                'id': 'wide',
+                'type': 'IMAGE',
+                'fileCreatedAt': '2024-06-01T12:00:00.000Z',
+                'thumbhash': hash(landscape: true),
+                'isFavorite': true,
+              },
+              {
+                'id': 'tall',
+                'type': 'IMAGE',
+                'fileCreatedAt': '2024-06-01T12:00:00.000Z',
+                'thumbhash': hash(landscape: false),
+                'originalFileName': 'Screenshot_2024.png',
+              },
+              {
+                'id': 'sized',
+                'type': 'IMAGE',
+                'fileCreatedAt': '2024-06-01T12:00:00.000Z',
+                'thumbhash': '%',
+                'width': 300,
+                'height': 200,
+              },
+            ],
+            'nextPage': null,
+          },
+        }),
+      ],
+    );
+    final items = (await ImmichMediaRepository(
+      dio: Dio()..httpClientAdapter = adapter,
+    ).fetchPhotos(_session())).items;
+
+    expect(items[0].aspectRatio, 7 / 4);
+    expect(items[0].isFavorite, isTrue);
+    expect(items[1].aspectRatio, 4 / 7);
+    expect(items[1].isScreenshot, isTrue);
+    expect(items[2].aspectRatio, 1.5);
   });
 
   test('memories resolve embedded assets and carry their data', () async {
