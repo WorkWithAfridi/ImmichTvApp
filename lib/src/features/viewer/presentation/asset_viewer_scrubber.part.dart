@@ -224,7 +224,7 @@ class _ViewerVideoScrubActionButtonState
             color: isFocused
                 ? ZoraColors.focus.withValues(alpha: 0.24)
                 : ZoraColors.text.withValues(alpha: 0.06),
-            borderRadius: BorderRadius.circular(Radii.card),
+            borderRadius: BorderRadius.circular(Radii.control),
             border: Border.all(
               color: isFocused
                   ? ZoraColors.focus
