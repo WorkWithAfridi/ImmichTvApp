@@ -65,11 +65,7 @@ class MockMediaRepository
     int pageSize = _pageSizeDefault,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 280));
-    final assets = _timeline
-        .where(
-          (asset) => asset.city == place.city && asset.country == place.country,
-        )
-        .toList(growable: false);
+    final assets = _placeAssets(place.city, place.country);
     return _pageAssets(
       _sortedAssets(assets, sortOrder),
       page: page,
@@ -168,8 +164,8 @@ class MockMediaRepository
     );
   }
 
-  /// Demo search: matches place names and "video", otherwise returns a
-  /// stable sample for the query, as smart search always ranks something.
+  /// Demo search: matches place names, "video" and a few subjects, otherwise
+  /// returns a stable sample, as smart search always ranks something.
   @override
   Future<MediaPage<AssetSummary>> searchAssets(
     AuthenticatedSession session, {
@@ -188,6 +184,10 @@ class MockMediaRepository
       asset.type,
     ].any((value) => value?.toLowerCase().contains(needle) ?? false);
     var results = _timeline.where(matches).toList(growable: false);
+    final subject = _subjects.keys.where(needle.contains).firstOrNull;
+    if (results.isEmpty && subject != null && mode == AssetSearchMode.smart) {
+      results = _photoAssets('search-$subject', _subjects[subject]!);
+    }
     if (results.isEmpty && mode == AssetSearchMode.smart) {
       final seed = needle.codeUnits.fold<int>(
         7,
@@ -317,6 +317,55 @@ const _mountains = [
   177, 1039, 1015, 906, 901, 328, 678, 507, 1036, 509, 287, 980, 872, //
 ];
 
+const _family = [129, 646, 237, 1012, 815, 820, 103, 643, 778, 696, 1080, 90];
+const _kitchen = [1080, 431, 835, 292, 429, 102, 635, 755, 163, 365, 488, 889];
+const _cityNights = [195, 857, 249, 797, 799, 579, 352, 391, 828, 223, 57];
+const _portraits = [64, 777, 65, 996, 1027, 660, 399, 646, 1011, 836, 548];
+const _kyoto = [82, 666, 844, 106, 797, 923, 518, 976, 1043];
+
+/// What the demo's smart search recognizes.
+const _subjects = {
+  'beach': [643, 788, 374, 640, 501, 845, 645, 867, 849, 641, 702, 362, 610],
+  'sunset': [788, 867, 715, 896, 900, 65, 845, 857, 499, 815, 392, 402, 695],
+  'snow': [684, 908, 1036, 906, 327, 866, 872, 648, 676],
+  'birthday': [660, 828, 1080, 696, 815, 639, 835, 429],
+  'dog': [237, 1012],
+  'mountain': [1015, 906, 177, 678, 901, 1039, 866, 684, 287, 872, 830, 519],
+};
+
+/// One photo a day, newest first.
+List<AssetSummary> _photoAssets(
+  String idPrefix,
+  List<int> photos, {
+  String? city,
+  String? country,
+}) => [
+  for (final (index, photo) in photos.indexed)
+    AssetSummary(
+      id: '$idPrefix-${index + 1}',
+      thumbnailUrls: [_photoUrl(photo, width: 800, height: 800)],
+      displayUrls: [_photoUrl(photo, width: 1920, height: 1280)],
+      type: 'IMAGE',
+      createdAt: DateTime(2025, 4, 28, 18).subtract(Duration(days: index)),
+      requiresAuth: false,
+      city: city,
+      country: country,
+      aspectRatio: 1.5,
+    ),
+];
+
+List<AssetSummary> _placeAssets(String city, String country) => _photoAssets(
+  'place-${city.toLowerCase().replaceAll(' ', '-')}',
+  switch (city) {
+    'Lisbon' => _portugal,
+    'Kyoto' => _kyoto,
+    'Vancouver' => _lake,
+    _ => _surf,
+  },
+  city: city,
+  country: country,
+);
+
 /// The demo library behind Home, dated around [now] so it always has
 /// memories for today, this month in earlier years, older months and a trip.
 /// Newest first.
@@ -438,31 +487,13 @@ List<PlaceSummary> _buildPlaces() {
   final places = <PlaceSummary>[];
   for (var index = 0; index < locations.length; index++) {
     final location = locations[index];
-    final matching = _buildTimeline()
-        .where((asset) => int.parse(asset.id.split('-').last) % 4 == index)
-        .map(
-          (asset) => AssetSummary(
-            id: asset.id,
-            thumbnailUrls: asset.thumbnailUrls,
-            displayUrls: asset.displayUrls,
-            type: asset.type,
-            createdAt: asset.createdAt,
-            requiresAuth: false,
-            city: location['city'],
-            country: location['country'],
-          ),
-        )
-        .toList(growable: false);
-    if (matching.isEmpty) {
-      continue;
-    }
     places.add(
       PlaceSummary(
         id: '${location['city']}|${location['country']}',
         city: location['city']!,
         state: '',
         country: location['country']!,
-        preview: matching.first,
+        preview: _placeAssets(location['city']!, location['country']!).first,
       ),
     );
   }
@@ -506,65 +537,45 @@ List<PersonSummary> _buildPeople() {
       id: 'person-1',
       name: 'Avery',
       assetCount: 64,
-      thumbnailUrls: const [
-        'mock://person-avery?palette=dusk&variant=thumbnail',
-      ],
+      thumbnailUrls: [_photoUrl(64, width: 400, height: 400)],
     ),
     PersonSummary(
       id: 'person-2',
       name: 'Jordan',
       assetCount: 48,
-      thumbnailUrls: const [
-        'mock://person-jordan?palette=forest&variant=thumbnail',
-      ],
+      thumbnailUrls: [_photoUrl(1012, width: 400, height: 400)],
     ),
     PersonSummary(
       id: 'person-3',
       name: 'Mila',
       assetCount: 31,
-      thumbnailUrls: const [
-        'mock://person-mila?palette=ember&variant=thumbnail',
-      ],
+      thumbnailUrls: [_photoUrl(1027, width: 400, height: 400)],
     ),
     PersonSummary(
       id: 'person-4',
       name: 'Noah',
       assetCount: 27,
-      thumbnailUrls: const [
-        'mock://person-noah?palette=sunrise&variant=thumbnail',
-      ],
+      thumbnailUrls: [_photoUrl(883, width: 400, height: 400)],
     ),
     PersonSummary(
       id: 'person-5',
       name: 'Sofia',
       assetCount: 19,
-      thumbnailUrls: const [
-        'mock://person-sofia?palette=sea-glass&variant=thumbnail',
-      ],
+      thumbnailUrls: [_photoUrl(996, width: 400, height: 400)],
     ),
   ];
 }
 
-List<AssetSummary> _buildAlbumAssets(String albumId) {
-  final timeline = _buildTimeline();
-
-  final albumOffsets = <String, int>{
-    'album-1': 0,
-    'album-2': 8,
-    'album-3': 16,
-    'album-4': 24,
-    'album-5': 32,
-    'album-6': 40,
-  };
-
-  final start = albumOffsets[albumId] ?? 0;
-  final end = (start + 18).clamp(0, timeline.length);
-  if (start >= end) {
-    return const [];
-  }
-
-  return timeline.sublist(start, end);
-}
+List<AssetSummary> _buildAlbumAssets(String albumId) =>
+    _photoAssets(albumId, switch (albumId) {
+      'album-1' => _surf,
+      'album-2' => _family,
+      'album-3' => _kitchen,
+      'album-4' => _cityNights,
+      'album-5' => _mountains,
+      'album-6' => _portraits,
+      _ => const [],
+    });
 
 List<AssetSummary> _buildPersonAssets(String personId) {
   final timeline = _buildTimeline();
