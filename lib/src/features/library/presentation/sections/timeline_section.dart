@@ -84,7 +84,7 @@ class _YearShelf extends StatelessWidget {
       debugLabel: 'years',
       itemCount: TimelineSection.yearsBack + 2,
       itemExtent: 112,
-      height: 48,
+      height: TvMetrics.controlHeight + Space.s8,
       gap: 8,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
       bleedRight: TvMetrics.contentRight,

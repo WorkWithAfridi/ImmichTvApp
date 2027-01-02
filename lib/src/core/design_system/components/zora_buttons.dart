@@ -103,7 +103,7 @@ class ZoraButton extends StatelessWidget {
   }
 }
 
-/// A round icon-only button. [label] names the action for screen readers and
+/// A square icon-only button with the same corners as [ZoraButton]. [label] names the action for screen readers and
 /// is shown beside the icon while focused, so a remote user always knows what
 /// the focused icon does.
 class ZoraIconButton extends StatelessWidget {
@@ -159,7 +159,6 @@ class ZoraIconButton extends StatelessWidget {
         return ZoraControlSurface(
           colors: colors,
           focused: active,
-          radius: Radii.pill,
           height: size,
           padding: EdgeInsets.symmetric(
             horizontal: expanded ? Space.s16 : (size - TvMetrics.iconSize) / 2,
@@ -185,7 +184,7 @@ class ZoraIconButton extends StatelessWidget {
 
 /// A selectable chip for filters and pickers (years, sort order, slideshow
 /// options). Selected chips show a check glyph, so selection never depends on
-/// tone alone.
+/// tone alone. Same height and corners as [ZoraButton], so they line up.
 class ZoraChip extends StatelessWidget {
   const ZoraChip({
     super.key,
@@ -224,8 +223,7 @@ class ZoraChip extends StatelessWidget {
           child: ZoraControlSurface(
             colors: colors,
             focused: state.isActive,
-            radius: Radii.pill,
-            height: 40,
+            height: TvMetrics.controlHeight,
             padding: const EdgeInsets.symmetric(horizontal: Space.s16),
             child: Row(
               mainAxisSize: MainAxisSize.min,
