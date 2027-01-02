@@ -29,9 +29,15 @@ phone remote never replaces the TV onboarding or library routes.
 
 The authenticated home has a navigation rail (Search, Home, Timeline,
 Favorites, Albums, People, Places, Memories, Settings) and opens on Home ("For
-you"): shelves of On this day, latest photos, favorites, albums, people and
-places built from the data `LibraryViewModel` preloads, each ending in a "See
-all" card for its section. Search uses Immich smart search
+you"): a full-screen story over its photo (a birthday, this day in an earlier
+year, a past month, favorites or the latest day), then up to seven shelves such
+as this month through the years, recent days, trips, Rediscover and people.
+`HomeFeedBuilder` (`features/home/domain/`) chooses them, the same way all day;
+`ForYouViewModel` combines what `LibraryViewModel` preloads with the month
+counts and dated photos from `HomeFeedRepository`, and starts over after
+midnight. What a user hides from Home is stored per profile on the TV
+(`HomePreferences`). Hidden people fail closed: if their photos can't be looked
+up, Home shows none. Search uses Immich smart search
 (`POST search/smart`) when the server reports it, otherwise file-name search
 (`search/metadata`); results update as the user types. Its mic button and the
 remote's Search key use `VoiceInput` (Android's speech recognizer through

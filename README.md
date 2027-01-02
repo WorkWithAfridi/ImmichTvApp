@@ -48,7 +48,7 @@ Browse a personal library from the couch with a remote-friendly interface. These
 
 ### Browse everything, your way
 
-- **"For you" home** — opens on shelves of On this day, latest photos, favorites, albums, people and places
+- **"For you" home** — opens full screen on a birthday, this day in past years or a month worth revisiting, one press from a slideshow, with trips, recent days and Rediscover below; hide any person, date or shelf from it
 - **Search** by what is in a photo (Immich smart search) or by file name, typed on the TV keyboard, a Bluetooth keyboard, a paired phone, or spoken through the TV's speech recognizer
 - **Timeline** with a horizontal year rail for instant jumps across large libraries
 - **Albums** with cover photos and a date-grouped asset grid

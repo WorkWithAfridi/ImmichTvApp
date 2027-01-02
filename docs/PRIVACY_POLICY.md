@@ -55,6 +55,8 @@ Immich TV stores profile metadata using local device preferences and stores save
 
 This stored information is used only to let you re-open a saved profile on that device.
 
+Your choices for the Home screen (which shelves, people and dates to leave out, and which past months it has shown) are also kept in local device preferences. They are not sent to your server or to the developer.
+
 ## Information Sent Over the Network
 
 Immich TV sends data to:
