@@ -7,6 +7,8 @@ class AlbumSummary extends Equatable {
     required this.assetCount,
     this.coverUrls = const [],
     this.coverRequiresAuth = true,
+    this.coverAssetId,
+    this.updatedAt,
   });
 
   final String id;
@@ -16,6 +18,10 @@ class AlbumSummary extends Equatable {
   /// Thumbnail of the album's cover photo; empty when it has none.
   final List<String> coverUrls;
   final bool coverRequiresAuth;
+  final String? coverAssetId;
+
+  /// When its photos last changed.
+  final DateTime? updatedAt;
 
   @override
   List<Object?> get props => [
@@ -24,5 +30,7 @@ class AlbumSummary extends Equatable {
     assetCount,
     coverUrls,
     coverRequiresAuth,
+    coverAssetId,
+    updatedAt,
   ];
 }
