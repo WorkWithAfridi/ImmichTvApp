@@ -19,21 +19,12 @@ Immich TV is a TV-first, read-only client for browsing photos and videos on Andr
 
 Browse a personal library from the couch with a remote-friendly interface. These screenshots come from the built-in demo profile on a 1080p Google TV emulator.
 
-| For you | Search |
+| | |
 |:---:|:---:|
-| ![Home opening on a full-screen pier at sunset from ten years ago today](assets/brand/screenshots/home.png) | ![Smart search for "sunset" with the on-screen keyboard and results](assets/brand/screenshots/search.png) |
-
-| Viewer | Slideshow |
-|:---:|:---:|
-| ![Full-screen photo with the asset info panel open](assets/brand/screenshots/viewer.png) | ![Slideshow playing a campfire photo with its date, Pause and Close](assets/brand/screenshots/slideshow.png) |
-
-| Screensaver | Navigation |
-|:---:|:---:|
-| ![Screensaver photo with the clock and the date it was taken](assets/brand/screenshots/screensaver.png) | ![Expanded navigation rail over Home](assets/brand/screenshots/navigation.png) |
-
-| Places | Profiles |
-|:---:|:---:|
-| ![Places grid](assets/brand/screenshots/places.png) | ![Profile picker](assets/brand/screenshots/profiles.png) |
+| ![Relive the good days - Home opening on a full-screen memory from ten years ago](assets/brand/play/showcase-01-home.png) | ![Every year has a story - Home shelves with this month through the years and recent days](assets/brand/play/showcase-02-shelves.png) |
+| ![Say it. See it. Smart search results for "sunset"](assets/brand/play/showcase-03-search.png) | ![Press play. Sit back. Slideshow playing photos full screen](assets/brand/play/showcase-04-slideshow.png) |
+| ![Everyone you love - People grid with named faces](assets/brand/play/showcase-05-people.png) | ![Go back to Lisbon - Places grid with Lisbon focused](assets/brand/play/showcase-06-places.png) |
+| ![Never a blank screen - Screensaver photo with the clock, date and place](assets/brand/play/showcase-07-screensaver.png) | ![Your server. Your photos. Albums from your own Immich server](assets/brand/play/showcase-08-server.png) |
 
 <table>
   <tr>
