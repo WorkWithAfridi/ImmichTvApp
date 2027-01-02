@@ -36,7 +36,7 @@ Use the tokens above; add a token when a value is genuinely new.
 
 - Canvas 1280 × 720 dp; safe area 64 dp horizontal, 36 dp vertical
   (`TvMetrics.safe`, 5 % of the canvas). Keep text and controls inside it.
-- Type: display 40, h1 30, h2 24, h3 20, title / body 16, secondary 14,
+- Type: hero 52 (only Home's headline over its photo), display 40, h1 30, h2 24, h3 20, title / body 16, secondary 14,
   control 15, label 12.
 - Controls 48 dp high, icons 24 dp, list rows 56 dp, grid gap 12 dp.
 

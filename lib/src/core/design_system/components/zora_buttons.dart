@@ -32,6 +32,7 @@ class ZoraButton extends StatelessWidget {
     this.busy = false,
     this.expand = false,
     this.onFocusChange,
+    this.revealOnFocus = true,
   });
 
   final String label;
@@ -44,6 +45,9 @@ class ZoraButton extends StatelessWidget {
   final bool expand;
   final ValueChanged<bool>? onFocusChange;
 
+  /// See [TvFocusable.revealOnFocus].
+  final bool revealOnFocus;
+
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !busy;
@@ -53,6 +57,7 @@ class ZoraButton extends StatelessWidget {
       enabled: onPressed != null,
       onPressed: enabled ? onPressed : () {},
       onFocusChange: onFocusChange,
+      revealOnFocus: revealOnFocus,
       semanticLabel: label,
       builder: (context, state) {
         final colors = ZoraControlColors.resolve(
@@ -112,6 +117,7 @@ class ZoraIconButton extends StatelessWidget {
     this.size = TvMetrics.controlHeight,
     this.onMedia = false,
     this.showLabelOnFocus = true,
+    this.revealOnFocus = true,
   });
 
   final IconData icon;
@@ -125,6 +131,9 @@ class ZoraIconButton extends StatelessWidget {
   final bool onMedia;
   final bool showLabelOnFocus;
 
+  /// See [TvFocusable.revealOnFocus].
+  final bool revealOnFocus;
+
   @override
   Widget build(BuildContext context) {
     return TvFocusable(
@@ -132,6 +141,7 @@ class ZoraIconButton extends StatelessWidget {
       focusNode: focusNode,
       enabled: onPressed != null,
       onPressed: onPressed,
+      revealOnFocus: revealOnFocus,
       semanticLabel: label,
       builder: (context, state) {
         final active = state.isActive;

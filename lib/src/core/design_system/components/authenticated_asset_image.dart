@@ -19,6 +19,7 @@ class AuthenticatedAssetImage extends StatefulWidget {
     this.authMethod = ImmichAuthMethod.password,
     this.requiresAuth = true,
     this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
     this.heroTag,
     this.borderRadius,
     this.placeholderIcon = Icons.image_outlined,
@@ -37,6 +38,7 @@ class AuthenticatedAssetImage extends StatefulWidget {
   final ImmichAuthMethod authMethod;
   final bool requiresAuth;
   final BoxFit fit;
+  final Alignment alignment;
   final String? heroTag;
   final double? borderRadius;
   final IconData placeholderIcon;
@@ -142,6 +144,7 @@ class _AuthenticatedAssetImageState extends State<AuthenticatedAssetImage> {
                     )
                   : null,
               fit: widget.fit,
+              alignment: widget.alignment,
               gaplessPlayback: true,
               filterQuality: widget.filterQuality,
               cacheWidth: targetSize.cacheWidth,
@@ -184,6 +187,7 @@ class _AuthenticatedAssetImageState extends State<AuthenticatedAssetImage> {
                 image: Image.memory(
                   _lastCompletedWebImageBytes!,
                   fit: widget.fit,
+                  alignment: widget.alignment,
                   gaplessPlayback: true,
                   filterQuality: widget.filterQuality,
                   cacheWidth: targetSize.cacheWidth,
@@ -213,6 +217,7 @@ class _AuthenticatedAssetImageState extends State<AuthenticatedAssetImage> {
             image: Image.memory(
               snapshot.data!,
               fit: widget.fit,
+              alignment: widget.alignment,
               gaplessPlayback: true,
               filterQuality: widget.filterQuality,
               cacheWidth: targetSize.cacheWidth,
@@ -398,6 +403,7 @@ class _AuthenticatedAssetImageState extends State<AuthenticatedAssetImage> {
       authMethod: widget.authMethod,
       requiresAuth: widget.requiresAuth,
       fit: widget.fit,
+      alignment: widget.alignment,
       borderRadius: widget.borderRadius,
       placeholderIcon: widget.placeholderIcon,
       filterQuality: FilterQuality.low,

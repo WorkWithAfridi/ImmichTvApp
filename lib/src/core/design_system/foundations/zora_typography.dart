@@ -10,6 +10,16 @@ abstract final class ZoraType {
   static const body = 'Inter';
   static const fallback = <String>['Noto Sans', 'Roboto', 'sans-serif'];
 
+  /// The one headline over Home's full-screen photo.
+  static const hero = TextStyle(
+    fontFamily: display,
+    fontFamilyFallback: fallback,
+    fontSize: 52,
+    height: 60 / 52,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -1,
+    color: ZoraColors.onMedia,
+  );
   static const displayLarge = TextStyle(
     fontFamily: display,
     fontFamilyFallback: fallback,
