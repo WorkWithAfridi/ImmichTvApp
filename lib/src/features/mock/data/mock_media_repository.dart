@@ -249,20 +249,6 @@ List<AssetSummary> _sortedAssets(
 List<AssetSummary> _buildTimeline() {
   final items = <AssetSummary>[];
   final start = DateTime(2025, 4, 28, 18);
-  final imageSeeds = [
-    'immichtv-city-1',
-    'immichtv-portrait-2',
-    'immichtv-road-3',
-    'immichtv-coast-4',
-    'immichtv-mountain-5',
-    'immichtv-river-6',
-    'immichtv-studio-7',
-    'immichtv-forest-8',
-    'immichtv-night-9',
-    'immichtv-interior-10',
-    'immichtv-sunrise-11',
-    'immichtv-travel-12',
-  ];
   final videoUrls = [
     'https://samplelib.com/lib/preview/mp4/sample-5s.mp4',
     'https://samplelib.com/lib/preview/mp4/sample-10s.mp4',
@@ -272,15 +258,12 @@ List<AssetSummary> _buildTimeline() {
   for (var index = 0; index < 180; index++) {
     final createdAt = start.subtract(Duration(hours: index * 7));
     final id = 'mock-asset-${index + 1}';
-    final imageSeed = imageSeeds[index % imageSeeds.length];
+    final photo = _demoPhotos[index % _demoPhotos.length];
     final isVideo = index % 11 == 0;
-    final thumbnailUrl = _picsumSquareUrl(
-      seed: isVideo ? 'video-thumb-$imageSeed' : imageSeed,
-      size: 800,
-    );
+    final thumbnailUrl = _photoUrl(photo, width: 800, height: 800);
     final displayUrl = isVideo
         ? videoUrls[index % videoUrls.length]
-        : _picsumUrl(seed: imageSeed, width: 1600, height: 1067);
+        : _photoUrl(photo, width: 1920, height: 1280);
     items.add(
       AssetSummary(
         id: id,
@@ -297,64 +280,113 @@ List<AssetSummary> _buildTimeline() {
   return items;
 }
 
-String _picsumSquareUrl({required String seed, required int size}) =>
-    _picsumUrl(seed: seed, width: size, height: size);
+String _photoUrl(int photo, {required int width, required int height}) =>
+    'https://picsum.photos/id/$photo/$width/$height';
 
-String _picsumUrl({
-  required String seed,
-  required int width,
-  required int height,
-}) => 'https://picsum.photos/seed/$seed/$width/$height';
+/// Lorem Picsum photo ids for the demo timeline: people, trips and everyday
+/// moments, ordered so neighbours differ in subject and color.
+const _demoPhotos = [
+  501, 1011, 815, 655, 64, 1039, 696, 129, 791, 237, 867, 1080, //
+  548, 643, 419, 777, 871, 195, 660, 1015, 645, 431, 65, 828, //
+  374, 553, 469, 163, 447, 715, 1012, 639, 901, 646, 849, 797, //
+  177, 392, 824, 883, 788, 164, 996,
+];
+
+/// The photos behind each story on the demo Home. The first leads its story.
+const _today = [777, 237, 1012, 696, 1080, 646];
+const _yesterday = [431, 163, 1068];
+const _campfire = [548, 1036, 177, 434, 660, 1043, 666, 883, 901];
+const _surf = [643, 845, 374, 645, 501, 788, 849, 640, 715, 846, 608, 871];
+const _autumn = [553, 167, 776, 924, 569];
+const _portugal = [
+  419, 308, 874, 428, 369, 322, 440, 501, 417, 871, 211, 163, 320, 640, //
+  398, 849, 308, 715, 427, 322, 78,
+];
+const _lake = [1011, 469, 447, 477, 128, 883, 434, 124, 1015, 916, 575];
+const _golden = [65, 64, 646, 778, 399, 815, 777, 129];
+const _roadTrip = [
+  655, 667, 791, 392, 314, 503, 829, 551, 564, 1016, 549, 525, 645, 639, //
+  900, 715, 688, 757, 519, 884,
+];
+const _pier = [867, 499, 521, 270, 788, 896, 950, 264, 641];
+const _everyday = [
+  815, 660, 195, 797, 696, 639, 1080, 824, 237, 828, 82, 857, 163, 103, //
+  1069, 870, 655,
+];
+const _mountains = [
+  177, 1039, 1015, 906, 901, 328, 678, 507, 1036, 509, 287, 980, 872, //
+];
 
 /// The demo library behind Home, dated around [now] so it always has
 /// memories for today, this month in earlier years, older months and a trip.
 /// Newest first.
 List<AssetSummary> _homeLibrary(DateTime now) {
   final today = dayOf(now);
-  final templates = _buildTimeline();
   final items = <AssetSummary>[];
-  void add(DateTime day, int count, {String? city, String? country}) {
+  void add(
+    DateTime day,
+    int count,
+    List<int> photos, {
+    int skip = 0,
+    String city = 'Vancouver',
+    String country = 'Canada',
+  }) {
     for (var i = 0; i < count; i++) {
-      final index = items.length;
-      final template = templates[index % templates.length];
+      final photo = photos[(skip + i) % photos.length];
       items.add(
         AssetSummary(
-          id: 'demo-${index + 1}',
-          thumbnailUrls: template.thumbnailUrls,
-          displayUrls: template.displayUrls,
-          type: template.type,
+          id: 'demo-${items.length + 1}',
+          thumbnailUrls: [_photoUrl(photo, width: 800, height: 800)],
+          displayUrls: [_photoUrl(photo, width: 1920, height: 1280)],
+          type: 'IMAGE',
           createdAt: day.add(Duration(hours: 9, minutes: i * 11)),
           requiresAuth: false,
           city: city,
           country: country,
-          isFavorite: index % 5 == 2,
-          aspectRatio: template.aspectRatio,
+          // The favorite is the picture Home shows for the day.
+          isFavorite: i == 0,
+          aspectRatio: 1.5,
         ),
       );
     }
   }
 
-  void home(DateTime day, int count) =>
-      add(day, count, city: 'Vancouver', country: 'Canada');
-
-  for (final (ago, count) in const [(0, 6), (1, 3), (4, 9), (8, 12), (13, 5)]) {
-    home(today.subtract(Duration(days: ago)), count);
+  for (final (ago, count, photos) in const [
+    (0, 6, _today),
+    (1, 3, _yesterday),
+    (4, 9, _campfire),
+    (8, 12, _surf),
+    (13, 5, _autumn),
+  ]) {
+    add(today.subtract(Duration(days: ago)), count, photos);
   }
   for (var day = 0; day < 5; day++) {
     add(
       today.subtract(Duration(days: 40 + day)),
       7,
+      _portugal,
+      skip: day * 7,
       city: day < 3 ? 'Lisbon' : 'Porto',
       country: 'Portugal',
     );
   }
-  for (final (ago, count) in const [(1, 11), (3, 8), (6, 24), (10, 9)]) {
-    home(DateTime.utc(today.year - ago, today.month, today.day), count);
+  for (final (ago, count, photos, rest) in const [
+    (1, 11, _lake, _mountains),
+    (3, 8, _golden, _surf),
+    (6, 24, _roadTrip, _campfire),
+    (10, 9, _pier, _everyday),
+  ]) {
+    add(DateTime.utc(today.year - ago, today.month, today.day), count, photos);
     // Mid-month, so this month has more than one day whatever today is.
-    home(DateTime.utc(today.year - ago, today.month, 15), 14);
+    add(DateTime.utc(today.year - ago, today.month, 15), 14, rest);
   }
-  for (final monthsAgo in const [17, 22, 27, 33]) {
-    home(DateTime.utc(today.year, today.month - monthsAgo, 12), 18);
+  for (final (monthsAgo, photos) in const [
+    (17, _surf),
+    (22, _everyday),
+    (27, _autumn),
+    (33, _mountains),
+  ]) {
+    add(DateTime.utc(today.year, today.month - monthsAgo, 12), 18, photos);
   }
   return _sortedAssets(items, AssetSortOrder.newestFirst);
 }
