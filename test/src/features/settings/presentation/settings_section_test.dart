@@ -24,6 +24,7 @@ Future<void> _pumpSettings(
   WidgetTester tester,
   _FakeAuthRepository repository, {
   PhonePairingService? pairing,
+  VoidCallback? onCustomizeHome,
 }) async {
   final session = _session();
   await pumpTv(
@@ -34,7 +35,12 @@ Future<void> _pumpSettings(
         session: session,
         playbackPreferences: InMemoryPlaybackPreferences(),
       ),
-      child: Scaffold(body: SettingsSection(session: session)),
+      child: Scaffold(
+        body: SettingsSection(
+          session: session,
+          onCustomizeHome: onCustomizeHome,
+        ),
+      ),
     ),
     providers: [
       RepositoryProvider<AuthRepository>.value(value: repository),
@@ -67,6 +73,19 @@ Future<void> _focusRow(WidgetTester tester, String title) async {
 }
 
 void main() {
+  testWidgets('Customize Home is reachable with the remote', (tester) async {
+    var opened = 0;
+    await _pumpSettings(
+      tester,
+      _FakeAuthRepository(profile: _savedProfile(pinEnabled: false)),
+      onCustomizeHome: () => opened++,
+    );
+    await _focusRow(tester, 'Customize Home');
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(opened, 1);
+    await endTv(tester);
+  });
+
   testWidgets('settings opens on the first row with the remote', (
     tester,
   ) async {

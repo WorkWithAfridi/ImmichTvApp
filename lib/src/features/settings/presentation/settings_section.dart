@@ -24,9 +24,16 @@ import 'widgets/pin_enrollment_dialog.dart';
 /// Settings for the signed-in profile: account, PIN, phone remote, playback
 /// and server details. One vertical list; up and down move row by row.
 class SettingsSection extends StatefulWidget {
-  const SettingsSection({super.key, required this.session});
+  const SettingsSection({
+    super.key,
+    required this.session,
+    this.onCustomizeHome,
+  });
 
   final AuthenticatedSession session;
+
+  /// Opens Home's own options; the row is left out without it.
+  final VoidCallback? onCustomizeHome;
 
   @override
   State<SettingsSection> createState() => _SettingsSectionState();
@@ -136,6 +143,7 @@ class _SettingsSectionState extends State<SettingsSection> {
                   onTogglePin: _togglePin,
                   onConnectPhone: _connectPhone,
                   onSignOut: _signOut,
+                  onCustomizeHome: widget.onCustomizeHome,
                 );
               },
             ),
@@ -153,6 +161,7 @@ class _SettingsList extends StatelessWidget {
     required this.onTogglePin,
     required this.onConnectPhone,
     required this.onSignOut,
+    this.onCustomizeHome,
   });
 
   final AuthenticatedSession session;
@@ -160,6 +169,7 @@ class _SettingsList extends StatelessWidget {
   final ValueChanged<bool> onTogglePin;
   final VoidCallback onConnectPhone;
   final VoidCallback onSignOut;
+  final VoidCallback? onCustomizeHome;
 
   @override
   Widget build(BuildContext context) {
@@ -209,6 +219,15 @@ class _SettingsList extends StatelessWidget {
                   if (!busy) onTogglePin(value);
                 },
               ),
+              if (onCustomizeHome != null) ...[
+                const _GroupLabel('Home'),
+                ZoraListRow(
+                  leading: Icons.tune_rounded,
+                  title: 'Customize Home',
+                  subtitle: 'Choose shelves, and hide people or dates',
+                  onPressed: onCustomizeHome,
+                ),
+              ],
               const _GroupLabel('Phone remote'),
               _PhoneRemoteRows(onConnect: onConnectPhone),
               const _GroupLabel('Playback'),
