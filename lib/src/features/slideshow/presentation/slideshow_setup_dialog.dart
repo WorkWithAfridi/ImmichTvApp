@@ -345,7 +345,6 @@ class _DurationOption extends StatelessWidget {
           return ZoraControlSurface(
             colors: colors,
             focused: focusState.isFocused,
-            radius: Radii.card,
             scale: TvMetrics.focusScale,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

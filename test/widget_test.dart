@@ -21,6 +21,7 @@ import 'package:immichtv/src/core/domain/repositories/asset_image_repository.dar
 import 'package:immichtv/src/core/domain/repositories/media_repository.dart';
 import 'package:immichtv/src/core/domain/repositories/server_repository.dart';
 import 'package:immichtv/src/core/domain/repositories/sso_repository.dart';
+import 'package:immichtv/src/features/home/domain/home_settings.dart';
 import 'package:immichtv/src/features/onboarding/presentation/widgets/onboarding_input_method.dart';
 import 'package:immichtv/src/core/design_system/components/authenticated_asset_image.dart';
 import 'package:immichtv/src/core/design_system/components/on_screen_keyboard/on_screen_keyboard.dart';
@@ -908,7 +909,9 @@ void main() {
   ) async {
     _useTvView(tester);
     await _pumpSignedInApp(tester, mediaRepository: FakeMediaRepository());
-    expect(_findAssetThumbnail('asset-1'), findsOneWidget);
+    // Without memories Home opens on the latest day.
+    expect(find.byKey(const ValueKey('home-hero')), findsOneWidget);
+    expect(_findAssetThumbnail('asset-1'), findsWidgets);
 
     await _openSection(tester, 'favorites');
     expect(_findAssetThumbnail('favorite-1'), findsOneWidget);
@@ -966,7 +969,7 @@ void main() {
     await _openSection(tester, 'memories');
     // One card for the year, not one per memory.
     expect(find.text('2023'), findsOneWidget);
-    expect(find.text('1 year'), findsOneWidget);
+    expect(find.text('1 memory'), findsOneWidget);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await _pumpFrames(tester);
@@ -1033,6 +1036,7 @@ void main() {
 
     await _pumpSignedInApp(tester, mediaRepository: FakeMediaRepository());
 
+    await _openSection(tester, 'timeline');
     final firstAssetLabel = _findAssetThumbnail('asset-1').first;
     await tester.ensureVisible(firstAssetLabel);
     await tester.tap(firstAssetLabel, warnIfMissed: false);
@@ -1062,6 +1066,7 @@ void main() {
       mediaRepository: FakeMediaRepository(includeVideoAsset: true),
     );
 
+    await _openSection(tester, 'timeline');
     final videoAssetLabel = _findAssetThumbnail('video-1').first;
     await tester.ensureVisible(videoAssetLabel);
     await tester.tap(videoAssetLabel, warnIfMissed: false);
@@ -1093,6 +1098,7 @@ void main() {
 
     await _pumpSignedInApp(tester, mediaRepository: FakeMediaRepository());
 
+    await _openSection(tester, 'timeline');
     final firstAssetLabel = _findAssetThumbnail('asset-1').first;
     await tester.ensureVisible(firstAssetLabel);
     await tester.tap(firstAssetLabel, warnIfMissed: false);
@@ -1115,6 +1121,7 @@ void main() {
 
     await _pumpSignedInApp(tester, mediaRepository: FakeMediaRepository());
 
+    await _openSection(tester, 'timeline');
     final firstAssetLabel = _findAssetThumbnail('asset-1').first;
     await tester.ensureVisible(firstAssetLabel);
     await tester.tap(firstAssetLabel, warnIfMissed: false);
@@ -1246,6 +1253,7 @@ Future<void> _pumpSignedInApp(
       assetImageRepository: FakeAssetImageRepository(),
       serverRepository: FakeServerRepository(),
       mediaRepository: mediaRepository,
+      homePreferences: InMemoryHomePreferences(),
     ),
   );
   await _settleAppFlow(tester);

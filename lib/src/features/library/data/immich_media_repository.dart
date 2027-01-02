@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 import '../../../core/config/demo_mode.dart';
@@ -6,19 +8,22 @@ import '../../../core/domain/entities/album_summary.dart';
 import '../../../core/domain/entities/asset_sort_order.dart';
 import '../../../core/domain/entities/authenticated_session.dart';
 import '../../../core/domain/entities/asset_summary.dart';
+import '../../../core/domain/entities/day_range.dart';
 import '../../../core/domain/entities/media_page.dart';
 import '../../../core/domain/entities/memory_summary.dart';
 import '../../../core/domain/entities/person_summary.dart';
 import '../../../core/domain/entities/place_summary.dart';
 import '../../../core/domain/entities/server_capabilities.dart';
 import '../../../core/network/immich_headers.dart';
+import '../../../core/domain/repositories/home_feed_repository.dart';
 import '../../../core/domain/repositories/media_repository.dart';
 import '../../../core/domain/repositories/search_repository.dart';
 import '../../../core/domain/repositories/playback_preferences.dart';
 import '../../../platform/storage/platform_playback_preferences.dart';
 import '../../mock/data/mock_media_repository.dart';
 
-class ImmichMediaRepository implements MediaRepository, SearchRepository {
+class ImmichMediaRepository
+    implements MediaRepository, SearchRepository, HomeFeedRepository {
   ImmichMediaRepository({
     required Dio dio,
     PlaybackPreferences? playbackPreferences,
@@ -86,20 +91,12 @@ class ImmichMediaRepository implements MediaRepository, SearchRepository {
       }
       page += 1;
     }
-    final people = items
+    // Immich already orders people: favorites, then named, then the most
+    // photographed.
+    return items
         .map((item) => _mapPerson(item, session))
         .whereType<PersonSummary>()
         .toList(growable: false);
-    final sortedPeople = people.toList(growable: false)
-      ..sort((a, b) {
-        final assetCountCompare = b.assetCount.compareTo(a.assetCount);
-        if (assetCountCompare != 0) {
-          return assetCountCompare;
-        }
-
-        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
-      });
-    return sortedPeople;
   }
 
   @override
@@ -515,6 +512,99 @@ class ImmichMediaRepository implements MediaRepository, SearchRepository {
     );
   }
 
+  @override
+  Future<List<MonthBucket>> fetchMonths(AuthenticatedSession session) async {
+    if (DemoMode.matchesServerUrl(session.serverConfig.serverUrl)) {
+      return _mockMediaRepository.fetchMonths(session);
+    }
+    // Before v2 the endpoint needed other parameters.
+    if ((session.capabilities.major ?? 2) < 2) return const [];
+
+    final response = await _dio.get<dynamic>(
+      session.serverConfig.apiEndpoint('timeline/buckets').toString(),
+      queryParameters: const {'visibility': 'timeline'},
+      options: Options(headers: ImmichHeaders.sessionHeaders(session)),
+    );
+    final data = response.data;
+    if (data is! List) return const [];
+    final months = <MonthBucket>[
+      for (final item in data.whereType<Map<String, dynamic>>())
+        if (DateTime.tryParse(item['timeBucket']?.toString() ?? '')
+            case final date?)
+          MonthBucket(
+            year: date.year,
+            month: date.month,
+            count: int.tryParse(item['count']?.toString() ?? '') ?? 0,
+          ),
+    ];
+    return months..sort((a, b) => b.days.from.compareTo(a.days.from));
+  }
+
+  /// The server filters by the exact moment a photo was taken, in UTC. Asking
+  /// for this much more on both sides covers every time zone; the local date
+  /// then decides.
+  static const _zoneMargin = Duration(hours: 14);
+
+  @override
+  Future<MediaPage<AssetSummary>> fetchPhotos(
+    AuthenticatedSession session, {
+    DayRange? days,
+    PlaceSummary? place,
+    bool favoritesOnly = false,
+    AssetSortOrder sortOrder = AssetSortOrder.newestFirst,
+    String? page,
+    int pageSize = 60,
+  }) async {
+    if (DemoMode.matchesServerUrl(session.serverConfig.serverUrl)) {
+      return _mockMediaRepository.fetchPhotos(
+        session,
+        days: days,
+        place: place,
+        favoritesOnly: favoritesOnly,
+        sortOrder: sortOrder,
+        page: page,
+        pageSize: pageSize,
+      );
+    }
+
+    final response = await _dio.post<dynamic>(
+      session.serverConfig.apiEndpoint('search/metadata').toString(),
+      data: {
+        'page': int.tryParse(page ?? '1') ?? 1,
+        'size': pageSize,
+        'order': sortOrder.apiValue,
+        'visibility': 'timeline',
+        'withExif': true,
+        if (favoritesOnly) 'isFavorite': true,
+        if (days != null) ...{
+          'takenAfter': days.from.subtract(_zoneMargin).toIso8601String(),
+          'takenBefore': days.to
+              .add(const Duration(days: 1) + _zoneMargin)
+              .toIso8601String(),
+        },
+        if (place != null) ...{
+          'city': place.city,
+          if (place.state.isNotEmpty) 'state': place.state,
+          if (place.country.isNotEmpty) 'country': place.country,
+        },
+      },
+      options: Options(
+        headers: {
+          ...ImmichHeaders.sessionHeaders(session),
+          'Content-Type': 'application/json',
+        },
+      ),
+    );
+    return MediaPage(
+      items: [
+        for (final item in _extractAssetMaps(response.data))
+          if (_mapAsset(item, session) case final asset?)
+            if (days == null || days.contains(asset.createdAt)) asset,
+      ],
+      nextPage: _extractNextPage(response.data),
+    );
+  }
+
   String? _extractNextPage(dynamic payload) {
     if (payload is Map<String, dynamic>) {
       final directNextPage = payload['nextPage'];
@@ -680,6 +770,11 @@ class ImmichMediaRepository implements MediaRepository, SearchRepository {
       coverUrls: coverId == null || coverId.isEmpty
           ? const []
           : _buildThumbnailUrls(session, coverId, 'IMAGE'),
+      coverAssetId: coverId == null || coverId.isEmpty ? null : coverId,
+      updatedAt: DateTime.tryParse(
+        (item['lastModifiedAssetTimestamp'] ?? item['updatedAt'])?.toString() ??
+            '',
+      ),
     );
   }
 
@@ -699,15 +794,11 @@ class ImmichMediaRepository implements MediaRepository, SearchRepository {
         item['assetCount'] ?? item['assetsCount'] ?? item['photoCount'];
     final assetCount = assetCountValue is int
         ? assetCountValue
-        : int.tryParse(assetCountValue?.toString() ?? '') ?? 0;
-
-    final name = (rawName == null || rawName.isEmpty)
-        ? 'Unnamed person'
-        : rawName;
+        : int.tryParse(assetCountValue?.toString() ?? '');
 
     return PersonSummary(
       id: id,
-      name: name,
+      name: rawName ?? '',
       assetCount: assetCount,
       thumbnailUrls: [
         session.serverConfig.apiEndpoint('people/$id/thumbnail').toString(),
@@ -749,7 +840,36 @@ class ImmichMediaRepository implements MediaRepository, SearchRepository {
       city: _locationField(item, 'city'),
       state: _locationField(item, 'state'),
       country: _locationField(item, 'country'),
+      isFavorite: item['isFavorite'] == true,
+      isScreenshot: (item['originalFileName']?.toString().toLowerCase() ?? '')
+          .contains('screenshot'),
+      aspectRatio: _aspectRatio(item),
     );
+  }
+
+  /// The displayed shape. The thumbhash is made from the rotated preview, so
+  /// it is right on every server version; `width` and `height` are newer.
+  static double? _aspectRatio(Map<String, dynamic> item) {
+    final hash = item['thumbhash'];
+    if (hash is String && hash.isNotEmpty) {
+      try {
+        final bytes = base64.decode(base64.normalize(hash));
+        if (bytes.length >= 5) {
+          final longest = bytes[2] & 0x80 != 0 ? 5 : 7;
+          final other = bytes[3] & 7;
+          if (other > 0) {
+            return bytes[4] & 0x80 != 0 ? longest / other : other / longest;
+          }
+        }
+      } on FormatException {
+        // Fall through to the pixel size.
+      }
+    }
+    final width = item['width'];
+    final height = item['height'];
+    return width is num && height is num && width > 0 && height > 0
+        ? width / height
+        : null;
   }
 
   String? _locationField(Map<String, dynamic> item, String key) {

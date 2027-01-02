@@ -12,6 +12,9 @@ class AssetSummary extends Equatable {
     this.city,
     this.state,
     this.country,
+    this.isFavorite = false,
+    this.isScreenshot = false,
+    this.aspectRatio,
   });
 
   final String id;
@@ -31,11 +34,24 @@ class AssetSummary extends Equatable {
   final String? state;
   final String? country;
 
+  final bool isFavorite;
+
+  /// Whether the file name marks it as a screenshot. Home never uses one as
+  /// its main picture.
+  final bool isScreenshot;
+
+  /// Width over height as displayed, or null when the server did not say.
+  final double? aspectRatio;
+
   bool get isVideo => type.toUpperCase().contains('VIDEO');
 
   String get thumbnailUrl => thumbnailUrls.first;
 
   String get displayUrl => displayUrls.first;
+
+  /// A large still picture: the preview of a photo, or a video's poster.
+  List<String> get stillUrls =>
+      isVideo ? thumbnailUrls.reversed.toList(growable: false) : displayUrls;
 
   @override
   List<Object?> get props => [
@@ -49,5 +65,8 @@ class AssetSummary extends Equatable {
     city,
     state,
     country,
+    isFavorite,
+    isScreenshot,
+    aspectRatio,
   ];
 }

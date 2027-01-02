@@ -19,21 +19,12 @@ Immich TV is a TV-first, read-only client for browsing photos and videos on Andr
 
 Browse a personal library from the couch with a remote-friendly interface. These screenshots come from the built-in demo profile on a 1080p Google TV emulator.
 
-| For you | Search |
+| | |
 |:---:|:---:|
-| ![Home screen with On this day, Latest and Favorites shelves](assets/brand/screenshots/home.png) | ![Smart search for "beach" with the on-screen keyboard and results](assets/brand/screenshots/search.png) |
-
-| Viewer | Slideshow |
-|:---:|:---:|
-| ![Full-screen photo with the asset info panel open](assets/brand/screenshots/viewer.png) | ![Slideshow setup with interval, shuffle and pan-and-zoom](assets/brand/screenshots/slideshow.png) |
-
-| Screensaver | Navigation |
-|:---:|:---:|
-| ![Screensaver photo with the clock and the date it was taken](assets/brand/screenshots/screensaver.png) | ![Expanded navigation rail over Search](assets/brand/screenshots/navigation.png) |
-
-| Places | Profiles |
-|:---:|:---:|
-| ![Places grid](assets/brand/screenshots/places.png) | ![Profile picker](assets/brand/screenshots/profiles.png) |
+| ![Relive the good days - Home opening on a full-screen memory from ten years ago](assets/brand/play/showcase-01-home.png) | ![Every year has a story - Home shelves with this month through the years and recent days](assets/brand/play/showcase-02-shelves.png) |
+| ![Say it. See it. Smart search results for "sunset"](assets/brand/play/showcase-03-search.png) | ![Press play. Sit back. Slideshow playing photos full screen](assets/brand/play/showcase-04-slideshow.png) |
+| ![Everyone you love - People grid with named faces](assets/brand/play/showcase-05-people.png) | ![Go back to Lisbon - Places grid with Lisbon focused](assets/brand/play/showcase-06-places.png) |
+| ![Never a blank screen - Screensaver photo with the clock, date and place](assets/brand/play/showcase-07-screensaver.png) | ![Your server. Your photos. Albums from your own Immich server](assets/brand/play/showcase-08-server.png) |
 
 <table>
   <tr>
@@ -48,7 +39,7 @@ Browse a personal library from the couch with a remote-friendly interface. These
 
 ### Browse everything, your way
 
-- **"For you" home** — opens on shelves of On this day, latest photos, favorites, albums, people and places
+- **"For you" home** — opens full screen on a birthday, this day in past years or a month worth revisiting, one press from a slideshow, with trips, recent days and Rediscover below; hide any person, date or shelf from it
 - **Search** by what is in a photo (Immich smart search) or by file name, typed on the TV keyboard, a Bluetooth keyboard, a paired phone, or spoken through the TV's speech recognizer
 - **Timeline** with a horizontal year rail for instant jumps across large libraries
 - **Albums** with cover photos and a date-grouped asset grid
@@ -99,7 +90,7 @@ Browse a personal library from the couch with a remote-friendly interface. These
 
 ## Status
 
-Actively developed and usable as a focused TV browsing client. The current release line is **3.1.1**.
+Actively developed and usable as a focused TV browsing client. The current release line is **3.2.0**.
 
 ## Server Compatibility
 

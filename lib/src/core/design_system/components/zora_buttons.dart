@@ -32,6 +32,7 @@ class ZoraButton extends StatelessWidget {
     this.busy = false,
     this.expand = false,
     this.onFocusChange,
+    this.revealOnFocus = true,
   });
 
   final String label;
@@ -44,6 +45,9 @@ class ZoraButton extends StatelessWidget {
   final bool expand;
   final ValueChanged<bool>? onFocusChange;
 
+  /// See [TvFocusable.revealOnFocus].
+  final bool revealOnFocus;
+
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !busy;
@@ -53,6 +57,7 @@ class ZoraButton extends StatelessWidget {
       enabled: onPressed != null,
       onPressed: enabled ? onPressed : () {},
       onFocusChange: onFocusChange,
+      revealOnFocus: revealOnFocus,
       semanticLabel: label,
       builder: (context, state) {
         final colors = ZoraControlColors.resolve(
@@ -98,7 +103,7 @@ class ZoraButton extends StatelessWidget {
   }
 }
 
-/// A round icon-only button. [label] names the action for screen readers and
+/// A square icon-only button with the same corners as [ZoraButton]. [label] names the action for screen readers and
 /// is shown beside the icon while focused, so a remote user always knows what
 /// the focused icon does.
 class ZoraIconButton extends StatelessWidget {
@@ -112,6 +117,7 @@ class ZoraIconButton extends StatelessWidget {
     this.size = TvMetrics.controlHeight,
     this.onMedia = false,
     this.showLabelOnFocus = true,
+    this.revealOnFocus = true,
   });
 
   final IconData icon;
@@ -125,6 +131,9 @@ class ZoraIconButton extends StatelessWidget {
   final bool onMedia;
   final bool showLabelOnFocus;
 
+  /// See [TvFocusable.revealOnFocus].
+  final bool revealOnFocus;
+
   @override
   Widget build(BuildContext context) {
     return TvFocusable(
@@ -132,6 +141,7 @@ class ZoraIconButton extends StatelessWidget {
       focusNode: focusNode,
       enabled: onPressed != null,
       onPressed: onPressed,
+      revealOnFocus: revealOnFocus,
       semanticLabel: label,
       builder: (context, state) {
         final active = state.isActive;
@@ -149,7 +159,6 @@ class ZoraIconButton extends StatelessWidget {
         return ZoraControlSurface(
           colors: colors,
           focused: active,
-          radius: Radii.pill,
           height: size,
           padding: EdgeInsets.symmetric(
             horizontal: expanded ? Space.s16 : (size - TvMetrics.iconSize) / 2,
@@ -175,7 +184,7 @@ class ZoraIconButton extends StatelessWidget {
 
 /// A selectable chip for filters and pickers (years, sort order, slideshow
 /// options). Selected chips show a check glyph, so selection never depends on
-/// tone alone.
+/// tone alone. Same height and corners as [ZoraButton], so they line up.
 class ZoraChip extends StatelessWidget {
   const ZoraChip({
     super.key,
@@ -214,8 +223,7 @@ class ZoraChip extends StatelessWidget {
           child: ZoraControlSurface(
             colors: colors,
             focused: state.isActive,
-            radius: Radii.pill,
-            height: 40,
+            height: TvMetrics.controlHeight,
             padding: const EdgeInsets.symmetric(horizontal: Space.s16),
             child: Row(
               mainAxisSize: MainAxisSize.min,

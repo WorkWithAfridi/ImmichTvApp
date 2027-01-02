@@ -28,6 +28,21 @@ class ZoraFocusFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     const offset = TvMetrics.focusRingOffset;
     final duration = ZoraMotion.of(context, ZoraMotion.focus);
+    Widget around(BoxDecoration decoration) => Positioned(
+      left: -offset,
+      top: -offset,
+      right: -offset,
+      bottom: -offset,
+      child: IgnorePointer(
+        child: AnimatedOpacity(
+          opacity: focused ? 1 : 0,
+          duration: duration,
+          curve: ZoraMotion.standard,
+          child: DecoratedBox(decoration: decoration),
+        ),
+      ),
+    );
+    final outline = BorderRadius.circular(radius + offset);
     return AnimatedScale(
       scale: focused ? scale : 1,
       duration: duration,
@@ -36,29 +51,23 @@ class ZoraFocusFrame extends StatelessWidget {
         clipBehavior: Clip.none,
         fit: StackFit.passthrough,
         children: [
+          // A shadow also fills its box, so it goes behind the content: on
+          // top it would darken what is focused.
+          around(
+            BoxDecoration(
+              borderRadius: outline,
+              boxShadow: const [
+                BoxShadow(color: ZoraColors.focusHalo, blurRadius: 12),
+              ],
+            ),
+          ),
           child,
-          Positioned(
-            left: -offset,
-            top: -offset,
-            right: -offset,
-            bottom: -offset,
-            child: IgnorePointer(
-              child: AnimatedOpacity(
-                opacity: focused ? 1 : 0,
-                duration: duration,
-                curve: ZoraMotion.standard,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(radius + offset),
-                    border: Border.all(
-                      color: ZoraColors.focus,
-                      width: TvMetrics.focusRing,
-                    ),
-                    boxShadow: const [
-                      BoxShadow(color: ZoraColors.focusHalo, blurRadius: 12),
-                    ],
-                  ),
-                ),
+          around(
+            BoxDecoration(
+              borderRadius: outline,
+              border: Border.all(
+                color: ZoraColors.focus,
+                width: TvMetrics.focusRing,
               ),
             ),
           ),

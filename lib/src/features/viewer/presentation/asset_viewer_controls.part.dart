@@ -75,7 +75,6 @@ class _ViewerIconActionButtonState extends State<_ViewerIconActionButton> {
         return ZoraControlSurface(
           colors: colors,
           focused: focused,
-          radius: Radii.pill,
           width: TvMetrics.controlHeight,
           height: TvMetrics.controlHeight,
           child: Semantics(
@@ -219,7 +218,9 @@ class _ViewerArrow extends StatelessWidget {
           disabledForegroundColor: ZoraColors.textMuted,
           minimumSize: const Size(48, 48),
           fixedSize: const Size(48, 48),
-          shape: const CircleBorder(),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Radii.control),
+          ),
           padding: EdgeInsets.zero,
         ),
         icon: Icon(icon),

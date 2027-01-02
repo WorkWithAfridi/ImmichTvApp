@@ -77,6 +77,17 @@ String formatDayHeading(DateTime date) =>
     '${_weekdays[date.weekday - 1]}, ${_shortMonths[date.month - 1]} '
     '${date.day}, ${date.year}';
 
+/// `January 2025`.
+String formatMonth(DateTime date) => '${_months[date.month - 1]} ${date.year}';
+
+/// `January`.
+String monthName(int month) => _months[month - 1];
+
+/// `Jan 5`, with the year when it is not [today]'s.
+String formatShortDay(DateTime date, DateTime today) =>
+    '${_shortMonths[date.month - 1]} ${date.day}'
+    '${date.year == today.year ? '' : ', ${date.year}'}';
+
 /// `January 5, 2025`.
 String formatLongDate(DateTime date) =>
     '${_months[date.month - 1]} ${date.day}, ${date.year}';
@@ -101,9 +112,13 @@ class MemoryYear {
     required this.year,
     required this.memories,
     required this.assets,
-  });
+    String? title,
+  }) : title = title ?? '$year';
 
   final int year;
+
+  /// The year, or whose birthday it is.
+  final String title;
   final List<MemorySummary> memories;
   final List<AssetSummary> assets;
 
@@ -120,14 +135,27 @@ class MemoryYear {
   }
 }
 
-/// Groups memories by year, newest year first.
+/// Groups memories by year, newest year first. Birthdays come first, each
+/// under the person's name: they are dated this year but their photos are not.
 List<MemoryYear> groupMemoriesByYear(List<MemorySummary> memories) {
   final byYear = <int, List<MemorySummary>>{};
+  final birthdays = <MemorySummary>[];
   for (final memory in memories) {
+    if (memory.isBirthday && memory.personName != null) {
+      birthdays.add(memory);
+      continue;
+    }
     (byYear[memory.memoryAt.year] ??= []).add(memory);
   }
   final years = byYear.keys.toList()..sort((a, b) => b.compareTo(a));
   return [
+    for (final memory in birthdays)
+      MemoryYear(
+        year: memory.memoryAt.year,
+        title: memory.title,
+        memories: [memory],
+        assets: memory.assets,
+      ),
     for (final year in years)
       () {
         final seen = <String>{};

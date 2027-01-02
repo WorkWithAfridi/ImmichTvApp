@@ -12,6 +12,7 @@ import 'src/core/domain/repositories/asset_detail_repository.dart';
 import 'src/core/domain/repositories/asset_image_repository.dart';
 import 'src/core/domain/repositories/auth_repository.dart';
 import 'src/core/domain/repositories/hls_session_repository.dart';
+import 'src/core/domain/repositories/home_feed_repository.dart';
 import 'src/core/domain/repositories/media_repository.dart';
 import 'src/core/domain/repositories/search_repository.dart';
 import 'src/core/domain/repositories/sso_repository.dart';
@@ -25,6 +26,7 @@ import 'src/features/app_flow/presentation/view_models/app_flow_view_model.dart'
 import 'src/features/app_flow/presentation/view_models/app_flow_state.dart';
 import 'src/features/auth/data/immich_auth_repository.dart';
 import 'src/features/auth/data/immich_sso_repository.dart';
+import 'src/features/home/domain/home_settings.dart';
 import 'src/features/onboarding/presentation/sso_sign_in_screen.dart';
 import 'src/features/library/data/immich_asset_detail_repository.dart';
 import 'src/features/library/data/immich_asset_image_repository.dart';
@@ -43,6 +45,7 @@ import 'src/features/remote_pairing/domain/pairing_service.dart';
 import 'src/features/remote_pairing/data/pairing_service_factory.dart';
 import 'src/features/remote_pairing/presentation/remote_command_controller.dart';
 import 'src/features/remote_pairing/presentation/tv_remote_actions.dart';
+import 'src/platform/storage/platform_home_preferences.dart';
 import 'src/platform/storage/platform_playback_preferences.dart';
 import 'src/platform/storage/platform_profile_storage.dart';
 import 'src/platform/storage/platform_screensaver_preferences.dart';
@@ -71,6 +74,7 @@ class ImmichTvApp extends StatelessWidget {
     AssetDetailRepository? assetDetailRepository,
     PlaybackPreferences? playbackPreferences,
     ScreensaverPreferences? screensaverPreferences,
+    HomePreferences? homePreferences,
     VoiceInput? voiceInput,
     SystemScreensaver? systemScreensaver,
     HdrPlaybackPreference? hdrPlaybackPreference,
@@ -84,6 +88,7 @@ class ImmichTvApp extends StatelessWidget {
            playbackPreferences ?? PlatformPlaybackPreferences.shared,
        _screensaverPreferences =
            screensaverPreferences ?? PlatformScreensaverPreferences.shared,
+       _homePreferences = homePreferences ?? const PlatformHomePreferences(),
        _voiceInput = voiceInput ?? const PlatformVoiceInput(),
        _systemScreensaver =
            systemScreensaver ?? const PlatformSystemScreensaver(),
@@ -157,6 +162,7 @@ class ImmichTvApp extends StatelessWidget {
   final AppEnvironment _environment;
   final PlaybackPreferences _playbackPreferences;
   final ScreensaverPreferences _screensaverPreferences;
+  final HomePreferences _homePreferences;
   final VoiceInput _voiceInput;
   final SystemScreensaver _systemScreensaver;
   final HdrPlaybackPreference _hdrPlaybackPreference;
@@ -193,6 +199,13 @@ class ImmichTvApp extends StatelessWidget {
       RepositoryProvider<ScreensaverPreferences>.value(
         value: _screensaverPreferences,
       ),
+      RepositoryProvider<HomeFeedRepository>.value(
+        value: switch (_mediaRepository) {
+          final HomeFeedRepository feed => feed,
+          _ => const UnavailableHomeFeedRepository(),
+        },
+      ),
+      RepositoryProvider<HomePreferences>.value(value: _homePreferences),
       RepositoryProvider<VoiceInput>.value(value: _voiceInput),
       RepositoryProvider<SystemScreensaver>.value(value: _systemScreensaver),
       RepositoryProvider<HdrPlaybackPreference>.value(

@@ -518,7 +518,6 @@ class _SlideshowActionButtonState extends State<_SlideshowActionButton> {
           return ZoraControlSurface(
             colors: colors,
             focused: focused,
-            radius: Radii.pill,
             height: TvMetrics.controlHeight,
             padding: const EdgeInsets.symmetric(horizontal: Space.s20),
             child: Row(

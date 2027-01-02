@@ -39,6 +39,12 @@ abstract final class TvMetrics {
   static const gridColumns = 6;
   static const sectionGap = 32.0;
 
+  /// Home's opening view: the space its text takes, leaving the first shelf
+  /// in sight below, and the photo that fades out behind that shelf.
+  static const heroHeight = 480.0;
+  static const heroBackdropHeight = 680.0;
+  static const heroTextWidth = 640.0;
+
   static const focusScale = 1.04;
   static const cardFocusScale = 1.06;
   static const focusRing = 2.0;

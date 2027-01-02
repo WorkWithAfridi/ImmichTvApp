@@ -18,12 +18,16 @@ class CollectionCard extends StatelessWidget {
     this.subtitle,
     this.circular = false,
     this.autofocus = false,
+    this.onLongPress,
   });
 
   final Widget artwork;
   final String title;
   final String? subtitle;
   final VoidCallback onPressed;
+
+  /// Secondary actions: long select or Menu.
+  final VoidCallback? onLongPress;
   final bool circular;
   final bool autofocus;
 
@@ -35,6 +39,7 @@ class CollectionCard extends StatelessWidget {
     return TvFocusable(
       autofocus: autofocus,
       onPressed: onPressed,
+      onLongPress: onLongPress,
       semanticLabel: subtitle == null ? title : '$title, $subtitle',
       builder: (context, state) {
         final radius = circular ? Radii.pill : Radii.compact;
