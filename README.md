@@ -21,11 +21,11 @@ Browse a personal library from the couch with a remote-friendly interface. These
 
 | For you | Search |
 |:---:|:---:|
-| ![Home opening on a full-screen photo from ten years ago today](assets/brand/screenshots/home.png) | ![Smart search for "holiday" with the on-screen keyboard and results](assets/brand/screenshots/search.png) |
+| ![Home opening on a full-screen pier at sunset from ten years ago today](assets/brand/screenshots/home.png) | ![Smart search for "sunset" with the on-screen keyboard and results](assets/brand/screenshots/search.png) |
 
 | Viewer | Slideshow |
 |:---:|:---:|
-| ![Full-screen photo with the viewer controls](assets/brand/screenshots/viewer.png) | ![Slideshow setup with interval, shuffle and pan-and-zoom](assets/brand/screenshots/slideshow.png) |
+| ![Full-screen photo with the asset info panel open](assets/brand/screenshots/viewer.png) | ![Slideshow playing a campfire photo with its date, Pause and Close](assets/brand/screenshots/slideshow.png) |
 
 | Screensaver | Navigation |
 |:---:|:---:|
