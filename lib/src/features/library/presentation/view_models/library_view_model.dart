@@ -7,6 +7,7 @@ import '../../../../core/domain/entities/asset_sort_order.dart';
 import '../../../../core/domain/entities/asset_summary.dart';
 import '../../../../core/domain/entities/authenticated_session.dart';
 import '../../../../core/domain/entities/media_page.dart';
+import '../../../../core/domain/entities/person_summary.dart';
 import '../../../../core/network/network_failure.dart';
 import '../../../../core/domain/repositories/media_repository.dart';
 import '../../../slideshow/domain/slideshow_page_loader.dart';
@@ -29,6 +30,7 @@ class LibraryViewModel extends Cubit<LibraryState> {
 
   Future<void> loadInitial() async {
     emit(state.copyWith(status: LibraryLoadStatus.loading, clearError: true));
+    final memories = _loadMemoriesEarly();
 
     try {
       final timeline = await _mediaRepository.fetchTimelinePage(
@@ -48,7 +50,7 @@ class LibraryViewModel extends Cubit<LibraryState> {
         ),
       );
       _ensureRefreshPolling();
-      unawaited(_preloadInitialSupportingSections());
+      unawaited(_preloadInitialSupportingSections(memories));
     } catch (error) {
       _emitFailure(
         state.copyWith(
@@ -59,6 +61,20 @@ class LibraryViewModel extends Cubit<LibraryState> {
         ),
         error,
       );
+    }
+  }
+
+  /// Memories start with the timeline and show as soon as they arrive: they
+  /// are what Home opens on. Returns what went wrong, if anything did.
+  Future<Object?> _loadMemoriesEarly() async {
+    try {
+      final memories = await _mediaRepository.fetchMemories(_session);
+      if (!isClosed) {
+        emit(state.copyWith(memories: memories, hasLoadedMemories: true));
+      }
+      return null;
+    } catch (error) {
+      return error;
     }
   }
 
@@ -84,7 +100,9 @@ class LibraryViewModel extends Cubit<LibraryState> {
     );
   }
 
-  Future<void> _preloadInitialSupportingSections() async {
+  Future<void> _preloadInitialSupportingSections(
+    Future<Object?> memories,
+  ) async {
     Object? connectivityFailure;
 
     Future<T?> safely<T>(Future<T> Function() fetch) async {
@@ -107,14 +125,15 @@ class LibraryViewModel extends Cubit<LibraryState> {
       ),
     );
     final peopleFuture = safely(() => _mediaRepository.fetchPeople(_session));
-    final memoriesFuture = safely(
-      () => _mediaRepository.fetchMemories(_session),
-    );
     final placesFuture = safely(() => _mediaRepository.fetchPlaces(_session));
     final nextAlbums = await albumsFuture;
     final nextFavorites = await favoritesFuture;
     final nextPeople = await peopleFuture;
-    final nextMemories = await memoriesFuture;
+    final memoriesError = await memories;
+    if (memoriesError != null &&
+        NetworkFailure.isConnectivityIssue(memoriesError)) {
+      connectivityFailure ??= memoriesError;
+    }
     final nextPlaces = await placesFuture;
 
     if (isClosed) {
@@ -131,8 +150,6 @@ class LibraryViewModel extends Cubit<LibraryState> {
       hasLoadedFavorites: nextFavorites != null || state.hasLoadedFavorites,
       people: nextPeople ?? state.people,
       hasLoadedPeople: nextPeople != null || state.hasLoadedPeople,
-      memories: nextMemories ?? state.memories,
-      hasLoadedMemories: nextMemories != null || state.hasLoadedMemories,
       places: nextPlaces ?? state.places,
       hasLoadedPlaces: nextPlaces != null || state.hasLoadedPlaces,
       hasPreloadedSections: true,
@@ -589,6 +606,17 @@ class LibraryViewModel extends Cubit<LibraryState> {
       final albumsFuture = _mediaRepository.fetchAlbums(_session);
       final memoriesFuture = _mediaRepository.fetchMemories(_session);
       final placesFuture = _mediaRepository.fetchPlaces(_session);
+      // People change rarely and take several requests, so they are only
+      // read again on a retry or when they never loaded. A key without the
+      // people permission must not fail the whole refresh.
+      final peopleFuture = force || !state.hasLoadedPeople
+          ? _mediaRepository
+                .fetchPeople(_session)
+                .then<List<PersonSummary>?>(
+                  (people) => people,
+                  onError: (Object _) => null,
+                )
+          : Future<List<PersonSummary>?>.value();
       // Waited on together, so a request that fails while another is still
       // in flight is caught below instead of escaping as an unhandled error.
       await Future.wait<Object?>([
@@ -597,12 +625,14 @@ class LibraryViewModel extends Cubit<LibraryState> {
         albumsFuture,
         memoriesFuture,
         placesFuture,
+        peopleFuture,
       ]);
       final timeline = await timelineFuture;
       final favorites = await favoritesFuture;
       final albums = await albumsFuture;
       final memories = await memoriesFuture;
       final places = await placesFuture;
+      final people = await peopleFuture;
 
       final refreshedTimeline = mergeRefreshedFirstPage(
         existing: state.timeline,
@@ -623,6 +653,8 @@ class LibraryViewModel extends Cubit<LibraryState> {
         albums: albums,
         memories: memories,
         places: places,
+        people: people,
+        hasLoadedPeople: people != null || state.hasLoadedPeople,
         hasLoadedTimeline: true,
         hasLoadedFavorites: true,
         hasLoadedAlbums: true,
