@@ -1,11 +1,12 @@
 # Release Notes
 
-## Unreleased
+## 3.2.0+28
 
 - **A new Home** — "For you" opens on one story over a full-screen photo: a birthday today, this day in past years, a month from the archive, or your favorites. Play has focus and starts the slideshow at once, "Play my day" plays all of today's memories, and the stories change slowly once around while you watch.
 - **New shelves** — this month through the years, recent days, trips away from home, and Rediscover, which brings back older photos and picks others the next day. Albums, favorites and places take turns.
 - **Hide from Home** — hold OK on a dated card, or open Options on the story, to keep a day, month, year or person off Home. Customize Home, also in Settings, turns shelves off and undoes it. This changes only this TV, never your library.
 - **Fixed** — "On this day" shows only today's memories instead of everything near the date, birthdays carry the person's name, people follow Immich's own order without "0 photos", and the Timeline year filter no longer changes Home.
+- **One button shape** — every button, chip and icon button has the same corners and height, and the focus ring no longer darkens the photo or button inside it.
 
 ## 3.1.1+27
 
