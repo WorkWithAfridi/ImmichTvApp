@@ -26,8 +26,6 @@ FRAMES = {
     "feature": ("brand/play/feature-graphic-1024x500", (1024, 500)),
     "tv-banner": ("brand/play/tv-banner-1280x720", (1280, 720)),
     "social": ("brand/github/social-preview-1280x640", (1280, 640)),
-    # README banner, also the web og:image.
-    "readme": ("png/banner", (1600, 900)),
     **{
         name: (f"brand/play/showcase-{i:02d}-{name}", TV)
         for i, name in enumerate(

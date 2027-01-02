@@ -20,7 +20,7 @@ python tool/brand/generate_brand.py   # needs Pillow and Chrome or Edge; --store
 | `play/showcase-*.png` | Eight captioned 1920 × 1080 showcase images (the Play Console maximum for TV) |
 | `github/social-preview-1280x640.png` | GitHub repository social preview (Settings → General) |
 | `mark-1024.png` | Transparent mark for other uses |
-| `../png/banner.png` | README banner and web `og:image` |
+| `../png/banner.png` | README cover and web `og:image`; kept as is, not generated |
 | `screenshots/*.png` | Raw 1920 × 1080 TV captures; Play Console Android TV screenshots |
 
 The script also writes the Android launcher, adaptive and TV banner resources,
