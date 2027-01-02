@@ -2,7 +2,8 @@
 
 Run from the repository root:
 
-    python tool/brand/generate_brand.py
+    python tool/brand/generate_brand.py            # everything
+    python tool/brand/generate_brand.py --store    # only store and GitHub art
 
 Needs Pillow. Reads the fonts in assets/fonts and the raw 1920 x 1080 TV
 captures in assets/brand/screenshots (demo profile only; see
@@ -196,12 +197,12 @@ def hero(w: int, h: int, screenshot: str = "home") -> Image.Image:
     and the lockup shrinks rather than run into the frame.
     """
     img = Image.new("RGBA", (w, h), (*CANVAS, 255))
-    frame = framed(shot(screenshot), round(w * 0.6), round(w * 0.012))
-    frame_x = round(w * 0.5)
+    frame = framed(shot(screenshot), round(w * 0.62), round(w * 0.012))
+    frame_x = round(w * 0.45)
     img.alpha_composite(frame, (frame_x, round((h - frame.height) / 2)))
 
-    x = w * 0.07
-    limit = frame_x - w * 0.045
+    x = w * 0.055
+    limit = frame_x - w * 0.04
     lockup_h = h * 0.17
     scratch = Image.new("RGBA", (w * 2, h), (0, 0, 0, 0))
     lockup_w = lockup(scratch, 0, h / 2, lockup_h)
@@ -234,14 +235,14 @@ def hero(w: int, h: int, screenshot: str = "home") -> Image.Image:
 
 
 SHOWCASE = [
-    ("home", "Made for you", "Opens on this day, your latest photos, favorites, albums, people and places."),
-    ("search", "Find any moment", "Smart search understands what is in a photo. Type, use a phone, or just say it."),
-    ("viewer", "Made for the big screen", "Full-screen photos and video, with the details one press away."),
+    ("home", "Opens on a memory", "Birthdays, this day in past years, and months worth revisiting, full screen."),
+    ("shelves", "Something new every day", "Trips, recent days, this month through the years, and photos to rediscover."),
     ("slideshow", "Slideshow from anywhere", "Any album, person, place or search result, with shuffle and a slow pan and zoom."),
+    ("viewer", "Made for the big screen", "Full-screen photos and video, all from the TV remote."),
+    ("search", "Find any moment", "Smart search understands what is in a photo. Type, use a phone, or just say it."),
     ("screensaver", "Your photos when the TV rests", "A screensaver of memories or favorites, with the time and when each was taken."),
+    ("customize", "Home, your way", "Choose your shelves, and hide any person or date. Your library never changes."),
     ("navigation", "Built for the remote", "Every screen works with a D-pad alone. Focus is always clear."),
-    ("places", "Places and memories", "Browse by city and relive past days, straight from your Immich server."),
-    ("profiles", "Profiles for the family", "Each person signs in to their own Immich account, with an optional PIN."),
 ]
 
 
@@ -272,6 +273,9 @@ def store_and_github() -> None:
 
 
 def main() -> None:
+    if "--store" in sys.argv:
+        store_and_github()
+        return
     android_icons()
     ios_icons()
     desktop_icons()
