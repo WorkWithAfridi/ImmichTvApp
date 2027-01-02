@@ -9,7 +9,7 @@ Every file here and every platform icon is generated. Do not edit the PNGs by
 hand; change the script and run it again from the repository root:
 
 ```sh
-python tool/brand/generate_brand.py   # needs Pillow
+python tool/brand/generate_brand.py   # needs Pillow; --store skips the platform icons
 ```
 
 | Output | Use |
@@ -42,7 +42,7 @@ adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png assets/brand/scre
 
 Keep the file names the script and README expect: `home`, `search`, `viewer`,
 `slideshow`, `screensaver`, `navigation`, `places`, `profiles`, `settings`,
-`timeline` and `memories`. Use Settings → Screensaver → Preview screensaver for
+`timeline`, `memories`, `shelves` and `customize`. Use Settings → Screensaver → Preview screensaver for
 the screensaver shot. Don't capture the profile picker or the phone pairing
 dialog with other accounts or a live QR on screen.
 

@@ -21,15 +21,15 @@ Browse a personal library from the couch with a remote-friendly interface. These
 
 | For you | Search |
 |:---:|:---:|
-| ![Home screen with On this day, Latest and Favorites shelves](assets/brand/screenshots/home.png) | ![Smart search for "beach" with the on-screen keyboard and results](assets/brand/screenshots/search.png) |
+| ![Home opening on a full-screen photo from ten years ago today](assets/brand/screenshots/home.png) | ![Smart search for "holiday" with the on-screen keyboard and results](assets/brand/screenshots/search.png) |
 
 | Viewer | Slideshow |
 |:---:|:---:|
-| ![Full-screen photo with the asset info panel open](assets/brand/screenshots/viewer.png) | ![Slideshow setup with interval, shuffle and pan-and-zoom](assets/brand/screenshots/slideshow.png) |
+| ![Full-screen photo with the viewer controls](assets/brand/screenshots/viewer.png) | ![Slideshow setup with interval, shuffle and pan-and-zoom](assets/brand/screenshots/slideshow.png) |
 
 | Screensaver | Navigation |
 |:---:|:---:|
-| ![Screensaver photo with the clock and the date it was taken](assets/brand/screenshots/screensaver.png) | ![Expanded navigation rail over Search](assets/brand/screenshots/navigation.png) |
+| ![Screensaver photo with the clock and the date it was taken](assets/brand/screenshots/screensaver.png) | ![Expanded navigation rail over Home](assets/brand/screenshots/navigation.png) |
 
 | Places | Profiles |
 |:---:|:---:|
