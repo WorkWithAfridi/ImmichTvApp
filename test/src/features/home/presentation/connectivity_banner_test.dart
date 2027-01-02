@@ -18,6 +18,8 @@ import 'package:immichtv/src/core/domain/entities/user_profile.dart';
 import 'package:immichtv/src/core/domain/repositories/asset_image_repository.dart';
 import 'package:immichtv/src/core/domain/repositories/auth_repository.dart';
 import 'package:immichtv/src/core/domain/repositories/media_repository.dart';
+import 'package:immichtv/src/core/domain/repositories/home_feed_repository.dart';
+import 'package:immichtv/src/features/home/domain/home_settings.dart';
 import 'package:immichtv/src/features/home/presentation/home_screen.dart';
 
 void main() {
@@ -34,6 +36,12 @@ void main() {
       MultiRepositoryProvider(
         providers: [
           RepositoryProvider<MediaRepository>.value(value: media),
+          RepositoryProvider<HomeFeedRepository>.value(
+            value: const UnavailableHomeFeedRepository(),
+          ),
+          RepositoryProvider<HomePreferences>.value(
+            value: InMemoryHomePreferences(),
+          ),
           RepositoryProvider<AssetImageRepository>.value(
             value: _NoopAssetImageRepository(),
           ),

@@ -12,25 +12,29 @@ import 'package:immichtv/src/core/domain/repositories/asset_detail_repository.da
 import 'package:immichtv/src/core/domain/repositories/asset_image_repository.dart';
 import 'package:immichtv/src/core/domain/repositories/auth_repository.dart';
 import 'package:immichtv/src/core/domain/repositories/hls_session_repository.dart';
+import 'package:immichtv/src/core/domain/repositories/home_feed_repository.dart';
 import 'package:immichtv/src/core/domain/repositories/media_repository.dart';
 import 'package:immichtv/src/core/domain/repositories/playback_preferences.dart';
 import 'package:immichtv/src/core/domain/repositories/screensaver_preferences.dart';
 import 'package:immichtv/src/core/domain/repositories/system_screensaver.dart';
 import 'package:immichtv/src/core/domain/repositories/voice_input.dart';
 import 'package:immichtv/src/core/tv/tv_key_map.dart';
+import 'package:immichtv/src/features/home/domain/home_settings.dart';
 import 'package:immichtv/src/features/mock/data/mock_asset_detail_repository.dart';
 import 'package:immichtv/src/features/mock/data/mock_media_repository.dart';
 import 'package:immichtv/src/features/viewer/domain/hdr_playback_preference.dart';
 
 /// Pumps [child] the way the app runs on a TV: a 960 x 540 dp window at
-/// 1080p density, the ZORA theme and the remote key map at the root.
+/// 1080p density, the ZORA theme and the remote key map at the root. With
+/// [onCanvas] the window has the 1280 x 720 dp the app's `TvCanvas` gives it.
 Future<void> pumpTv(
   WidgetTester tester,
   Widget child, {
   List<RepositoryProvider<Object>> providers = const [],
+  bool onCanvas = false,
 }) async {
   tester.view.physicalSize = const Size(1920, 1080);
-  tester.view.devicePixelRatio = 2;
+  tester.view.devicePixelRatio = onCanvas ? 1.5 : 2;
   addTearDown(tester.view.reset);
   final app = MaterialApp(
     theme: ZoraTheme.dark(),
@@ -78,6 +82,7 @@ List<RepositoryProvider<Object>> libraryProviders({
   MediaRepository? media,
   AuthRepository? auth,
   ScreensaverPreferences? screensaver,
+  HomePreferences? home,
   VoiceInput? voice,
 }) => [
   RepositoryProvider<MediaRepository>.value(
@@ -89,6 +94,16 @@ List<RepositoryProvider<Object>> libraryProviders({
       final SearchRepository search => search,
       _ => const UnavailableSearchRepository(),
     },
+  ),
+  RepositoryProvider<HomeFeedRepository>.value(
+    value: switch (media) {
+      null => MockMediaRepository(),
+      final HomeFeedRepository feed => feed,
+      _ => const UnavailableHomeFeedRepository(),
+    },
+  ),
+  RepositoryProvider<HomePreferences>.value(
+    value: home ?? InMemoryHomePreferences(),
   ),
   RepositoryProvider<AssetDetailRepository>.value(
     value: const MockAssetDetailRepository(),

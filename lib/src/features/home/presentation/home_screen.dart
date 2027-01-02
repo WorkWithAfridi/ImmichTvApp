@@ -8,6 +8,7 @@ import '../../../core/design_system/foundations/zora_colors.dart';
 import '../../../core/design_system/foundations/zora_layout.dart';
 import '../../../core/domain/entities/authenticated_session.dart';
 import '../../../core/domain/repositories/auth_repository.dart';
+import '../../../core/domain/repositories/home_feed_repository.dart';
 import '../../../core/domain/repositories/media_repository.dart';
 import '../../../core/domain/repositories/playback_preferences.dart';
 import '../../../core/domain/repositories/search_repository.dart';
@@ -25,8 +26,12 @@ import '../../search/presentation/search_section.dart';
 import '../../search/presentation/view_models/search_view_model.dart';
 import '../../settings/presentation/settings_section.dart';
 import '../../settings/presentation/view_models/settings_view_model.dart';
+import '../domain/home_settings.dart';
 import 'for_you_section.dart';
+import 'view_models/for_you_state.dart';
+import 'view_models/for_you_view_model.dart';
 import 'widgets/connectivity_banner.dart';
+import 'widgets/home_dialogs.dart';
 
 /// The signed-in TV shell: a navigation rail and one library section.
 ///
@@ -44,6 +49,20 @@ class HomeScreen extends StatelessWidget {
           create: (context) =>
               LibraryViewModel(context.read<MediaRepository>(), session)
                 ..loadInitial(),
+        ),
+        // Lives with Home so returning to it shows the same choices at once.
+        BlocProvider(
+          create: (context) {
+            final library = context.read<LibraryViewModel>();
+            return ForYouViewModel(
+              feed: context.read<HomeFeedRepository>(),
+              media: context.read<MediaRepository>(),
+              preferences: context.read<HomePreferences>(),
+              session: session,
+              library: library.state,
+              libraryChanges: library.stream,
+            )..start();
+          },
         ),
         // Lives with Home so a query and its results survive tab switches.
         BlocProvider(
@@ -157,6 +176,13 @@ class _HomeShellState extends State<_HomeShell> {
 
   LibraryViewModel get _viewModel => context.read<LibraryViewModel>();
 
+  ForYouViewModel get _forYou => context.read<ForYouViewModel>();
+
+  void _retry() {
+    _viewModel.retry();
+    _forYou.reload();
+  }
+
   void _open(int index) {
     _viewModel.selectTab(_tabs[index]);
     _focusContentSoon();
@@ -176,15 +202,19 @@ class _HomeShellState extends State<_HomeShell> {
         final focus = FocusManager.instance.primaryFocus;
         if (focus != origin && _contentHasFocus) return;
         if (focus != origin && _railHasFocus) return;
-        final state = _viewModel.state;
-        if (state.status == LibraryLoadStatus.loading ||
-            (state.selectedTab == LibraryTab.home &&
-                state.status == LibraryLoadStatus.success &&
-                !state.hasPreloadedSections)) {
+        final onHome = _viewModel.state.selectedTab == LibraryTab.home;
+        final isLoading = onHome
+            ? _forYou.state.status == ForYouStatus.loading
+            : _viewModel.state.status == LibraryLoadStatus.loading;
+        // Home opens on today's memories before the rest has loaded.
+        if ((onHome || !isLoading) &&
+            _content.currentState?.focusRememberedOrFirst() == true) {
+          return;
+        }
+        if (isLoading) {
           attempt(); // The next state change brings a frame.
           return;
         }
-        if (_content.currentState?.focusRememberedOrFirst() == true) return;
         // Counted in frames rather than wall time so tests on a fake clock
         // see the same patience as a TV.
         if (++frames < _contentFocusPatienceFrames) {
@@ -281,7 +311,7 @@ class _HomeShellState extends State<_HomeShell> {
                         bottom: TvMetrics.safeVertical,
                         child: ConnectivityBanner(
                           lastUpdatedAt: state.lastUpdatedAt,
-                          onRetry: _viewModel.retry,
+                          onRetry: _retry,
                         ),
                       ),
               ),
@@ -315,6 +345,7 @@ class _HomeShellState extends State<_HomeShell> {
       LibraryTab.home => ForYouSection(
         session: session,
         onSeeAll: (tab) => _open(_tabs.indexOf(tab)),
+        onRetry: _retry,
       ),
       LibraryTab.search => SearchSection(
         session: session,
@@ -334,7 +365,10 @@ class _HomeShellState extends State<_HomeShell> {
           screensaverPreferences: context.read<ScreensaverPreferences>(),
           systemScreensaver: context.read<SystemScreensaver>(),
         ),
-        child: SettingsSection(session: session),
+        child: SettingsSection(
+          session: session,
+          onCustomizeHome: () => showCustomizeHomeDialog(context, _forYou),
+        ),
       ),
     };
   }
