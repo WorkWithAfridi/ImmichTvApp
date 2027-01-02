@@ -17,31 +17,25 @@ Future<void> openStory(
   required HomeStory story,
 }) {
   final days = story.days;
-  final title = story.overline.isEmpty ? story.title : _collectionTitle(story);
   return AssetCollectionScreen.open(
     context,
     session: session,
     source: story.pagesDays && days != null
         ? PagedCollection(
             id: story.id,
-            title: title,
+            title: story.title,
             subtitle: story.subtitle,
             load: (page, sortOrder) =>
                 viewModel.loadDays(days, page, sortOrder),
           )
         : FixedCollection(
             id: story.id,
-            title: title,
+            title: story.title,
             subtitle: story.subtitle,
             assets: story.assets,
           ),
   );
 }
-
-String _collectionTitle(HomeStory story) => switch (story.kind) {
-  HomeStoryKind.onThisDay => 'On this day, ${story.title}',
-  _ => story.title,
-};
 
 /// Plays [assets] as a slideshow; a set of only videos opens in the viewer.
 Future<void> playAssets(
