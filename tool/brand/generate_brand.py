@@ -5,14 +5,14 @@ Run from the repository root:
     python tool/brand/generate_brand.py            # everything
     python tool/brand/generate_brand.py --store    # only store and GitHub art
 
-Needs Pillow. Reads the fonts in assets/fonts and the raw 1920 x 1080 TV
-captures in assets/brand/screenshots (demo profile only; see
-assets/brand/README.md). Writes the platform icons in place and the store and
-GitHub art to assets/brand.
+Needs Pillow, and Chrome or Edge for the store art (see store_art/render.py).
+Reads the fonts in assets/fonts. Writes the platform icons in place and the
+store and GitHub art to assets/brand.
 """
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
@@ -23,20 +23,17 @@ from zora_mark import (  # noqa: E402
     CANVAS,
     SURFACE,
     TEXT,
-    TEXT_MUTED,
     TEXT_SECONDARY,
     mark,
 )
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 BRAND = os.path.join(ROOT, "assets", "brand")
-SHOTS = os.path.join(BRAND, "screenshots")
 FONTS = os.path.join(ROOT, "assets", "fonts")
 
 # Share of an icon tile the mark's box takes. The petals fill 84 % of the
 # box, so 0.72 leaves the drawn mark at about 60 % of the tile.
 ICON_MARK = 0.72
-TAGLINE = "Your Immich library on the big screen"
 
 
 def path(*parts: str) -> str:
@@ -167,109 +164,12 @@ def tv_banner(w: int, h: int) -> Image.Image:
     return img
 
 
-def framed(shot: Image.Image, width: int, radius: int) -> Image.Image:
-    """Screenshot in a rounded frame with the ZORA subtle border."""
-    h = round(shot.height * width / shot.width)
-    shot = shot.convert("RGBA").resize((width, h), Image.LANCZOS)
-    ss = 3
-    mask = Image.new("L", (width * ss, h * ss), 0)
-    ImageDraw.Draw(mask).rounded_rectangle(
-        (0, 0, width * ss - 1, h * ss - 1), radius=radius * ss, fill=255)
-    mask = mask.resize((width, h), Image.LANCZOS)
-    out = Image.new("RGBA", (width, h), (0, 0, 0, 0))
-    out.paste(shot, (0, 0), mask)
-    border = Image.new("RGBA", (width * ss, h * ss), (0, 0, 0, 0))
-    ImageDraw.Draw(border).rounded_rectangle(
-        (0, 0, width * ss - 1, h * ss - 1), radius=radius * ss,
-        outline=(*BORDER, 255), width=2 * ss)
-    out.alpha_composite(border.resize((width, h), Image.LANCZOS))
-    return out
-
-
-def shot(name: str) -> Image.Image:
-    return Image.open(os.path.join(SHOTS, f"{name}.png"))
-
-
-def hero(w: int, h: int, screenshot: str = "home") -> Image.Image:
-    """Lockup and tagline on the left, a real TV screen running off the right.
-
-    The text column stops a clear gap short of the screen: the tagline wraps
-    and the lockup shrinks rather than run into the frame.
-    """
-    img = Image.new("RGBA", (w, h), (*CANVAS, 255))
-    frame = framed(shot(screenshot), round(w * 0.62), round(w * 0.012))
-    frame_x = round(w * 0.45)
-    img.alpha_composite(frame, (frame_x, round((h - frame.height) / 2)))
-
-    x = w * 0.055
-    limit = frame_x - w * 0.04
-    lockup_h = h * 0.17
-    scratch = Image.new("RGBA", (w * 2, h), (0, 0, 0, 0))
-    lockup_w = lockup(scratch, 0, h / 2, lockup_h)
-    if x + lockup_w > limit:
-        lockup_h *= (limit - x) / lockup_w
-
-    f = font("Inter", 500, h * 0.042)
-    words = TAGLINE.split()
-    lines = [TAGLINE]
-    if f.getlength(TAGLINE) > limit - x:
-        # Break where the two lines come out closest in length.
-        cut = min(range(1, len(words)), key=lambda i: abs(
-            f.getlength(" ".join(words[:i])) - f.getlength(" ".join(words[i:]))))
-        lines = [" ".join(words[:cut]), " ".join(words[cut:])]
-    line_h = h * 0.058
-    small = font("Inter", 500, h * 0.031)
-    # Centre the whole column (lockup, tagline, platform line) vertically.
-    column = lockup_h + lockup_h * 0.32 + line_h * len(lines) + h * 0.02 + h * 0.04
-    top = (h - column) / 2
-    cy = top + lockup_h / 2
-    lockup(img, x, cy, lockup_h)
-    draw = ImageDraw.Draw(img)
-    y = cy + lockup_h * 0.82
-    for line in lines:
-        draw.text((x, y), line, font=f, fill=TEXT_SECONDARY)
-        y += line_h
-    draw.text((x, y + h * 0.02), "Built for Android TV and Google TV",
-              font=small, fill=TEXT_MUTED)
-    return img
-
-
-SHOWCASE = [
-    ("home", "Opens on a memory", "Birthdays, this day in past years, and months worth revisiting, full screen."),
-    ("shelves", "Something new every day", "Trips, recent days, this month through the years, and photos to rediscover."),
-    ("slideshow", "Slideshow from anywhere", "Any album, person, place or search result, with shuffle and a slow pan and zoom."),
-    ("viewer", "Made for the big screen", "Full-screen photos and video, all from the TV remote."),
-    ("search", "Find any moment", "Smart search understands what is in a photo. Type, use a phone, or just say it."),
-    ("screensaver", "Your photos when the TV rests", "A screensaver of memories or favorites, with the time and when each was taken."),
-    ("customize", "Home, your way", "Choose your shelves, and hide any person or date. Your library never changes."),
-    ("navigation", "Built for the remote", "Every screen works with a D-pad alone. Focus is always clear."),
-]
-
-
-def showcase(name: str, title: str, body: str) -> Image.Image:
-    w, h = 1920, 1080
-    img = Image.new("RGBA", (w, h), (*CANVAS, 255))
-    draw = ImageDraw.Draw(img)
-    draw.text((120, 56), title, font=font("Manrope", 800, 56), fill=TEXT)
-    draw.text((120, 136), body, font=font("Inter", 400, 28), fill=TEXT_SECONDARY)
-    m = mark(64)
-    img.alpha_composite(m, (w - 120 - 64, 62))
-    frame = framed(shot(name), 1440, 20)
-    img.alpha_composite(frame, ((w - frame.width) // 2, h - frame.height - 50))
-    return img
-
-
 def store_and_github() -> None:
     save(square_icon(512), "assets", "brand", "play", "icon-512.png", rgb=True)
-    save(hero(1024, 500), "assets", "brand", "play", "feature-graphic-1024x500.png", rgb=True)
-    save(tv_banner(1280, 720), "assets", "brand", "play", "tv-banner-1280x720.png", rgb=True)
-    for i, (name, title, body) in enumerate(SHOWCASE, start=1):
-        save(showcase(name, title, body), "assets", "brand", "play",
-             f"showcase-{i:02d}-{name}.png", rgb=True)
-    save(hero(1280, 640), "assets", "brand", "github", "social-preview-1280x640.png", rgb=True)
-    # README banner, also the web og:image.
-    save(hero(1600, 900), "assets", "png", "banner.png", rgb=True)
     save(mark(1024), "assets", "brand", "mark-1024.png")
+    # Graphics built from photos and captures need a browser to lay out.
+    subprocess.run(
+        [sys.executable, path("tool", "brand", "store_art", "render.py")], check=True)
 
 
 def main() -> None:
