@@ -53,3 +53,27 @@ Future<void> startSlideshow(
     hasMorePages: hasMore,
   );
 }
+
+/// Runs a slideshow of the photos in [assets] at once, with the options used
+/// last. [inOrder] ignores a remembered shuffle, for photos that tell a story.
+/// Returns false when there is no photo to show.
+Future<bool> playSlideshowNow(
+  BuildContext context, {
+  required List<AssetSummary> assets,
+  required AuthenticatedSession session,
+  bool inOrder = false,
+}) async {
+  final photos = assets.where((a) => !a.isVideo).toList(growable: false);
+  if (photos.isEmpty) return false;
+  final options = SlideshowOptions.last;
+  await SlideshowPlayerScreen.show(
+    context,
+    assets: photos,
+    accessToken: session.accessToken,
+    authMethod: session.authMethod,
+    initialDurationSeconds: options.durationSeconds,
+    shuffle: options.shuffle && !inOrder,
+    kenBurns: options.kenBurns,
+  );
+  return true;
+}
